@@ -37,6 +37,75 @@ let panel=Color(red:0.145,green:0.17,blue:0.23)
 let pink=Color(red:1,green:0.43,blue:0.68)
 let cyan=Color(red:0.31,green:0.85,blue:0.94)
 let muted=Color(red:0.68,green:0.73,blue:0.82)
+enum ComposerKeyAction {
+    case send, newline, ignore, system
+    static func resolve(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, marked: Bool, repeated: Bool) -> Self {
+        guard keyCode == 36 || keyCode == 76, !marked else { return .system }
+        let relevant = modifiers.intersection([.shift,.control,.option,.command])
+        if relevant == .shift { return .newline }
+        if relevant.isEmpty || relevant == .command { return repeated ? .ignore : .send }
+        return .system
+    }
+    static func selfCheck() {
+        precondition(resolve(keyCode:36,modifiers:[],marked:false,repeated:false) == .send)
+        precondition(resolve(keyCode:76,modifiers:[],marked:false,repeated:false) == .send)
+        precondition(resolve(keyCode:36,modifiers:.shift,marked:false,repeated:false) == .newline)
+        precondition(resolve(keyCode:36,modifiers:.command,marked:false,repeated:false) == .send)
+        precondition(resolve(keyCode:36,modifiers:[],marked:true,repeated:false) == .system)
+        precondition(resolve(keyCode:36,modifiers:[],marked:false,repeated:true) == .ignore)
+        precondition(resolve(keyCode:0,modifiers:[],marked:false,repeated:false) == .system)
+        print("PASS: composer Return, keypad Enter, Shift-Return, Command-Return, IME, repeat and ordinary keys")
+    }
+}
+final class StudioInputTextView: NSTextView {
+    var submit: (() -> Void)?
+    override func keyDown(with event: NSEvent) {
+        switch ComposerKeyAction.resolve(keyCode:event.keyCode,modifiers:event.modifierFlags,marked:hasMarkedText(),repeated:event.isARepeat) {
+        case .send: if isEditable { submit?() }
+        case .newline: if isEditable { insertNewline(nil) }
+        case .ignore: break
+        case .system: super.keyDown(with:event)
+        }
+    }
+}
+struct StudioComposer: NSViewRepresentable {
+    @Binding var text: String
+    let busy: Bool
+    let submit: () -> Void
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        var parent: StudioComposer
+        init(_ parent: StudioComposer) { self.parent=parent }
+        func textDidChange(_ notification: Notification) {
+            guard let editor=notification.object as? NSTextView else {return}
+            parent.text=editor.string
+        }
+    }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll=NSScrollView()
+        scroll.drawsBackground=false;scroll.hasVerticalScroller=true;scroll.autohidesScrollers=true
+        let editor=StudioInputTextView(frame:NSRect(x:0,y:0,width:400,height:70))
+        editor.isRichText=false;editor.allowsUndo=true;editor.drawsBackground=false
+        editor.font=NSFont.systemFont(ofSize:15);editor.textColor=NSColor.white
+        editor.insertionPointColor=NSColor(red:0.31,green:0.85,blue:0.94,alpha:1)
+        editor.textContainerInset=NSSize(width:8,height:8)
+        editor.isVerticallyResizable=true;editor.isHorizontallyResizable=false
+        editor.autoresizingMask=[.width]
+        editor.textContainer?.widthTracksTextView=true
+        editor.textContainer?.containerSize=NSSize(width:400,height:CGFloat.greatestFiniteMagnitude)
+        editor.setAccessibilityLabel("Pergunta")
+        editor.isAutomaticQuoteSubstitutionEnabled=false;editor.isAutomaticDashSubstitutionEnabled=false
+        editor.delegate=context.coordinator;editor.string=text
+        scroll.documentView=editor
+        return scroll
+    }
+    func updateNSView(_ scroll:NSScrollView,context:Context) {
+        context.coordinator.parent=self
+        guard let editor=scroll.documentView as? StudioInputTextView else{return}
+        if editor.string != text && !editor.hasMarkedText() {editor.string=text}
+        editor.submit=submit;editor.isEditable = !busy
+    }
+}
 struct StudioChat: View {
     @State private var mode="Chat MLX"
     @State private var choice=""
@@ -110,9 +179,10 @@ struct StudioChat: View {
                     .onChange(of:messages.count) { reader.scrollTo("end",anchor:.bottom) }
                 }
                 VStack(alignment:.leading,spacing:8) {
-                    TextEditor(text:$question).font(.system(size:15)).scrollContentBackground(.hidden).frame(minHeight:60,maxHeight:100).padding(5).disabled(busy).accessibilityLabel("Pergunta")
+                    StudioComposer(text:$question,busy:busy,submit:send).frame(minHeight:60,maxHeight:100).padding(5)
                     HStack {
                         Text("\(question.count)/\(limit)").font(.caption.monospacedDigit()).foregroundStyle(question.count>limit ? .orange:muted)
+                        Text("Enter envia · ⇧ Enter nova linha").font(.caption).foregroundStyle(muted)
                         Spacer()
                         Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(lastAnswer,forType:.string) } label: { Label("Copiar resposta",systemImage:"doc.on.doc") }.disabled(lastAnswer.isEmpty)
                         Button(action:send) { Label("Enviar",systemImage:"arrow.up.circle.fill").fontWeight(.semibold) }.buttonStyle(.borderedProminent).tint(pink).keyboardShortcut(.return,modifiers:.command).disabled(busy || choice.isEmpty || question.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty || question.count>limit)
@@ -192,6 +262,7 @@ struct StudioChat: View {
 @main struct OracleNativeChatApp: App {
     init() {
         if CommandLine.arguments.contains("--self-check") {
+            ComposerKeyAction.selfCheck()
             do { let r=try Bridge.run(Request(action:"status"));guard r.error==nil else { print("FAIL: \(r.error!)");exit(1) };print("PASS: native bridge; models=\(r.models?.count ?? 0), projects=\(r.projects?.count ?? 0), generationEligible=\(r.eligible ?? false)");exit(0) }
             catch { print("FAIL: \(error)");exit(1) }
         }

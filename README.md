@@ -104,3 +104,5 @@ Ubuntu Desktop: install the optional ORACLE Setup Studio .deb from the release (
 
 ### Adaptive local general chat (macOS)
 The native candidate defaults to Qwen3 0.6B 4-bit (when prepared). It distinguishes small-interactive admission from the original heavy-operation policy. The small path is limited to the approved model, <=512 MiB model files, <=96 output tokens, stable swap below 3 GiB, normal memory pressure and adequate CPU/memory margin; it uses the existing worker lock, checks reservations/build processes, monitors execution and stops only its own child if the resource margin deteriorates. The 25 GiB free disk floor and the original heavy gate are unchanged. Greetings can receive a clearly deterministic local response. No internet retrieval, new models or cloud calls. Small model factual quality is limited.
+
+Native Chat Studio keyboard: Return and keypad Enter submit; Shift+Return inserts a newline; Command+Return remains available. IME composition is delegated to the system and held Return does not repeat submission.

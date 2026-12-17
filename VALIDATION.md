@@ -49,3 +49,6 @@ Tests use synthetic fixtures and mocked external operations. This is not a secur
 - Five new policy tests passed on Linux fixture and macOS. Live host had ~37 GiB free, normal memory pressure and ~2.7 GiB swap; original heavy gate remained blocked.
 - General Qwen3 0.6B 4-bit model already installed (351383618 bytes); small interactive gate admitted real bounded inference. First capital question returned "Não sei"; revised prompt then correctly identified Portugal's capital as "Lisbon" (language imperfect) and answered 2+2 as 4. Greetings deterministic, not neural. Limited checks, no general accuracy claim.
 - Native SwiftUI candidate 0.1.1 built and signed ad hoc under serial guard, bridge self-check passed, app opened; prior app preserved. No new models or external requests. Original heavy gate/runtime and private source unchanged; this is a narrow separate policy.
+
+## Native Chat Studio keyboard — 2026-12-17
+- Candidate 0.1.2 built under serial ORACLE guard; ad hoc signature and native bridge checked, app launched. Seven keyboard routing assertions passed (Return, keypad Enter, Shift-Return, Command-Return, IME, key repeat and ordinary keys). Actual physical keyboard interaction not independently observed. Existing app preserved.
