@@ -9,6 +9,10 @@ python3 tools/local_chat/oracle_chat.py
 ```
 Requires Python with Tk, and the public checkout at ~/Developer/ORACLE-MATRIX-GRID. Use **Pesquisa RAG** (project-scoped lexical evidence, labels index commits, no synthesis), or **Chat MLX** (three optional supported model candidates, only when existing guardian and worker lock admit generation; 128 output tokens). No implication that indices are current or candidates have been benchmarked. Follow up with a short question; only a bounded previous turn is used in chat mode. The GUI is a separate candidate, not an update to the stable SwiftUI Studio.
 
+## macOS Studio launcher
+
+Run `python3 -B tools/local_chat/install_launcher.py` from the checkout to install a separately identified, ad-hoc-signed **ORACLE Studio Chat Community.app** in ~/Applications. The installer will not overwrite an existing launcher. The original demoscene-style icon is provided in PNG and ICNS formats. The front end is Tk, not a native SwiftUI rewrite.
+
 ## Upstream review, not vendored
 - [Nativ](https://github.com/Neywa-Labs/nativ) — MIT repo, native Mac, MLX-VLM, model management, APIs, MCP and local chat. Candidate for optional integration only after dependency, license, privacy, server binding and storage/resource review.
 - [MLX Swift Examples](https://github.com/ml-explore/mlx-swift-examples) — MIT, official native chat and LoRA examples; preferred basis for future native SwiftUI rewrite.

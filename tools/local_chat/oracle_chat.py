@@ -80,50 +80,162 @@ def gui(backend, self_check=False):
     import tkinter as tk
     from tkinter import ttk
     root = tk.Tk()
-    root.title("ORACLE Studio • Local Chat")
-    root.geometry("920x680")
-    root.minsize(700, 500)
-    bg, panel, ink, accent = "#17191e", "#262b34", "#f6f7fb", "#ff76a7"
+    root.title("ORACLE Studio — Local Intelligence")
+    root.geometry("1160x760")
+    root.minsize(890, 610)
+    bg, rail, panel, well = "#14171d", "#20252e", "#292f3b", "#1a1e26"
+    ink, muted, accent, cyan = "#eef2fa", "#9aa7bc", "#ff76ad", "#57d7ef"
     root.configure(bg=bg)
-    tk.Label(root,text="ORACLE  /  LOCAL CHAT",bg=bg,fg=accent,font=("Menlo",20,"bold")).pack(anchor="w",padx=22,pady=(20,4))
-    tk.Label(root,text="OLIE • processamento local • sem envio para serviços externos",bg=bg,fg=ink).pack(anchor="w",padx=22)
-    bar=tk.Frame(root,bg=bg);bar.pack(fill="x",padx=22,pady=14)
-    mode=tk.StringVar(value="Pesquisa RAG"); choice=tk.StringVar()
-    mode_box=ttk.Combobox(bar,textvariable=mode,values=("Pesquisa RAG","Chat MLX"),state="readonly",width=15)
-    mode_box.pack(side="left")
-    choices=ttk.Combobox(bar,textvariable=choice,state="readonly",width=42);choices.pack(side="left",padx=10)
-    prior=[None]; jobs=queue.Queue(); busy=[False]
-    def refresh(_=None):
-        try:
-            values=backend.projects() if mode.get()=="Pesquisa RAG" else backend.models()
-            old=choice.get();choices["values"]=values; choice.set(old if old in values else values[0] if values else "")
-            if not values:status.set("Prepara o índice RAG ou instala um modelo autorizado.")
-            else:status.set("Pronto")
-        except (OSError,ValueError,sqlite3.Error) as exc:
-            choices["values"]=();choice.set("");status.set("Estado local requer revisão")
-        prior[0]=None
-    mode_box.bind("<<ComboboxSelected>>",refresh)
-    choices.bind("<<ComboboxSelected>>",lambda _:prior.__setitem__(0,None))
-    transcript=tk.Text(root,bg=panel,fg=ink,wrap="word",relief="flat",padx=17,pady=17,state="disabled",font=("Menlo",12))
-    transcript.pack(fill="both",expand=True,padx=22)
-    def append(label,msg):
-        transcript.configure(state="normal");transcript.insert("end",label+"\n"+msg+"\n\n");transcript.see("end");transcript.configure(state="disabled")
-    append("ORACLE","Escolhe Pesquisa RAG para consultar evidências ou Chat MLX para geração local. A inferência respeita a proteção de recursos. Histórico apenas nesta sessão.")
-    entry=tk.Text(root,height=3,bg=panel,fg=ink,insertbackground=ink,wrap="word",padx=10,pady=8,relief="flat")
-    entry.pack(fill="x",padx=22,pady=(12,3))
-    footer=tk.Frame(root,bg=bg);footer.pack(fill="x",padx=22,pady=(4,16))
+    style=ttk.Style(root)
+    style.theme_use("clam")
+    style.configure("Studio.TButton",background=panel,foreground=ink,borderwidth=1,
+                    bordercolor="#3b4556",focuscolor=cyan,padding=(11,9),font=("Helvetica Neue",12))
+    style.map("Studio.TButton",background=[("active","#364355"),("disabled",rail)],foreground=[("disabled",muted)])
+    style.configure("Accent.TButton",background=accent,foreground="#1c1320",borderwidth=0,
+                    focuscolor=cyan,padding=(16,10),font=("Helvetica Neue",13,"bold"))
+    style.map("Accent.TButton",background=[("active","#ffa2c7"),("disabled","#493344")],foreground=[("disabled",muted)])
+    style.configure("Nav.TButton",background=rail,foreground=ink,borderwidth=0,
+                    anchor="w",padding=(14,12),font=("Helvetica Neue",13,"bold"))
+    style.map("Nav.TButton",background=[("active","#333a4a"),("disabled",rail)])
+    style.configure("Selected.TButton",background="#403344",foreground=accent,
+                    borderwidth=1,bordercolor=accent,anchor="w",padding=(14,12),font=("Helvetica Neue",13,"bold"))
+    style.map("Selected.TButton",background=[("active","#51374d"),("disabled",rail)])
+    style.configure("Studio.TCombobox",fieldbackground=panel,background=panel,
+                    foreground=ink,arrowcolor=cyan,bordercolor="#3b4556",padding=7)
+    style.map("Studio.TCombobox",fieldbackground=[("readonly",panel),("disabled",rail)],
+              foreground=[("disabled",muted),("readonly",ink)])
+    root.option_add("*TCombobox*Listbox.background",panel)
+    root.option_add("*TCombobox*Listbox.foreground",ink)
+    root.option_add("*TCombobox*Listbox.selectBackground","#4c3a55")
+    root.option_add("*TCombobox*Listbox.selectForeground",ink)
+    root.grid_columnconfigure(1,weight=1);root.grid_rowconfigure(0,weight=1)
+    sidebar=tk.Frame(root,bg=rail,width=232);sidebar.grid(row=0,column=0,sticky="nsew");sidebar.grid_propagate(False)
+    body=tk.Frame(root,bg=bg);body.grid(row=0,column=1,sticky="nsew",padx=(24,26),pady=(22,19))
+    body.grid_columnconfigure(0,weight=1);body.grid_rowconfigure(3,weight=1)
+    brand=tk.Frame(sidebar,bg=rail);brand.pack(fill="x",padx=20,pady=(24,20))
+    icon_path=Path(__file__).with_name("assets")/"oracle-icon-128.png"
+    try:
+        # Keep a reference to the generated bitmap; no network or dynamic file selection.
+        brand.image=tk.PhotoImage(file=str(icon_path)).subsample(3,3)
+        tk.Label(brand,image=brand.image,bg=rail).pack(side="left",padx=(0,9))
+    except tk.TclError:pass
+    text_brand=tk.Frame(brand,bg=rail);text_brand.pack(side="left")
+    tk.Label(text_brand,text="ORACLE",fg=accent,bg=rail,font=("Helvetica Neue",23,"bold")).pack(anchor="w")
+    tk.Label(text_brand,text="S T U D I O",fg=ink,bg=rail,font=("Menlo",10,"bold")).pack(anchor="w")
+    tk.Frame(sidebar,bg="#394253",height=1).pack(fill="x",padx=17,pady=(0,16))
+    tk.Label(sidebar,text="INTELIGÊNCIA LOCAL",bg=rail,fg=muted,font=("Menlo",10,"bold")).pack(anchor="w",padx=20,pady=(0,8))
+    mode=tk.StringVar(value="Pesquisa RAG");choice=tk.StringVar()
+    prior=[None];jobs=queue.Queue();busy=[False]
     status=tk.StringVar(value="Pronto")
-    tk.Label(footer,textvariable=status,bg=bg,fg=ink).pack(side="left")
+    title=tk.StringVar(value="Pesquisa RAG")
+    subtitle=tk.StringVar(value="Consulta a memória técnica local com referências verificáveis.")
+    selector_label=tk.StringVar(value="PROJETO")
+    storage=tk.StringVar(value="—")
+    guard_text=tk.StringVar(value="Não observado")
+    indexed=tk.StringVar(value="—")
+    models_count=tk.StringVar(value="—")
+    def switch(m):
+        if busy[0]:return
+        mode.set(m)
+        refresh()
+    rag_nav=ttk.Button(sidebar,text="◈  Pesquisa RAG",style="Selected.TButton",command=lambda:switch("Pesquisa RAG"))
+    rag_nav.pack(fill="x",padx=14,pady=4)
+    mlx_nav=ttk.Button(sidebar,text="✳  Chat MLX",style="Nav.TButton",command=lambda:switch("Chat MLX"))
+    mlx_nav.pack(fill="x",padx=14,pady=4)
+    tk.Label(sidebar,text="RECURSOS DO HOST",bg=rail,fg=muted,font=("Menlo",10,"bold")).pack(anchor="w",padx=20,pady=(25,8))
+    def metric(parent,label,var,color=ink):
+        box=tk.Frame(parent,bg=well,highlightbackground="#394253",highlightthickness=1)
+        box.pack(fill="x",padx=14,pady=4)
+        tk.Label(box,text=label,bg=well,fg=muted,font=("Menlo",10)).pack(anchor="w",padx=12,pady=(10,1))
+        tk.Label(box,textvariable=var,bg=well,fg=color,font=("Helvetica Neue",16,"bold"),wraplength=180,justify="left").pack(anchor="w",padx=12,pady=(0,10))
+        return box
+    metric(sidebar,"DISCO LIVRE",storage,cyan)
+    metric(sidebar,"INFERÊNCIA MLX",guard_text,accent)
+    metric(sidebar,"PROJETOS / MODELOS",indexed,ink)
+    tk.Label(sidebar,textvariable=models_count,bg=rail,fg=muted,font=("Helvetica Neue",10)).pack(anchor="w",padx=20,pady=2)
+    bottom=tk.Frame(sidebar,bg=rail);bottom.pack(side="bottom",fill="x",padx=18,pady=18)
+    tk.Label(bottom,text="COMMUNITY EDITION",bg=rail,fg=cyan,font=("Menlo",10,"bold")).pack(anchor="w")
+    tk.Label(bottom,text="Offline · sem envio externo",bg=rail,fg=muted,font=("Helvetica Neue",11)).pack(anchor="w",pady=(4,0))
+    header=tk.Frame(body,bg=bg);header.grid(row=0,column=0,sticky="ew",pady=(0,14));header.grid_columnconfigure(0,weight=1)
+    tk.Label(header,textvariable=title,bg=bg,fg=ink,font=("Helvetica Neue",27,"bold")).grid(row=0,column=0,sticky="w")
+    tk.Label(header,text="●  LOCAL",bg=bg,fg=cyan,font=("Menlo",11,"bold")).grid(row=0,column=1,sticky="e")
+    tk.Label(header,textvariable=subtitle,bg=bg,fg=muted,font=("Helvetica Neue",12),justify="left",wraplength=640).grid(row=1,column=0,columnspan=2,sticky="w",pady=(4,0))
+    tools=tk.Frame(body,bg=panel,highlightbackground="#394253",highlightthickness=1);tools.grid(row=1,column=0,sticky="ew",pady=(0,13));tools.grid_columnconfigure(1,weight=1)
+    tk.Label(tools,textvariable=selector_label,bg=panel,fg=cyan,font=("Menlo",10,"bold")).grid(row=0,column=0,sticky="w",padx=(12,8),pady=12)
+    choices=ttk.Combobox(tools,textvariable=choice,state="readonly",width=24,style="Studio.TCombobox")
+    choices.grid(row=0,column=1,sticky="ew",pady=10)
+    refresh_button=ttk.Button(tools,text="Atualizar",style="Studio.TButton",command=lambda:refresh())
+    refresh_button.grid(row=0,column=2,padx=8,pady=8)
+    prepare_button=ttk.Button(tools,text="Preparar RAG",style="Studio.TButton",command=lambda:prepare())
+    prepare_button.grid(row=0,column=3,padx=(0,10),pady=8)
+    quick=tk.Frame(body,bg=bg);quick.grid(row=2,column=0,sticky="ew",pady=(0,8))
+    tk.Label(quick,text="PERGUNTAS",bg=bg,fg=muted,font=("Menlo",10)).pack(side="left",padx=(1,9))
+    def prefill(q):
+        if busy[0]:return
+        entry.delete("1.0","end");entry.insert("1.0",q);entry.focus_set()
+    q1=ttk.Button(quick,text="Como funciona o GRID?",style="Studio.TButton",command=lambda:prefill("MATRIX GRID worker"))
+    q2=ttk.Button(quick,text="Proteção de recursos",style="Studio.TButton",command=lambda:prefill("resource gate storage"))
+    q1.pack(side="left",padx=(0,7));q2.pack(side="left")
+    chat=tk.Frame(body,bg=well,highlightbackground="#394253",highlightthickness=1)
+    chat.grid(row=3,column=0,sticky="nsew",pady=(0,12));chat.grid_rowconfigure(0,weight=1);chat.grid_columnconfigure(0,weight=1)
+    transcript=tk.Text(chat,bg=well,fg=ink,wrap="word",relief="flat",padx=20,pady=18,state="disabled",
+                       font=("Helvetica Neue",13),spacing1=3,spacing3=5,selectbackground="#4a3c53")
+    transcript.grid(row=0,column=0,sticky="nsew")
+    scroll=ttk.Scrollbar(chat,orient="vertical",command=transcript.yview);scroll.grid(row=0,column=1,sticky="ns")
+    transcript.configure(yscrollcommand=scroll.set)
+    transcript.tag_configure("oracle",foreground=accent,font=("Menlo",11,"bold"),spacing1=10,spacing3=6)
+    transcript.tag_configure("user",foreground=cyan,font=("Menlo",11,"bold"),spacing1=10,spacing3=6)
+    transcript.tag_configure("body",foreground=ink,lmargin1=3,lmargin2=3,rmargin=15,spacing3=4)
+    def append(label,msg):
+        transcript.configure(state="normal");transcript.insert("end",label+"\n","user" if label=="TU" else "oracle")
+        transcript.insert("end",msg+"\n\n","body");transcript.see("end");transcript.configure(state="disabled")
+    append("ORACLE","Bem-vindo ao ORACLE Studio. Consulta o índice técnico com Pesquisa RAG ou escolhe Chat MLX para geração local. A conversa fica apenas nesta sessão.")
+    composer=tk.Frame(body,bg=panel,highlightbackground="#495368",highlightthickness=1)
+    composer.grid(row=4,column=0,sticky="ew");composer.grid_columnconfigure(0,weight=1)
+    entry=tk.Text(composer,height=3,bg=panel,fg=ink,insertbackground=cyan,wrap="word",padx=13,pady=12,relief="flat",font=("Helvetica Neue",13))
+    entry.grid(row=0,column=0,sticky="ew",padx=(4,0),pady=4)
+    send_button=ttk.Button(composer,text="Enviar  ↗",style="Accent.TButton",command=lambda:send())
+    send_button.grid(row=0,column=1,padx=12,pady=8,sticky="s")
+    footer=tk.Frame(body,bg=bg);footer.grid(row=5,column=0,sticky="ew",pady=(8,0));footer.grid_columnconfigure(0,weight=1)
+    tk.Label(footer,textvariable=status,bg=bg,fg=muted,font=("Helvetica Neue",11),justify="left",wraplength=530).grid(row=0,column=0,sticky="w")
+    clear_button=ttk.Button(footer,text="Nova conversa",style="Studio.TButton",command=lambda:clear())
+    clear_button.grid(row=0,column=1,sticky="e")
+    controls=(send_button,prepare_button,refresh_button,rag_nav,mlx_nav,clear_button,q1,q2)
+    def set_busy(active):
+        busy[0]=active
+        for w in controls:w.configure(state="disabled" if active else "normal")
+        choices.configure(state="disabled" if active else "readonly")
+    def refresh():
+        try:
+            projects=backend.projects();models=backend.models()
+            values=projects if mode.get()=="Pesquisa RAG" else models
+            old=choice.get();choices["values"]=values;choice.set(old if old in values else values[0] if values else "")
+            indexed.set(f"{len(projects)} / {len(models)}")
+            models_count.set("Modelos preparados localmente")
+            g=backend.olie.guardian(True);h=g["host"]
+            storage.set(f'{h["free_gib"]:.1f} GiB')
+            guard_text.set("Disponível" if g["allowed"] else "Em espera")
+            status.set("Pronto · índice local" if values and mode.get()=="Pesquisa RAG" else "Pronto" if values else "Prepara o índice ou um modelo autorizado.")
+        except (OSError,ValueError,sqlite3.Error,KeyError):
+            choices["values"]=();choice.set("");status.set("Estado local requer revisão")
+        rag=mode.get()=="Pesquisa RAG"
+        title.set("Pesquisa RAG" if rag else "Chat MLX")
+        subtitle.set("Consulta a memória técnica local com referências verificáveis." if rag else "Geração local experimental através do OLIE e Apple Silicon.")
+        selector_label.set("PROJETO" if rag else "MODELO")
+        rag_nav.configure(style="Selected.TButton" if rag else "Nav.TButton")
+        mlx_nav.configure(style="Nav.TButton" if rag else "Selected.TButton")
+        prior[0]=None
+    choices.bind("<<ComboboxSelected>>",lambda _:prior.__setitem__(0,None))
     def send():
         if busy[0]:return
         q=entry.get("1.0","end-1c").strip()
         if not q:return
         m,c,previous=mode.get(),choice.get(),prior[0]
-        if len(q)>700:status.set("Máximo 700 caracteres");return
+        if not c:status.set("Seleciona um projeto ou modelo disponível.");return
+        limit=350 if m=="Pesquisa RAG" else 700
+        if len(q)>limit:status.set(f"Máximo {limit} caracteres");return
         entry.delete("1.0","end");append("TU",q)
-        busy[0]=True; status.set("A consultar OLIE…");send_button.configure(state="disabled")
-        prepare_button.configure(state="disabled");refresh_button.configure(state="disabled")
-        mode_box.configure(state="disabled");choices.configure(state="disabled")
+        set_busy(True);status.set("A consultar OLIE…")
         def task():
             try:result=backend.ask(m,c,q,previous)
             except Exception as exc:result="Pedido não concluído: "+str(exc)[:300]
@@ -131,8 +243,7 @@ def gui(backend, self_check=False):
         threading.Thread(target=task,daemon=True).start()
     def prepare():
         if busy[0]:return
-        busy[0]=True;status.set("A preparar índice local…")
-        for w in (send_button,prepare_button,refresh_button,mode_box,choices):w.configure(state="disabled")
+        set_busy(True);status.set("A preparar índice local…")
         def task():
             try:result=backend.setup_index()
             except Exception as exc:result="Preparação bloqueada: "+str(exc)[:300]
@@ -142,23 +253,22 @@ def gui(backend, self_check=False):
         try:
             m,q,result=jobs.get_nowait();append("ORACLE",result)
             if m=="Chat MLX" and result.startswith("Resposta local experimental:"):prior[0]=(q,result)
-            busy[0]=False;status.set("Pronto");send_button.configure(state="normal")
-            mode_box.configure(state="readonly");choices.configure(state="readonly")
-            prepare_button.configure(state="normal");refresh_button.configure(state="normal")
+            set_busy(False);status.set("Pronto")
             if m=="setup":mode.set("Pesquisa RAG");refresh()
         except queue.Empty:pass
         root.after(100,poll)
     def clear():
         if busy[0]:return
         prior[0]=None;transcript.configure(state="normal");transcript.delete("1.0","end");transcript.configure(state="disabled")
-    send_button=ttk.Button(footer,text="Enviar",command=send);send_button.pack(side="right")
-    ttk.Button(footer,text="Nova conversa",command=clear).pack(side="right",padx=8)
-    prepare_button=ttk.Button(bar,text="Preparar RAG",command=prepare);prepare_button.pack(side="left",padx=4)
-    refresh_button=ttk.Button(bar,text="Atualizar",command=refresh);refresh_button.pack(side="left",padx=4)
+        status.set("Nova conversa");entry.focus_set()
     root.bind("<Command-Return>",lambda _:send())
     refresh()
     if self_check:
-        root.update_idletasks();root.update();root.destroy();return
+        root.update_idletasks();root.update()
+        # Verify controls and both navigation states without generating or indexing.
+        switch("Chat MLX");root.update_idletasks();switch("Pesquisa RAG");root.update_idletasks()
+        assert transcript.winfo_width()>300 and entry.winfo_width()>200
+        root.destroy();return
     def close():
         if busy[0]:status.set("Aguarda a conclusão do pedido antes de fechar.")
         else:root.destroy()

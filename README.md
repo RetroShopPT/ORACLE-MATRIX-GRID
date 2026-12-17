@@ -27,7 +27,7 @@ flowchart TD
 | OLIE | Local model inventory, lexical/semantic RAG, offline MLX-LM adapters, supervised training and evaluation recipes | Experimental; model/runtime setup and real evaluations separate |
 | MATRIX GRID | Signed offline synthetic protocol, capability audit, TLS/HMAC worker and local coordinator | Experimental; no general remote code execution |
 | ORACLE Studio | SwiftUI/AppKit control center sources and guarded builder | Candidate; requires macOS and local build validation |
-| ORACLE Local Chat | Tk desktop interface using the existing OLIE backend | Experimental; fresh install has no weights or index |
+| ORACLE Studio Chat | Original Studio-style Tk desktop interface using the existing OLIE backend | Experimental; fresh install has no weights or index |
 | Windows Studio | Python/Tk audit and worker interface, no PowerShell requirement for its Python workflow | Experimental; test on the target machine before use |
 
 The engine registry describes architecture and responsibilities, not 18 production-ready AI systems. No autonomous general-purpose code changes, continuous LLM training, cross-host private project builds, or external provider calls are enabled by default.
@@ -83,3 +83,9 @@ Hardware-specific functionality must be validated on the actual target. Do not e
 ## License
 
 MIT — original project source. No private repository history or private project assets are part of this publication.
+
+### Studio Chat Community
+
+<img src="tools/local_chat/assets/oracle-icon.png" width="96" alt="ORACLE Studio Chat icon">
+
+The macOS Community chat has a graphite, cyan and magenta Studio interface, live resource status, project-scoped RAG and guarded local MLX generation. Install the separate Finder launcher with `python3 -B tools/local_chat/install_launcher.py` from the checkout. See [Local Chat documentation](tools/local_chat/README.md).

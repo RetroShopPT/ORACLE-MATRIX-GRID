@@ -19,3 +19,10 @@ Tests use synthetic fixtures and mocked external operations. This is not a secur
 - Local Chat: GUI construction passed; real project-scoped lexical evidence recovered without model generation.
 - Disk gate: setup and indexing require 25 GiB reserve plus 256 MiB headroom. Unsafe paths and low disk rejected in tests. Retrieval uses read-only SQLite access; metrics are optional.
 - No model downloads, background workers, external provider calls, neural generation or shared private state.
+
+## Studio Chat Community — 2026-12-17
+
+- Original Studio-styled Tk interface and original demoscene icon (PNG/ICNS).
+- Core tests: 210 passed; tool tests: 116 passed; total 326, zero failures. Existing SQLite ResourceWarning observed.
+- GUI construction self-check passed, separate macOS app installed and ad-hoc signature verified; launch process confirmed running. Visual screenshot not verified.
+- Approximately 37 GiB free; 25 GiB floor maintained. No models downloaded, neural generation/training, external calls or changes to the private application.
