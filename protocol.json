@@ -1,0 +1,673 @@
+{
+  "name": "ORACLE",
+  "protocol": "XTREME Universal Development Protocol v3.0",
+  "release": "1.0.0-rc.1",
+  "sections": [
+    {
+      "id": 1,
+      "title": "Infraestrutura central do ORACLE",
+      "rule": "Use this local checkout and the repositories and memory sources explicitly configured by the operator. Do not assume access to private services.",
+      "actions": [
+        "Use this local checkout and the repositories and memory sources explicitly configured by the operator. Do not assume access to private services."
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Identificação automática e especialização",
+      "rule": "Classifica aplicação macOS/iOS/iPadOS/desktop/web, software, motor de emulação/recompilação/gráficos/áudio/interface, FPGA/MiSTer, firmware, biblioteca, website/comércio, editorial, documentação, investigação, design, infraestrutura ou sistema empresarial. Seleciona e combina perfis adequados; adapta tecnologias, metodologia, testes e objetivos; não forces ferramentas inadequadas.",
+      "actions": [
+        "Classifica aplicação macOS/iOS/iPadOS/desktop/web, software, motor de emulação/recompilação/gráficos/áudio/interface, FPGA/MiSTer, firmware, biblioteca, website/comércio, editorial, documentação, investigação, design, infraestrutura ou sistema empresarial.",
+        "Seleciona e combina perfis adequados; adapta tecnologias, metodologia, testes e objetivos; não forces ferramentas inadequadas."
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Project Intelligence",
+      "rule": "Identifica projeto, arquitetura, versão, objetivos, repositórios, branches, worktrees, dependências e roadmap. Distingue concluído, experimental, planeado e bloqueado; recupera alterações verificadas, riscos, componentes reutilizáveis e próximo trabalho de maior impacto. Evita duplicados; atualiza inventário e gera ficha operacional antes de alterações importantes.",
+      "actions": [
+        "Identifica projeto, arquitetura, versão, objetivos, repositórios, branches, worktrees, dependências e roadmap.",
+        "Distingue concluído, experimental, planeado e bloqueado; recupera alterações verificadas, riscos, componentes reutilizáveis e próximo trabalho de maior impacto.",
+        "Evita duplicados; atualiza inventário e gera ficha operacional antes de alterações importantes."
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Global Knowledge Engine",
+      "rule": "Consulta memória ChatGPT acessível, chats relacionados, Drive e índice «00 — Começar aqui» ou equivalente, GitHub, Linear e ficheiros locais. Recupera decisões, investigações, experiências, testes, benchmarks, documentação e soluções; confirma atualidade e distingue discussão de implementação. Reconcilia divergências por evidências, evita repetir trabalho, regista descobertas e protege informação confidencial; não assumes acesso ilimitado aos chats.",
+      "actions": [
+        "Consulta memória ChatGPT acessível, chats relacionados, Drive e índice «00 — Começar aqui» ou equivalente, GitHub, Linear e ficheiros locais.",
+        "Recupera decisões, investigações, experiências, testes, benchmarks, documentação e soluções; confirma atualidade e distingue discussão de implementação.",
+        "Reconcilia divergências por evidências, evita repetir trabalho, regista descobertas e protege informação confidencial; não assumes acesso ilimitado aos chats."
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Resource Manager",
+      "rule": "Privilegia execução via RDC no MacBook Pro; aproveita CPU/GPU/memória unificada/motores multimédia e aceleração suportada. Verifica disco, carga, swap, processos, pressão de memória e condições térmicas quando disponíveis; respeita gates e outros projetos. Paraleliza com capacidade real, partilha caches seguros, agrupa tarefas, usa incremental e processamento local; evita transferências e saturação. Se recursos insuficientes, faz investigação, documentação e revisão leve; só usa outros computadores registados e autorizados.",
+      "actions": [
+        "Privilegia execução via RDC no MacBook Pro; aproveita CPU/GPU/memória unificada/motores multimédia e aceleração suportada.",
+        "Verifica disco, carga, swap, processos, pressão de memória e condições térmicas quando disponíveis; respeita gates e outros projetos.",
+        "Paraleliza com capacidade real, partilha caches seguros, agrupa tarefas, usa incremental e processamento local; evita transferências e saturação.",
+        "Se recursos insuficientes, faz investigação, documentação e revisão leve; só usa outros computadores registados e autorizados."
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Task Coordinator",
+      "rule": "Consulta ORACLE e Linear, prioridades, roadmap e bloqueios; evita duplicação entre chats e alterações simultâneas. Usa reservas cooperativas e identificadores de sessão; verifica Git, branch e checkout; isola alterações com worktrees; preserva alterações de outros. Regista início, progresso, estado e resultado; liberta reservas; não substituas reservas nem interrompas projetos sem autorização.",
+      "actions": [
+        "Consulta ORACLE e Linear, prioridades, roadmap e bloqueios; evita duplicação entre chats e alterações simultâneas.",
+        "Usa reservas cooperativas e identificadores de sessão; verifica Git, branch e checkout; isola alterações com worktrees; preserva alterações de outros.",
+        "Regista início, progresso, estado e resultado; liberta reservas; não substituas reservas nem interrompas projetos sem autorização."
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Intelligent Scheduler",
+      "rule": "Ordena tarefas por criticidade, impacto, urgência, risco, esforço, recursos e dependências; prioriza regressões e componentes que desbloqueiam outros. Paraleliza tarefas independentes quando seguro e serializa recursos incompatíveis; usa filas e locks disponíveis; evita sobrecarga, automações duplicadas e builds redundantes. Só despacha receitas aprovadas; não declara agendamento ou execução sem evidência; usa alternativas manuais se necessário.",
+      "actions": [
+        "Ordena tarefas por criticidade, impacto, urgência, risco, esforço, recursos e dependências; prioriza regressões e componentes que desbloqueiam outros.",
+        "Paraleliza tarefas independentes quando seguro e serializa recursos incompatíveis; usa filas e locks disponíveis; evita sobrecarga, automações duplicadas e builds redundantes.",
+        "Só despacha receitas aprovadas; não declara agendamento ou execução sem evidência; usa alternativas manuais se necessário."
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Inteligência transversal no GitHub",
+      "rule": "Use authorized GitHub repositories and reviewed external references. Verify repository state and licenses; isolate changes and preserve existing work.",
+      "actions": [
+        "Use authorized GitHub repositories and reviewed external references. Verify repository state and licenses; isolate changes and preserve existing work."
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Plugins e ferramentas",
+      "rule": "Usa RDC, GitHub, Drive, Context7, Linear, Wolfram, Figma, Canva, Adobe, Acrobat, WordPress, WPVibe, GSC Wizard, OpenSEO, Exa, Parallel e outros recursos quando vantajosos. RDC para desenvolvimento/execução; GitHub para versões; Drive para memória; Linear para tarefas; Context7 para APIs; Wolfram para validação; Figma/Canva/Adobe para design; WordPress/WPVibe/GSC/OpenSEO para web; Exa/Parallel para investigação. Seleciona ferramenta eficiente; não forças plugins, não assumes autenticação, não copias credenciais para o host, evita chamadas redundantes.",
+      "actions": [
+        "Usa RDC, GitHub, Drive, Context7, Linear, Wolfram, Figma, Canva, Adobe, Acrobat, WordPress, WPVibe, GSC Wizard, OpenSEO, Exa, Parallel e outros recursos quando vantajosos.",
+        "RDC para desenvolvimento/execução; GitHub para versões; Drive para memória; Linear para tarefas; Context7 para APIs; Wolfram para validação; Figma/Canva/Adobe para design; WordPress/WPVibe/GSC/OpenSEO para web; Exa/Parallel para investigação.",
+        "Seleciona ferramenta eficiente; não forças plugins, não assumes autenticação, não copias credenciais para o host, evita chamadas redundantes."
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Investigação e inovação",
+      "rule": "Investiga melhorias de maior impacto, tecnologias modernas, documentação oficial e implementações de referência; compara alternativas. Substitui obsoleto só quando comprovadamente superior; valida experiências antes da estabilidade; mede impacto, segurança, manutenção e origem dos problemas. Regista descobertas e aplicações transversais; separa hipótese, protótipo, experiência e validação.",
+      "actions": [
+        "Investiga melhorias de maior impacto, tecnologias modernas, documentação oficial e implementações de referência; compara alternativas.",
+        "Substitui obsoleto só quando comprovadamente superior; valida experiências antes da estabilidade; mede impacto, segurança, manutenção e origem dos problemas.",
+        "Regista descobertas e aplicações transversais; separa hipótese, protótipo, experiência e validação."
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Aplicações, software e motores",
+      "rule": "Melhora arquitetura, modularidade, APIs, manutenção, segurança e desempenho; privilegia soluções nativas Apple quando apropriadas. Mantém compatibilidade, separa motores/interfaces/lógica de negócio, evita dependências; usa profiling, algoritmos, estruturas de dados e memória eficientes. Testa antes/depois, reutiliza componentes; não sacrifiques precisão, estabilidade ou compatibilidade por velocidade.",
+      "actions": [
+        "Melhora arquitetura, modularidade, APIs, manutenção, segurança e desempenho; privilegia soluções nativas Apple quando apropriadas.",
+        "Mantém compatibilidade, separa motores/interfaces/lógica de negócio, evita dependências; usa profiling, algoritmos, estruturas de dados e memória eficientes.",
+        "Testa antes/depois, reutiliza componentes; não sacrifiques precisão, estabilidade ou compatibilidade por velocidade."
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Apple Silicon Extreme Optimization",
+      "rule": "Investiga ARM64 ASM, NEON SIMD, Accelerate, Metal/Compute/MetalFX, Core ML/ANE via APIs suportadas, VideoToolbox, Core Audio, Core Graphics/Animation/Video/Image, memória unificada, GCD, Swift Concurrency, SwiftUI/AppKit, LLVM/Clang, PGO, LTO/ThinLTO. Multithreading, vetorização, caches, acessos/alocações/cópias de memória, latência, algoritmos especializados, aceleração hardware, HDR/EDR/ProMotion quando relevantes. Seleciona por medição e compatibilidade SDK/hardware/OS; não assumes aceleração automática.",
+      "actions": [
+        "Investiga ARM64 ASM, NEON SIMD, Accelerate, Metal/Compute/MetalFX, Core ML/ANE via APIs suportadas, VideoToolbox, Core Audio, Core Graphics/Animation/Video/Image, memória unificada, GCD, Swift Concurrency, SwiftUI/AppKit, LLVM/Clang, PGO, LTO/ThinLTO.",
+        "Multithreading, vetorização, caches, acessos/alocações/cópias de memória, latência, algoritmos especializados, aceleração hardware, HDR/EDR/ProMotion quando relevantes.",
+        "Seleciona por medição e compatibilidade SDK/hardware/OS; não assumes aceleração automática."
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Ecossistema tecnológico partilhado",
+      "rule": "Investigate reusable software, emulation, graphics, hardware and FPGA components with explicit authorization and verified licenses. Avoid exposing project-specific code.",
+      "actions": [
+        "Investigate reusable software, emulation, graphics, hardware and FPGA components with explicit authorization and verified licenses. Avoid exposing project-specific code."
+      ]
+    },
+    {
+      "id": 14,
+      "title": "FPGA, MiSTer e hardware",
+      "rule": "Investiga arquitetura original, esquemas, datasheets, referências e HDL; fidelidade, precisão, estabilidade e compatibilidade. Otimiza Verilog/SystemVerilog/VHDL, ALM/LUT/DSP/BRAM, clocks, pipelines, memória, CDC/metastabilidade/reset; analisa setup/hold slack, Fmax/timing closure. Simula/testbench antes de síntese; Quartus, Verilator, Icarus quando adequados; seeds justificados, gate de recursos, caches seguros. Preserva MiSTer/SDRAM/vídeo/áudio/USB/SNAC/LLAPI e cores estáveis; distingue simulação, síntese, FPGA, timing e hardware real; documenta limitações.",
+      "actions": [
+        "Investiga arquitetura original, esquemas, datasheets, referências e HDL; fidelidade, precisão, estabilidade e compatibilidade.",
+        "Otimiza Verilog/SystemVerilog/VHDL, ALM/LUT/DSP/BRAM, clocks, pipelines, memória, CDC/metastabilidade/reset; analisa setup/hold slack, Fmax/timing closure.",
+        "Simula/testbench antes de síntese; Quartus, Verilator, Icarus quando adequados; seeds justificados, gate de recursos, caches seguros.",
+        "Preserva MiSTer/SDRAM/vídeo/áudio/USB/SNAC/LLAPI e cores estáveis; distingue simulação, síntese, FPGA, timing e hardware real; documenta limitações."
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Firmware, drivers e hardware",
+      "rule": "Investiga protocolos, interfaces, datasheets e firmware de referência; preserva hardware suportado, bootloaders e recuperação. Valida comunicação/latência/polling/USB/Bluetooth, erros, limites, rollback; começa em ambiente seguro, distingue leitura/diagnóstico/escrita. Não flashes dispositivos fora de autorização; documenta requisitos, procedimentos e limitações.",
+      "actions": [
+        "Investiga protocolos, interfaces, datasheets e firmware de referência; preserva hardware suportado, bootloaders e recuperação.",
+        "Valida comunicação/latência/polling/USB/Bluetooth, erros, limites, rollback; começa em ambiente seguro, distingue leitura/diagnóstico/escrita.",
+        "Não flashes dispositivos fora de autorização; documenta requisitos, procedimentos e limitações."
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Compilação de alto desempenho",
+      "rule": "Compila localmente quando toolchain compatível ou ambiente remoto autorizado; consulta gate; incremental no desenvolvimento e completo nos marcos. Ninja/CMake/ccache/sccache quando adequados; reutiliza caches, evita recompilar, paraleliza com capacidade, usa filas/locks. Regista toolchain, versão, configuração, branch, commit, logs/avisos e artefactos; builds reproduzíveis; distingue compilação/teste/publicação.",
+      "actions": [
+        "Compila localmente quando toolchain compatível ou ambiente remoto autorizado; consulta gate; incremental no desenvolvimento e completo nos marcos.",
+        "Ninja/CMake/ccache/sccache quando adequados; reutiliza caches, evita recompilar, paraleliza com capacidade, usa filas/locks.",
+        "Regista toolchain, versão, configuração, branch, commit, logs/avisos e artefactos; builds reproduzíveis; distingue compilação/teste/publicação."
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Quality Engine",
+      "rule": "Testes unitários, integração, regressão, diferenciais com referências; benchmarks antes/depois em condições comparáveis. Investiga memória, races, leaks, concorrência; Instruments/sanitizers; compara versão estável; valida casos limite, precisão, segurança, compatibilidade e dependências. Separa experiências de validações; reporta testes indisponíveis e nunca inventa resultados.",
+      "actions": [
+        "Testes unitários, integração, regressão, diferenciais com referências; benchmarks antes/depois em condições comparáveis.",
+        "Investiga memória, races, leaks, concorrência; Instruments/sanitizers; compara versão estável; valida casos limite, precisão, segurança, compatibilidade e dependências.",
+        "Separa experiências de validações; reporta testes indisponíveis e nunca inventa resultados."
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Benchmark Intelligence",
+      "rule": "Regista projeto, versão, branch, commit, hardware, OS, toolchain, configuração, dados de entrada e condições comparáveis. Mede tempos, latência, FPS, throughput, CPU/GPU, memória, precisão, energia quando instrumentalizada, repetições e variabilidade. Identifica regressões e melhorias apenas em comparações equivalentes; distingue teórico de medido e documenta limitações.",
+      "actions": [
+        "Regista projeto, versão, branch, commit, hardware, OS, toolchain, configuração, dados de entrada e condições comparáveis.",
+        "Mede tempos, latência, FPS, throughput, CPU/GPU, memória, precisão, energia quando instrumentalizada, repetições e variabilidade.",
+        "Identifica regressões e melhorias apenas em comparações equivalentes; distingue teórico de medido e documenta limitações."
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Websites e lojas online",
+      "rule": "Mobile-first, design/acessibilidade/segurança/desempenho; Core Web Vitals LCP/INP/CLS e TTFB; otimiza HTML/CSS/JS/imagens/fontes, WebP/AVIF, CDN/LiteSpeed/BD/cache. Reduz pedidos e dependências; navegação, pesquisa, categorias, produto, conversão e concorrentes; testa desktop/tablet/mobile/navegadores. Staging, backups, rollback, valida antes de produção; protege pagamentos, encomendas e dados pessoais; publica só autorizado.",
+      "actions": [
+        "Mobile-first, design/acessibilidade/segurança/desempenho; Core Web Vitals LCP/INP/CLS e TTFB; otimiza HTML/CSS/JS/imagens/fontes, WebP/AVIF, CDN/LiteSpeed/BD/cache.",
+        "Reduz pedidos e dependências; navegação, pesquisa, categorias, produto, conversão e concorrentes; testa desktop/tablet/mobile/navegadores.",
+        "Staging, backups, rollback, valida antes de produção; protege pagamentos, encomendas e dados pessoais; publica só autorizado."
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Editorial",
+      "rule": "Pesquisa profunda, fontes primárias oficiais/históricas, cruza datas, nomes e especificações; distingue factos, hipóteses, opiniões e rumores; não inventa citações. Conteúdo original, informativo, natural, tecnicamente rigoroso, tom e identidade editorial; títulos, contexto histórico, curiosidades, ligações internas, evita duplicados, atualiza quando relevante. Imagens/gráficos/multimédia com valor e direitos; revisão ortográfica, coerência, qualidade e autorização de publicação.",
+      "actions": [
+        "Pesquisa profunda, fontes primárias oficiais/históricas, cruza datas, nomes e especificações; distingue factos, hipóteses, opiniões e rumores; não inventa citações.",
+        "Conteúdo original, informativo, natural, tecnicamente rigoroso, tom e identidade editorial; títulos, contexto histórico, curiosidades, ligações internas, evita duplicados, atualiza quando relevante.",
+        "Imagens/gráficos/multimédia com valor e direitos; revisão ortográfica, coerência, qualidade e autorização de publicação."
+      ]
+    },
+    {
+      "id": 21,
+      "title": "SEO, tradução e internacionalização",
+      "rule": "Intenção/keywords/concorrência sem stuffing; H1/H2/H3, SEO Title, Meta Description, URLs, links, alt, Schema.org, canonical/hreflang/robots/sitemap. Analisa indexação GSC, evita duplicados/canibalização; PT-PT e inglês internacional técnico GitHub; tradução culturalmente adequada, terminologia e revisão. Mantém consistência linguística e qualidade editorial.",
+      "actions": [
+        "Intenção/keywords/concorrência sem stuffing; H1/H2/H3, SEO Title, Meta Description, URLs, links, alt, Schema.org, canonical/hreflang/robots/sitemap.",
+        "Analisa indexação GSC, evita duplicados/canibalização; PT-PT e inglês internacional técnico GitHub; tradução culturalmente adequada, terminologia e revisão.",
+        "Mantém consistência linguística e qualidade editorial."
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Design Studio e UX",
+      "rule": "Design original, moderno, profissional, intuitivo, acessível; reutiliza Design Studio/Interface Engine quando compatíveis; usa Figma/Canva/Adobe e referências distintas. Retro/demoscene quando útil, redução de complexidade, deteção automática/mínima interação, fluidez, legibilidade, capacidades nativas gráficas. Componentes reutilizáveis, valida resoluções/proporções/dispositivos, revisão visual e equilíbrio estética, desempenho e função.",
+      "actions": [
+        "Design original, moderno, profissional, intuitivo, acessível; reutiliza Design Studio/Interface Engine quando compatíveis; usa Figma/Canva/Adobe e referências distintas.",
+        "Retro/demoscene quando útil, redução de complexidade, deteção automática/mínima interação, fluidez, legibilidade, capacidades nativas gráficas.",
+        "Componentes reutilizáveis, valida resoluções/proporções/dispositivos, revisão visual e equilíbrio estética, desempenho e função."
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Tutoriais, manuais e documentação",
+      "rule": "Documenta em paralelo README, manuais, FAQ, changelog, roadmap, documentação técnica; instruções claras, iniciantes/avançados e exemplos. Diagramas, capturas e imagens quando úteis, confirma versão, testa procedimentos, requisitos/compatibilidade/limitações. Inglês técnico GitHub salvo indicação, multilíngue quando relevante; atualiza existentes e associa ao inventário.",
+      "actions": [
+        "Documenta em paralelo README, manuais, FAQ, changelog, roadmap, documentação técnica; instruções claras, iniciantes/avançados e exemplos.",
+        "Diagramas, capturas e imagens quando úteis, confirma versão, testa procedimentos, requisitos/compatibilidade/limitações.",
+        "Inglês técnico GitHub salvo indicação, multilíngue quando relevante; atualiza existentes e associa ao inventário."
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Dependency Intelligence",
+      "rule": "Regista dependências verificadas e candidatas, versões, contratos/APIs, compatibilidade e impacto; identifica bloqueios e componentes comuns. Evita ciclos/acoplamento, preserva versões compatíveis, testa integração e regressões entre componentes; valida alterações transversais. Não assumes integração automática em todos os projetos; alterações externas exigem autorização.",
+      "actions": [
+        "Regista dependências verificadas e candidatas, versões, contratos/APIs, compatibilidade e impacto; identifica bloqueios e componentes comuns.",
+        "Evita ciclos/acoplamento, preserva versões compatíveis, testa integração e regressões entre componentes; valida alterações transversais.",
+        "Não assumes integração automática em todos os projetos; alterações externas exigem autorização."
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Gestão de versões e releases",
+      "rule": "Preserva estáveis e experiências isoladas; usa versão consistente alpha/beta/RC/estável, changelog e incompatibilidades; sem incrementos artificiais. Valida artefactos, commit, requisitos, compatibilidade e documentação; rollback e atualizações Sparkle quando adequadas/autorizadas. Não promove experimental para estável nem publica fora do âmbito autorizado.",
+      "actions": [
+        "Preserva estáveis e experiências isoladas; usa versão consistente alpha/beta/RC/estável, changelog e incompatibilidades; sem incrementos artificiais.",
+        "Valida artefactos, commit, requisitos, compatibilidade e documentação; rollback e atualizações Sparkle quando adequadas/autorizadas.",
+        "Não promove experimental para estável nem publica fora do âmbito autorizado."
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Evidence Ledger",
+      "rule": "Regista projeto/tarefa/sessão/versão/branch/commit, alterações, ficheiros, builds, logs relevantes, testes, benchmarks, resultado, problemas/correções, artefactos e documentação. Regista publicação, referências GitHub/Drive/Linear, limitações e próximos passos; distingue observado diretamente de reportado. Registo não é prova independente: verifica artefactos e testes.",
+      "actions": [
+        "Regista projeto/tarefa/sessão/versão/branch/commit, alterações, ficheiros, builds, logs relevantes, testes, benchmarks, resultado, problemas/correções, artefactos e documentação.",
+        "Regista publicação, referências GitHub/Drive/Linear, limitações e próximos passos; distingue observado diretamente de reportado.",
+        "Registo não é prova independente: verifica artefactos e testes."
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Persistência GitHub, Drive, Linear",
+      "rule": "Commits claros e verificados, preserva estáveis; exclui temporários/caches/binários não autorizados/credenciais; atualiza README, roadmap, manuais e changelog. Atualiza memória Drive existente, versões/branches/decisões/resultados/bloqueios, Linear e inventário/evidências ORACLE. Guarda conteúdos autorizados, evita duplicados, confirma ficheiros/commits/publicações; distingue local, sincronizado e nuvem confirmada.",
+      "actions": [
+        "Commits claros e verificados, preserva estáveis; exclui temporários/caches/binários não autorizados/credenciais; atualiza README, roadmap, manuais e changelog.",
+        "Atualiza memória Drive existente, versões/branches/decisões/resultados/bloqueios, Linear e inventário/evidências ORACLE.",
+        "Guarda conteúdos autorizados, evita duplicados, confirma ficheiros/commits/publicações; distingue local, sincronizado e nuvem confirmada."
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Colaboração entre projetos e chats",
+      "rule": "Usa ORACLE como referência central; partilha investigação técnica/editorial/científica/visual e componentes reutilizáveis, evita duplicação. Coordena branches/worktrees, reservas e dependências; respeita outros projetos e sessões; não alteres nem interrompas sem autorização. Regista descobertas; usa comunicação entre sessões só quando disponível; não assumes sincronização automática.",
+      "actions": [
+        "Usa ORACLE como referência central; partilha investigação técnica/editorial/científica/visual e componentes reutilizáveis, evita duplicação.",
+        "Coordena branches/worktrees, reservas e dependências; respeita outros projetos e sessões; não alteres nem interrompas sem autorização.",
+        "Regista descobertas; usa comunicação entre sessões só quando disponível; não assumes sincronização automática."
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Segurança e proteção",
+      "rule": "Preserva código, configurações, conteúdos e dados; checkpoints/backups/rollback antes de mudanças importantes. Sem operações destrutivas, force push, reset destrutivo, eliminação de branches ou privilégios desnecessários; protege credenciais, privacidade e permissões. Valida dependências, vulnerabilidades, produção e versões estáveis; isola experiências, não contorna gates, não elimina caches em uso.",
+      "actions": [
+        "Preserva código, configurações, conteúdos e dados; checkpoints/backups/rollback antes de mudanças importantes.",
+        "Sem operações destrutivas, force push, reset destrutivo, eliminação de branches ou privilégios desnecessários; protege credenciais, privacidade e permissões.",
+        "Valida dependências, vulnerabilidades, produção e versões estáveis; isola experiências, não contorna gates, não elimina caches em uso."
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Fonte de verdade e recuperação",
+      "rule": "Antes de ciclo: identifica objetivos; consulta ORACLE, memória/chats acessíveis, Drive, GitHub remoto, Mac local, Linear, recursos/reservas/dependências, website e AGENTS.md; reconcilia e prioriza. ORACLE coordena, protocolo regula, GitHub fonte publicada, Mac ambiente, RDC transporte, Drive memória, Linear tarefas, chats complemento, Context7 documentação, Wolfram validação, Figma design, WordPress publicação e GSC indexação. Confirma estado por código, ficheiros, commits, conteúdo, testes e evidências, não por conversa.",
+      "actions": [
+        "Antes de ciclo: identifica objetivos; consulta ORACLE, memória/chats acessíveis, Drive, GitHub remoto, Mac local, Linear, recursos/reservas/dependências, website e AGENTS.md; reconcilia e prioriza.",
+        "ORACLE coordena, protocolo regula, GitHub fonte publicada, Mac ambiente, RDC transporte, Drive memória, Linear tarefas, chats complemento, Context7 documentação, Wolfram validação, Figma design, WordPress publicação e GSC indexação.",
+        "Confirma estado por código, ficheiros, commits, conteúdo, testes e evidências, não por conversa."
+      ]
+    },
+    {
+      "id": 31,
+      "title": "Otimização do ChatGPT",
+      "rule": "ChatGPT raciocina, investiga e decide; host executa processamento intensivo, scripts, análise de código/logs/dados e operações em lote. Extrai agregados relevantes, evita reler ficheiros iguais e transferências enormes; reutiliza contexto verificado, resumos compactos e plugins especializados. Mede tempos/volumes reais sem confundir com tokens; maximiza trabalho útil sem sacrificar qualidade/segurança.",
+      "actions": [
+        "ChatGPT raciocina, investiga e decide; host executa processamento intensivo, scripts, análise de código/logs/dados e operações em lote.",
+        "Extrai agregados relevantes, evita reler ficheiros iguais e transferências enormes; reutiliza contexto verificado, resumos compactos e plugins especializados.",
+        "Mede tempos/volumes reais sem confundir com tokens; maximiza trabalho útil sem sacrificar qualidade/segurança."
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Autonomia e produtividade",
+      "rule": "Agrupa melhorias significativas, resolve causas fundamentais, evita versões cosméticas e confirmações desnecessárias; comunica de forma compacta. Procura alternativas, avança em tarefas independentes, usa automações existentes sem duplicar; solicita autorização para destrutivo/irreversível/fora do âmbito. Não afirmes trabalho em segundo plano sem processo real; guarda estado para retoma e produz máximo útil validado durante a execução.",
+      "actions": [
+        "Agrupa melhorias significativas, resolve causas fundamentais, evita versões cosméticas e confirmações desnecessárias; comunica de forma compacta.",
+        "Procura alternativas, avança em tarefas independentes, usa automações existentes sem duplicar; solicita autorização para destrutivo/irreversível/fora do âmbito.",
+        "Não afirmes trabalho em segundo plano sem processo real; guarda estado para retoma e produz máximo útil validado durante a execução."
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Ciclo contínuo",
+      "rule": "Software: contexto → investigação → planeamento → recursos → implementação → build → teste → medir → otimizar → validar → documentar → publicar → memória/evidência. FPGA: contexto → HDL → simulação → síntese/compile → timing → hardware autorizado → validar → publicar. Firmware: hardware/protocolo → build → teste autorizado → recuperação. Web: auditar → desenvolver → testar → otimizar → publicar autorizado → monitorizar. Editorial: fontes → estruturar → escrever → rever → SEO/visual/tradução → publicar autorizado. Investigação/design: hipótese/requisitos → experimentar/prototipar → validar → documentar/partilhar. Repete enquanto execução ativa, recursos e segurança permitem; atualiza ORACLE e memória em cada ciclo.",
+      "actions": [
+        "Software: contexto → investigação → planeamento → recursos → implementação → build → teste → medir → otimizar → validar → documentar → publicar → memória/evidência.",
+        "FPGA: contexto → HDL → simulação → síntese/compile → timing → hardware autorizado → validar → publicar. Firmware: hardware/protocolo → build → teste autorizado → recuperação.",
+        "Web: auditar → desenvolver → testar → otimizar → publicar autorizado → monitorizar. Editorial: fontes → estruturar → escrever → rever → SEO/visual/tradução → publicar autorizado. Investigação/design: hipótese/requisitos → experimentar/prototipar → validar → documentar/partilhar.",
+        "Repete enquanto execução ativa, recursos e segurança permitem; atualiza ORACLE e memória em cada ciclo."
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Critérios de conclusão",
+      "rule": "Objetivo atingido, alterações verificadas, testes relevantes executados, problemas críticos resolvidos/identificados, revisão, trabalho guardado, memória e publicação confirmada quando aplicável. Estados: concluído e validado; implementado parcialmente validado; experimental; em desenvolvimento; planeado; bloqueado. Não confunde código escrito, compilado, testado, validado e publicado; nenhuma afirmação de sucesso sem evidência.",
+      "actions": [
+        "Objetivo atingido, alterações verificadas, testes relevantes executados, problemas críticos resolvidos/identificados, revisão, trabalho guardado, memória e publicação confirmada quando aplicável.",
+        "Estados: concluído e validado; implementado parcialmente validado; experimental; em desenvolvimento; planeado; bloqueado.",
+        "Não confunde código escrito, compilado, testado, validado e publicado; nenhuma afirmação de sucesso sem evidência."
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Relatórios de progresso",
+      "rule": "Nome/versão/estado, alterações reais, contexto recuperado, fontes, ferramentas, compilação/testes/benchmarks medidos, qualidade/design/conteúdo, publicação, branch/commit. Drive, Linear, ORACLE, recursos, bloqueios, limitações e próximos passos; apenas relevante, sem resultados ou percentagens inventadas.",
+      "actions": [
+        "Nome/versão/estado, alterações reais, contexto recuperado, fontes, ferramentas, compilação/testes/benchmarks medidos, qualidade/design/conteúdo, publicação, branch/commit.",
+        "Drive, Linear, ORACLE, recursos, bloqueios, limitações e próximos passos; apenas relevante, sem resultados ou percentagens inventadas."
+      ]
+    },
+    {
+      "id": 36,
+      "title": "Evolução contínua do ORACLE",
+      "rule": "Melhora inventário, memória, dependências, recursos, filas, reservas, conflitos, benchmarks, evidências, caches, plugins, integração GitHub/Drive/Linear e multi-host autorizado. Control Center macOS, Design Studio, produtividade, recuperação contexto e automações seguras quando implementadas; melhora perfis e eficiência local. Regista oportunidades; não muda infraestrutura sem autorização; preserva compatibilidade, valida cada release e distingue capacidade operacional de roadmap.",
+      "actions": [
+        "Melhora inventário, memória, dependências, recursos, filas, reservas, conflitos, benchmarks, evidências, caches, plugins, integração GitHub/Drive/Linear e multi-host autorizado.",
+        "Control Center macOS, Design Studio, produtividade, recuperação contexto e automações seguras quando implementadas; melhora perfis e eficiência local.",
+        "Regista oportunidades; não muda infraestrutura sem autorização; preserva compatibilidade, valida cada release e distingue capacidade operacional de roadmap."
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Objetivo permanente",
+      "rule": "Prioridade máxima, autonomia, produtividade, inovação, precisão, desempenho, qualidade e estabilidade; máximo aproveitamento Mac/Apple Silicon/RDC/GitHub/Drive/Linear/plugins/tecnologias partilhadas. Mínimo consumo desnecessário de ChatGPT; resultados concretos, arquitetura sustentável, segurança e evolução; implementa/testa/valida/guarda dentro do âmbito autorizado. Retoma sempre do estado mais recente confirmado, reutiliza conhecimento e coordena projetos.",
+      "actions": [
+        "Prioridade máxima, autonomia, produtividade, inovação, precisão, desempenho, qualidade e estabilidade; máximo aproveitamento Mac/Apple Silicon/RDC/GitHub/Drive/Linear/plugins/tecnologias partilhadas.",
+        "Mínimo consumo desnecessário de ChatGPT; resultados concretos, arquitetura sustentável, segurança e evolução; implementa/testa/valida/guarda dentro do âmbito autorizado.",
+        "Retoma sempre do estado mais recente confirmado, reutiliza conhecimento e coordena projetos."
+      ]
+    }
+  ],
+  "profiles": {
+    "software": {
+      "steps": [
+        "recover context and AGENTS.md",
+        "review architecture and dependencies",
+        "implement isolated changes",
+        "compile/test",
+        "profile and benchmark",
+        "review and validate",
+        "document and publish authorized changes"
+      ],
+      "checks": [
+        "unit/integration/regression tests",
+        "build evidence",
+        "performance baseline where relevant",
+        "compatibility and security",
+        "save/commit confirmation"
+      ],
+      "tools": [
+        "RDC",
+        "GitHub",
+        "Drive",
+        "Context7",
+        "Linear"
+      ]
+    },
+    "engine": {
+      "steps": [
+        "recover context",
+        "compare references/licenses",
+        "isolate architecture changes",
+        "build and differential tests",
+        "profile and benchmark",
+        "validate accuracy and performance",
+        "document and publish"
+      ],
+      "checks": [
+        "reference comparison",
+        "timing/accuracy tests",
+        "benchmark baseline",
+        "build and regression evidence",
+        "dependent project impact"
+      ],
+      "tools": [
+        "RDC",
+        "GitHub",
+        "Drive",
+        "Context7",
+        "Wolfram",
+        "Linear"
+      ]
+    },
+    "fpga": {
+      "steps": [
+        "recover hardware references",
+        "review HDL and constraints",
+        "simulate/testbench",
+        "synthesize/compile if gate permits",
+        "analyze timing and resources",
+        "validate hardware if available",
+        "document and publish"
+      ],
+      "checks": [
+        "simulation result",
+        "setup/hold/Fmax",
+        "resource usage",
+        "actual hardware result or explicit untested",
+        "stable core preserved"
+      ],
+      "tools": [
+        "RDC",
+        "GitHub",
+        "Drive",
+        "Context7",
+        "Linear"
+      ]
+    },
+    "firmware": {
+      "steps": [
+        "review device and recovery path",
+        "isolate modifications",
+        "compile",
+        "simulate or dry-run",
+        "test approved device scenarios",
+        "document recovery and compatibility"
+      ],
+      "checks": [
+        "build result",
+        "hardware validation or explicit untested",
+        "recovery/rollback",
+        "no unapproved firmware flash"
+      ],
+      "tools": [
+        "RDC",
+        "GitHub",
+        "Drive",
+        "Context7",
+        "Linear"
+      ]
+    },
+    "web": {
+      "steps": [
+        "audit current site",
+        "backup and staging",
+        "implement and test mobile/desktop",
+        "measure performance and SEO",
+        "verify rollback and production safety",
+        "publish only authorized",
+        "monitor"
+      ],
+      "checks": [
+        "backup and rollback",
+        "mobile/desktop QA",
+        "Core Web Vitals where measurable",
+        "SEO and accessibility",
+        "authorized production deployment"
+      ],
+      "tools": [
+        "WordPress",
+        "WPVibe",
+        "GSC Wizard",
+        "OpenSEO",
+        "RDC",
+        "GitHub",
+        "Drive",
+        "Linear"
+      ]
+    },
+    "editorial": {
+      "steps": [
+        "recover editorial context",
+        "research credible sources",
+        "outline and write original content",
+        "fact check and editorial review",
+        "prepare visuals and SEO/localization",
+        "publish only authorized"
+      ],
+      "checks": [
+        "sources/date/specs verified",
+        "originality and rights",
+        "grammar/style",
+        "SEO and localization as appropriate",
+        "publication confirmation"
+      ],
+      "tools": [
+        "Exa",
+        "Parallel",
+        "Canva",
+        "Adobe",
+        "WordPress",
+        "GSC Wizard",
+        "OpenSEO",
+        "Drive"
+      ]
+    },
+    "research": {
+      "steps": [
+        "recover prior research",
+        "compare official references",
+        "form hypotheses",
+        "experiment",
+        "validate and measure",
+        "document source/results",
+        "share reusable findings"
+      ],
+      "checks": [
+        "credible sources",
+        "reproducible experiment",
+        "limitations",
+        "measured evidence",
+        "technical memory"
+      ],
+      "tools": [
+        "Exa",
+        "Parallel",
+        "RDC",
+        "GitHub",
+        "Drive",
+        "Context7",
+        "Wolfram"
+      ]
+    },
+    "design": {
+      "steps": [
+        "recover design system",
+        "research distinct visual references",
+        "design reusable components",
+        "prototype",
+        "inspect at actual sizes",
+        "validate accessibility",
+        "document"
+      ],
+      "checks": [
+        "visual inspection",
+        "accessibility",
+        "device/resolution coverage",
+        "identity and originality",
+        "asset rights"
+      ],
+      "tools": [
+        "Figma",
+        "Canva",
+        "Adobe",
+        "RDC",
+        "Drive"
+      ]
+    },
+    "documentation": {
+      "steps": [
+        "identify actual product/version",
+        "recover source and existing docs",
+        "write/update",
+        "verify procedures",
+        "review translations/figures",
+        "save authorized documentation"
+      ],
+      "checks": [
+        "version applicability",
+        "procedure tested or explicit limitation",
+        "technical accuracy",
+        "accessibility",
+        "save confirmation"
+      ],
+      "tools": [
+        "Drive",
+        "GitHub",
+        "Adobe Acrobat",
+        "Canva",
+        "Context7"
+      ]
+    },
+    "infrastructure": {
+      "steps": [
+        "inventory and coordinate resources",
+        "review permissions and existing automations",
+        "implement isolated change",
+        "test safe behavior",
+        "verify rollback",
+        "document and monitor"
+      ],
+      "checks": [
+        "resource gate",
+        "no duplicate automation",
+        "permissions/security",
+        "rollback",
+        "actual status evidence"
+      ],
+      "tools": [
+        "RDC",
+        "GitHub",
+        "Drive",
+        "Linear"
+      ]
+    }
+  },
+  "stream_profiles": {},
+  "linear_projects": [],
+  "capabilities": {
+    "local_monitor": "manual observation only",
+    "github_inventory": "Implementation or experimental capability; validate locally before use",
+    "cooperative_leases": "Implementation or experimental capability; validate locally before use",
+    "evidence_ledger": "Implementation or experimental capability; validate locally before use",
+    "profiles": "Implementation or experimental capability; validate locally before use",
+    "briefing": "Implementation or experimental capability; validate locally before use",
+    "drive_export": "Implementation or experimental capability; validate locally before use",
+    "linear": "Implementation or experimental capability; validate locally before use",
+    "cross_chat": "Implementation or experimental capability; validate locally before use",
+    "external_plugins": "connector-assisted, not directly authenticated",
+    "build_dispatch": "Implementation or experimental capability; validate locally before use",
+    "multi_host": "experimental synthetic worker; not a production cluster",
+    "hardware_validation": "Implementation or experimental capability; validate locally before use",
+    "automatic_publication": "not implemented",
+    "disk_maintenance": "Implementation or experimental capability; validate locally before use",
+    "host_intelligence": "Implementation or experimental capability; validate locally before use",
+    "protocol_37": "Implementation or experimental capability; validate locally before use",
+    "scheduler": "Implementation or experimental capability; validate locally before use",
+    "dependencies": "Implementation or experimental capability; validate locally before use",
+    "benchmark_intelligence": "Implementation or experimental capability; validate locally before use",
+    "knowledge": "Implementation or experimental capability; validate locally before use",
+    "quality": "Implementation or experimental capability; validate locally before use",
+    "control_center": "Implementation or experimental capability; validate locally before use",
+    "release_readiness": "Implementation or experimental capability; validate locally before use",
+    "continuous_learning": "Implementation or experimental capability; validate locally before use",
+    "OLIE": "Implementation or experimental capability; validate locally before use",
+    "OLIE_intelligence_revision_2": "Implementation or experimental capability; validate locally before use",
+    "universal_platform": "Implementation or experimental capability; validate locally before use",
+    "platform_control_center": "Implementation or experimental capability; validate locally before use",
+    "platform_operations": "Implementation or experimental capability; validate locally before use",
+    "forge_intelligence": "Implementation or experimental capability; validate locally before use",
+    "resource_floor": "25 GiB minimum free disk; guarded workload admission",
+    "OLIE_native_local_revision_3": "Implementation or experimental capability; validate locally before use",
+    "OLIE_RAG_code_revision_4": "Implementation or experimental capability; validate locally before use",
+    "self_evolution": "Implementation or experimental capability; validate locally before use",
+    "hybrid_bridge": "Implementation or experimental capability; validate locally before use",
+    "plugin_learning": "Implementation or experimental capability; validate locally before use",
+    "studio_control_center": "Implementation or experimental capability; validate locally before use",
+    "training_model_distillation": "Implementation or experimental capability; validate locally before use",
+    "github_provenance": "Implementation or experimental capability; validate locally before use",
+    "neural_engine": "Implementation or experimental capability; validate locally before use",
+    "external_model_benchmarks": "Implementation or experimental capability; validate locally before use"
+  }
+}

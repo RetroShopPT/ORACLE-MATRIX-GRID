@@ -1,0 +1,17 @@
+state/
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+.env
+.env.*
+*.sqlite*
+*.pem
+*.key
+*.p12
+*.pfx
+*.safetensors
+*.gguf
+*.app/
+models/
+checkpoints/

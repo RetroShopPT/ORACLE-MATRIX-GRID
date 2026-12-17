@@ -1,0 +1,186 @@
+{
+  "schema": 1,
+  "note": "Illustrative connector catalog only; availability and authorization must be verified by the operator.",
+  "plugins": [
+    {
+      "plugin": "remote_desktop_commander",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "github",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "google_drive",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "linear",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "context7",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "wolfram",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "figma",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "canva",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "adobe",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "adobe_acrobat",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "wordpress",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "wpvibe",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "gsc_wizard",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "openseo",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "exa",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "parallel",
+      "advertised_tools": 0
+    },
+    {
+      "plugin": "library",
+      "advertised_tools": 0
+    }
+  ],
+  "routes": {
+    "local_code_inventory": {
+      "local": "source-summary",
+      "connectors": [
+        "remote_desktop_commander",
+        "github"
+      ],
+      "description": "Count source types and directories locally; query remote only when needed."
+    },
+    "git_review": {
+      "local": "git-summary",
+      "connectors": [
+        "remote_desktop_commander",
+        "github"
+      ],
+      "description": "Check branch, commit and tracked change statistics locally; confirm remote via GitHub."
+    },
+    "build_log_analysis": {
+      "local": "log-summary",
+      "connectors": [
+        "remote_desktop_commander"
+      ],
+      "description": "Summarize large logs into counts locally, no raw log content transferred."
+    },
+    "structured_data": {
+      "local": "json-summary",
+      "connectors": [
+        "remote_desktop_commander"
+      ],
+      "description": "Summarize JSON structure locally, not values."
+    },
+    "artifact_validation": {
+      "local": "file-hash",
+      "connectors": [
+        "remote_desktop_commander",
+        "github",
+        "google_drive"
+      ],
+      "description": "Hash selected artifact locally, compare with trusted evidence."
+    },
+    "technical_research": {
+      "local": null,
+      "connectors": [
+        "context7",
+        "exa",
+        "parallel",
+        "wolfram"
+      ],
+      "description": "Use appropriate documentation, research and mathematical connector; save verified findings locally."
+    },
+    "project_coordination": {
+      "local": "git-summary",
+      "connectors": [
+        "linear",
+        "github",
+        "google_drive"
+      ],
+      "description": "Check local state and connector task evidence; no automatic external writes."
+    },
+    "design": {
+      "local": null,
+      "connectors": [
+        "figma",
+        "canva",
+        "adobe"
+      ],
+      "description": "Use relevant design plugin; process local assets using authorized scripts."
+    },
+    "documentation": {
+      "local": "file-hash",
+      "connectors": [
+        "google_drive",
+        "github",
+        "adobe_acrobat",
+        "library"
+      ],
+      "description": "Local verification and persistent documentation."
+    },
+    "website": {
+      "local": null,
+      "connectors": [
+        "wordpress",
+        "wpvibe",
+        "gsc_wizard",
+        "openseo"
+      ],
+      "description": "Research/audit with authorized connectors, validate before publication."
+    },
+    "heavy_build": {
+      "local": null,
+      "connectors": [
+        "remote_desktop_commander"
+      ],
+      "description": "Requires reviewed project-specific execution and live resource gate; not automatically dispatched."
+    },
+    "olie_knowledge": {
+      "local": "olie retrieve",
+      "connectors": [
+        "remote_desktop_commander",
+        "google_drive",
+        "github"
+      ],
+      "description": "Prefer bounded project-scoped committed knowledge; explicit review before any external disclosure."
+    },
+    "olie_local_generation": {
+      "local": "olie route generation / olie models",
+      "connectors": [
+        "remote_desktop_commander"
+      ],
+      "description": "Check local runtime, candidate model and resource gate; request authorized cloud fallback only after review."
+    }
+  }
+}

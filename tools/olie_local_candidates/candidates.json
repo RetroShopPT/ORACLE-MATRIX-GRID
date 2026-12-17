@@ -1,0 +1,41 @@
+{
+  "schema": "olie.local-candidates.v1",
+  "models": [
+    {
+      "id": "Qwen2.5-Coder-0.5B-Instruct-4bit",
+      "revision": "6b16732e5af5cd9bd600186ad59fa618867ef7a4",
+      "license": "apache-2.0",
+      "family": "qwen2",
+      "purpose": "low-cost coding and exact-answer candidate",
+      "files": {
+        "added_tokens.json": [605,"482ced4679301bf287ebb310bdd1790eb4514232"],
+        "config.json": [863,"62e9eb9c51bfcfbbaa6c4138444c18acea984ec9"],
+        "merges.txt": [1671853,"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"],
+        "model.safetensors": [278064920,"162e6341bc937d1880cc7f76fbb80831f4fb30684345c59a7b055a5c716d25bd"],
+        "model.safetensors.index.json": [44209,"8831428421e282132532f717fcaba43f8c7f5445"],
+        "special_tokens_map.json": [613,"ac23c0aaa2434523c494330aeb79c58395378103"],
+        "tokenizer.json": [7031673,"d24314ef7f0afd1b678c2e24c767e19f24f86b0e"],
+        "tokenizer_config.json": [7306,"8adf747ccaf85ff9587338cee6ed6be027b98210"],
+        "vocab.json": [2776833,"4783fe10ac3adce15ac8f358ef5462739852c569"]
+      }
+    },
+    {
+      "id": "Qwen3-0.6B-4bit",
+      "revision": "73e3e38d981303bc594367cd910ea6eb48349da8",
+      "license": "apache-2.0",
+      "family": "qwen3",
+      "purpose": "small general reasoning candidate with non-thinking benchmark mode",
+      "files": {
+        "added_tokens.json": [707,"b54f9135e44c1e81047e8d05cb027af8bc039eed"],
+        "config.json": [937,"6c974b02334f2f5f68de4cb2796ee4fe80bfc712"],
+        "merges.txt": [1671853,"31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"],
+        "model.safetensors": [335450584,"392e8d466d56100ada00eb82031fb854297fc9e389b7d303eba3af114e87bce2"],
+        "model.safetensors.index.json": [49731,"e743a6a7d2ba4fd21b2256d739117cbf31345297"],
+        "special_tokens_map.json": [613,"ac23c0aaa2434523c494330aeb79c58395378103"],
+        "tokenizer.json": [11422654,"aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"],
+        "tokenizer_config.json": [9706,"7345216a0785dc7086e8c245b2a9d3896ce2b756"],
+        "vocab.json": [2776833,"4783fe10ac3adce15ac8f358ef5462739852c569"]
+      }
+    }
+  ]
+}

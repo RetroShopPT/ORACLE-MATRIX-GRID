@@ -1,0 +1,330 @@
+import AppKit
+import SwiftUI
+import Security
+
+struct Engine: Decodable, Identifiable {
+    let name: String, role: String, state: String, limit: String
+    var id: String { name }
+}
+struct Gate: Decodable { let heavy_builds: String; let reasons: [String]; let min_free_gib: Int? }
+struct Host: Decodable {
+    let free_gib: Double, load_1m: Double
+    let logical_cores: Int
+    let swap_used_mib: Double?
+    let gate: Gate
+}
+struct Job: Decodable, Identifiable { let id: Int; let kind: String; let status: String; let finished: String? }
+struct Reservation: Decodable, Identifiable { let repo: String, acquired: String; var id: String { repo } }
+struct ReleaseGate: Decodable, Identifiable { let name: String, state: String; var id: String { name } }
+struct Stream: Decodable, Identifiable { let name: String; let repo: String?; var id: String { name } }
+struct StudioSnapshot: Decodable {
+    let generated_at: String, version: String
+    let commit: String?
+    let protocol_sections: Int, registered_streams: Int, repositories: Int
+    let host: Host
+    let platform_engines: [Engine]
+    let jobs: [Job]?, reservations: [Reservation]?, release_gates: [ReleaseGate]?
+    let evidence_count: Int?, knowledge_count: Int?
+    let capabilities: [String:String]
+    let configured_projects: [Stream]?
+    let evolution_cycles: Int?, plugin_observations: Int?
+    let release_ready: Bool
+}
+let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Developer/ORACLE-MATRIX-GRID/state")
+func loadSnapshot() throws -> StudioSnapshot {
+    let file = base.appendingPathComponent("release-readiness.json")
+    let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
+    guard size > 0, size < 1_048_576 else { throw CocoaError(.fileReadCorruptFile) }
+    return try JSONDecoder().decode(StudioSnapshot.self, from: Data(contentsOf: file))
+}
+enum Section: String, CaseIterable, Identifiable {
+    case overview = "Overview", engines = "Engines", intelligence = "Intelligence", projects = "Projects", remote = "Remote Desktop", security = "Security", settings = "Settings"
+    var id: String { rawValue }
+    var icon: String {
+        switch self {
+        case .overview: return "square.grid.2x2"
+        case .engines: return "cpu"
+        case .intelligence: return "brain"
+        case .projects: return "folder"
+        case .remote: return "desktopcomputer"
+        case .security: return "shield"
+        case .settings: return "gearshape"
+        }
+    }
+}
+struct Palette {
+    let dark: Bool, increased: Bool
+    var canvas: Color { rgb(dark ? 0x17191E : 0xEEF0F4) }
+    var surface: Color { rgb(dark ? 0x272C35 : 0xFFFFFF) }
+    var selected: Color { rgb(dark ? 0x3B2734 : 0xFFF0F5) }
+    var title: Color { rgb(dark ? 0xF3F5FA : 0x18202D) }
+    var quiet: Color { increased ? title : rgb(dark ? 0xBEC8D7 : 0x455063) }
+    var border: Color { rgb(dark ? 0x7C889A : 0x707A89) }
+    var accent: Color { rgb(dark ? 0xFF81B0 : 0xA70D46) }
+    var green: Color { rgb(dark ? 0x85D9A8 : 0x146B3A) }
+    var amber: Color { rgb(dark ? 0xFFD284 : 0x8B5100) }
+    func rgb(_ v: UInt32) -> Color { Color(red: Double(v >> 16 & 255)/255, green: Double(v >> 8 & 255)/255, blue: Double(v & 255)/255) }
+}
+struct StudioView: View {
+    @Environment(\.colorScheme) var scheme
+    @Environment(\.colorSchemeContrast) var contrast
+    @State var data: StudioSnapshot?
+    @State var section: Section = .overview
+    @State private var error: String?
+    @State private var search = ""
+    @State private var copied = false
+    var previewMode = false
+    var p: Palette { Palette(dark: scheme == .dark, increased: contrast == .increased) }
+    var body: some View {
+        HStack(spacing: 0) {
+            sidebar
+            Divider()
+            VStack(alignment: .leading, spacing: 15) {
+                HStack(alignment: .center) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(section.rawValue).font(.system(size: 28, weight: .bold)).foregroundStyle(p.title)
+                            .accessibilityAddTraits(.isHeader)
+                        Text("ORACLE Control Center").font(.subheadline).foregroundStyle(p.quiet)
+                    }
+                    Spacer()
+                    Button(action: refresh) { Label("Refresh", systemImage: "arrow.clockwise") }
+                        .buttonStyle(.bordered)
+                }
+                if let d = data {
+                    Text("Snapshot: \(d.generated_at)  •  \(d.version)").font(.system(size: 11, design: .monospaced)).foregroundStyle(p.quiet)
+                    if previewMode {
+                        VStack(alignment: .leading, spacing: 15) { content(d) }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).clipped()
+                    } else {
+                        ScrollView { VStack(alignment: .leading, spacing: 15) { content(d) }.frame(maxWidth: .infinity, alignment: .leading) }
+                    }
+                } else {
+                    Text(error ?? "No local snapshot available").foregroundStyle(p.quiet)
+                    Spacer()
+                }
+            }.padding(24).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }.background(p.canvas).foregroundStyle(p.title).frame(minWidth: 900, minHeight: 620)
+            .onAppear { if data == nil { refresh() } }
+    }
+    var sidebar: some View {
+        VStack(alignment: .leading, spacing: 13) {
+            Text("ORACLE").font(.system(size: 28, weight: .black, design: .monospaced)).foregroundStyle(p.accent)
+            Text("S T U D I O").font(.system(size: 12, weight: .bold, design: .monospaced))
+            Divider().padding(.vertical, 4)
+            ForEach(Section.allCases) { entry in
+                Button {
+                    section = entry; search = ""; copied = false
+                } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: entry.icon).frame(width: 20)
+                        Text(entry.rawValue).lineLimit(1).minimumScaleFactor(0.85)
+                        Spacer(minLength: 0)
+                        if section == entry { Image(systemName: "checkmark").font(.caption) }
+                    }.font(.system(size: 13, weight: section == entry ? .bold : .medium, design: .monospaced))
+                    .padding(11).foregroundStyle(section == entry ? p.accent : p.title)
+                    .background(section == entry ? p.selected : .clear, in: RoundedRectangle(cornerRadius: 8))
+                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(section == entry ? p.accent : .clear, lineWidth: 2))
+                }.buttonStyle(.plain).accessibilityAddTraits(section == entry ? .isSelected : [])
+            }
+            Spacer()
+            Label("Local snapshot", systemImage: "lock.shield").font(.caption).foregroundStyle(p.quiet)
+        }.padding(18).frame(width: 248).frame(maxHeight: .infinity, alignment: .topLeading).background(p.surface)
+    }
+    @ViewBuilder func content(_ d: StudioSnapshot) -> some View {
+        switch section {
+        case .overview:
+            HStack(spacing: 12) {
+                metric("ENGINES", "\(d.platform_engines.count)", "cpu")
+                metric("PROJECTS", "\(d.registered_streams)", "folder")
+                metric("FREE DISK", String(format: "%.2f GiB", d.host.free_gib), "internaldrive")
+            }
+            panel("RESOURCE GUARD", "shield") { guardStatus(d) }
+            panel("INTELLIGENCE", "brain") {
+                HStack(spacing: 16) {
+                    stat("Evolution cycles", d.evolution_cycles)
+                    stat("Plugin observations", d.plugin_observations)
+                    stat("Evidence records", d.evidence_count)
+                }
+                Text("Read-only observations. No unverified execution or stable promotion.").font(.caption).foregroundStyle(p.quiet)
+            }
+            panel("RECENT JOBS", "clock") {
+                if let jobs = d.jobs, !jobs.isEmpty {
+                    ForEach(jobs.prefix(5)) { j in
+                        HStack { Text(j.kind); Spacer(); Text(j.status).foregroundStyle(j.status == "succeeded" ? p.green : p.amber) }
+                        Divider()
+                    }
+                } else { Text("No recorded jobs").foregroundStyle(p.quiet) }
+            }
+        case .engines:
+            TextField("Filter engines", text: $search).textFieldStyle(.roundedBorder)
+            ForEach(d.platform_engines.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) || $0.role.localizedCaseInsensitiveContains(search) }) { e in
+                panel(e.name.uppercased(), "cpu") {
+                    HStack { Text(e.role); Spacer(); Text(e.state).font(.caption.weight(.semibold)).foregroundStyle(e.state == "integrated" || e.state == "implemented" ? p.green : p.amber) }
+                    Text(e.limit).font(.caption).foregroundStyle(p.quiet).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        case .intelligence:
+            panel("LEARNING", "brain") {
+                HStack { stat("Autonomous cycles", d.evolution_cycles); stat("Tool observations", d.plugin_observations); stat("Knowledge notes", d.knowledge_count) }
+            }
+            ForEach(d.capabilities.keys.filter { $0.lowercased().contains("olie") || $0.contains("learning") || $0.contains("evolution") || $0.contains("bridge") }.sorted(), id: \.self) { key in
+                panel(key.replacingOccurrences(of: "_", with: " ").uppercased(), "sparkles") {
+                    Text(d.capabilities[key] ?? "Unknown").font(.callout).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        case .projects:
+            TextField("Filter configured projects", text: $search).textFieldStyle(.roundedBorder)
+            panel("CONFIGURED PROJECTS", "folder") {
+                if let streams = d.configured_projects {
+                    ForEach(streams.filter { search.isEmpty || $0.name.localizedCaseInsensitiveContains(search) }) { s in
+                        VStack(alignment: .leading, spacing: 4) { Text(s.name).fontWeight(.semibold); Text(s.repo ?? "No repository configured").font(.caption).foregroundStyle(p.quiet) }; Divider()
+                    }
+                } else { Text("Refresh the local report to load project names.").foregroundStyle(p.quiet) }
+            }
+        case .remote:
+            panel("MACBOOK PRO — LOCAL HOST", "laptopcomputer") {
+                HStack { metric("CPU LOAD (1m)", String(format: "%.2f", d.host.load_1m), "cpu"); metric("FREE DISK", String(format: "%.2f GiB", d.host.free_gib), "internaldrive") }
+                Text("Logical cores: \(d.host.logical_cores)  •  Swap: \(d.host.swap_used_mib.map { String(format: "%.0f MiB", $0) } ?? "Unknown")").font(.caption).foregroundStyle(p.quiet)
+                guardStatus(d)
+            }
+            panel("REMOTE DESKTOP COMMANDER", "desktopcomputer") {
+                Label("Chat-mediated connector", systemImage: "link").foregroundStyle(p.accent)
+                Text("Remote execution is requested through an authorized ChatGPT session. Direct connector authentication is not implemented in this app.").font(.callout).fixedSize(horizontal: false, vertical: true)
+                Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString("Use ORACLE v1 and Remote Desktop Commander on the authorized MacBook Pro. Run oracle.py host doctor, report resource gate and reservations, respect the 25 GiB free disk floor and do not modify any other project.", forType: .string); copied = true } label: { Label(copied ? "Request copied" : "Copy diagnostic request", systemImage: copied ? "checkmark" : "doc.on.doc") }
+                Text("Paste the request into ChatGPT. No command is executed by copying it.").font(.caption).foregroundStyle(p.quiet)
+            }
+            panel("RESERVATIONS", "lock") {
+                if let reservations = d.reservations { if reservations.isEmpty { Text("No active reservations") } else { ForEach(reservations) { r in Text(r.repo).font(.callout) } } }
+                else { Text("Reservation status unavailable").foregroundStyle(p.quiet) }
+            }
+        case .settings:
+            panel("API CREDENTIALS", "key") {
+                CredentialEditor(palette: p, previewMode: previewMode)
+            }
+            panel("CONNECTED APPLICATIONS", "link") {
+                Text("GitHub, Google Drive, Remote Desktop Commander and other ChatGPT connectors retain their existing account authorization. No connector tokens are copied here.").font(.callout).fixedSize(horizontal: false, vertical: true)
+            }
+        case .security:
+            panel("RELEASE READINESS", "shield") {
+                Label(d.release_ready ? "Ready" : "Not stable — review required", systemImage: d.release_ready ? "checkmark.circle" : "exclamationmark.triangle").foregroundStyle(d.release_ready ? p.green : p.amber)
+                ForEach(d.release_gates ?? []) { g in
+                    VStack(alignment: .leading, spacing: 4) { Text(g.name).fontWeight(.semibold); Text(g.state).font(.caption).foregroundStyle(p.quiet) }; Divider()
+                }
+            }
+        }
+    }
+    func guardStatus(_ d: StudioSnapshot) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(d.host.gate.heavy_builds == "blocked" ? "Heavy operations blocked" : "Eligible for review", systemImage: d.host.gate.heavy_builds == "blocked" ? "exclamationmark.triangle.fill" : "checkmark.shield")
+                .foregroundStyle(d.host.gate.heavy_builds == "blocked" ? p.amber : p.green)
+            Text("Minimum free disk: \(d.host.gate.min_free_gib ?? 25) GiB. CPU load is not CPU utilization. GPU and Neural Engine utilization are not measured.").font(.caption).foregroundStyle(p.quiet)
+            ForEach(d.host.gate.reasons, id: \.self) { Text($0).font(.caption).foregroundStyle(p.amber) }
+        }
+    }
+    func metric(_ title: String, _ value: String, _ icon: String) -> some View {
+        panel(title, icon) { Text(value).font(.system(size: 25, weight: .bold, design: .monospaced)).monospacedDigit().minimumScaleFactor(0.65).lineLimit(1) }
+    }
+    func stat(_ label: String, _ value: Int?) -> some View {
+        VStack(alignment: .leading, spacing: 5) { Text(label).font(.caption).foregroundStyle(p.quiet); Text(value.map(String.init) ?? "—").font(.title2.monospacedDigit().bold()) }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+    func panel<C: View>(_ title: String, _ symbol: String, @ViewBuilder content: () -> C) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label(title, systemImage: symbol).font(.system(size: 12, weight: .bold, design: .monospaced)).foregroundStyle(p.accent).accessibilityAddTraits(.isHeader)
+            content()
+        }.padding(15).frame(maxWidth: .infinity, alignment: .leading)
+            .background(p.surface, in: RoundedRectangle(cornerRadius: 13))
+            .overlay(RoundedRectangle(cornerRadius: 13).stroke(p.border, lineWidth: p.increased ? 2 : 1))
+    }
+    func refresh() { do { data = try loadSnapshot(); error = nil } catch { data = nil; self.error = "Unable to read local report. Refresh via oracle.py dashboard." } }
+}
+enum CredentialProvider: String, CaseIterable, Identifiable {
+    case openai = "OpenAI", gemini = "Gemini", claude = "Claude", wolfram = "Wolfram"
+    var id: String { rawValue }
+    var account: String { rawValue.lowercased() }
+}
+struct CredentialEditor: View {
+    let palette: Palette
+    var previewMode = false
+    @State private var provider: CredentialProvider = .gemini
+    @State private var secret = ""
+    @State private var notice = "Enter a new API key locally. It will not be shown again."
+    private func query() -> [String:Any] {
+        [kSecClass as String:kSecClassGenericPassword,
+         kSecAttrService as String:"org.oraclegrid.community.api",
+         kSecAttrAccount as String:provider.account,
+         kSecAttrSynchronizable as String:false]
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Picker("Provider", selection: $provider) {
+                ForEach(CredentialProvider.allCases) { p in Text(p.rawValue).tag(p) }
+            }.onChange(of: provider) { _ in secret = ""; notice = "Enter a new API key locally. It will not be shown again." }
+            if previewMode {
+                Text("API key or AppID").foregroundStyle(palette.quiet).padding(6).frame(maxWidth: .infinity, alignment: .leading).background(palette.canvas, in: RoundedRectangle(cornerRadius: 5))
+            } else {
+                SecureField(provider == .wolfram ? "Wolfram AppID" : "API key", text: $secret)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityLabel("Credential for " + provider.rawValue)
+            }
+            Button("Save or replace in Keychain", action: save).disabled(secret.isEmpty)
+                .buttonStyle(.borderedProminent).tint(palette.accent)
+            Text(notice).font(.caption).foregroundStyle(palette.quiet)
+            Text("No API requests are made on save. A later explicit probe may require macOS Keychain approval and may be billed. Never use a key that has been shared in chat.").font(.caption).foregroundStyle(palette.quiet).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+    private func save() {
+        let value = secret
+        secret = ""
+        guard !value.isEmpty, value.utf8.count <= 4096, !value.contains(where: { $0.isWhitespace }) else { notice = "Invalid key format."; return }
+        let item = query()
+        let bytes = Data(value.utf8)
+        var code = SecItemUpdate(item as CFDictionary, [kSecValueData as String:bytes] as CFDictionary)
+        if code == errSecItemNotFound {
+            var fields = item
+            fields[kSecValueData as String] = bytes
+            code = SecItemAdd(fields as CFDictionary, nil)
+        }
+        notice = code == errSecSuccess ? "Saved in macOS Keychain. No live API check performed." : "Keychain save failed. No key displayed."
+    }
+}
+final class Delegate: NSObject, NSApplicationDelegate {
+    var window: NSWindow?
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let w = NSWindow(contentViewController: NSHostingController(rootView: StudioView(data: try? loadSnapshot())))
+        w.title = "ORACLE Control Center — Studio"
+        w.setContentSize(NSSize(width: 1080, height: 740)); w.minSize = NSSize(width: 900, height: 620)
+        w.center(); w.makeKeyAndOrderFront(nil); window = w
+        NSApplication.shared.activate(ignoringOtherApps: true)
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+}
+if CommandLine.arguments.contains("--self-check") {
+    do {
+        let d = try loadSnapshot()
+        guard d.protocol_sections == 37, d.platform_engines.count == 18, Section.allCases.count == 7 else { exit(2) }
+        print("Studio: 37 sections, 18 engines, seven navigation views, snapshot decoded")
+        exit(0)
+    } catch { print("Snapshot decode failed"); exit(1) }
+}
+if CommandLine.arguments.contains("--preview") {
+    let _ = NSApplication.shared
+    MainActor.assumeIsolated {
+        do {
+            let d = try loadSnapshot()
+            for section in [Section.overview, .remote, .settings] {
+                let view = StudioView(data: d, section: section, previewMode: true).frame(width: 1080, height: 740).environment(\.colorScheme, .dark)
+                let renderer = ImageRenderer(content: view)
+                renderer.scale = 1
+                guard let image = renderer.nsImage, let tiff = image.tiffRepresentation,
+                      let bitmap = NSBitmapImageRep(data: tiff), let png = bitmap.representation(using: .png, properties: [:]) else { exit(3) }
+                let filename = section == .overview ? "studio-overview.png" : section == .remote ? "studio-remote.png" : "studio-settings.png"
+                try png.write(to: base.appendingPathComponent(filename), options: .atomic)
+            }
+        } catch { exit(1) }
+    }
+    exit(0)
+}
+let app = NSApplication.shared
+let delegate = Delegate()
+app.delegate = delegate
+app.setActivationPolicy(.regular)
+app.run()

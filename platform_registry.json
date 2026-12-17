@@ -1,0 +1,309 @@
+{
+  "name": "ORACLE Universal Intelligence Platform",
+  "revision": 21,
+  "engines": [
+    {
+      "name": "Cortex",
+      "phase": 1,
+      "role": "Central decision and strategy",
+      "state": "implemented",
+      "entry": "training recommend / platform plan / advanced-route",
+      "limit": "Deterministic local-first routing; explicit language group, classification and resource gate; experimental adapters are not auto-loaded; external ranking and live provider calls remain unverified"
+    },
+    {
+      "name": "Synapse",
+      "phase": 1,
+      "role": "Project and connector communication",
+      "state": "integrated",
+      "entry": "plugins plan / plugins status / coord inbox",
+      "limit": "Local metadata-only plugin outcome ledger and same-route preference; connector execution explicitly mediated by chat, no direct local session credentials"
+    },
+    {
+      "name": "Hippocampus",
+      "phase": 1,
+      "role": "Persistent contextual knowledge",
+      "state": "integrated",
+      "entry": "olie rag ask / olie retrieve / olie code search / federated-rag",
+      "limit": "Explicit current-commit cross-project lexical and semantic retrieval validated over three projects; no automatic private data transfer or arbitrary chat training"
+    },
+    {
+      "name": "Evolution",
+      "phase": 4,
+      "role": "Continuous evidence-based learning",
+      "state": "integrated",
+      "entry": "neural status / training status / evolution status / mlx-specialists / code-synthesis / target-synthesis / model-output-gate / olie-dataset-policy",
+      "limit": "R21 strict model-output format gate and synthetic dataset provenance checks, no automatic adapter promotion; R20 model generation 0/12 remains baseline, no newly measured quality improvement"
+    },
+    {
+      "name": "Swarm",
+      "phase": 3,
+      "role": "Specialized task coordination",
+      "state": "partial",
+      "entry": "ops swarm / ops swarm --parallel",
+      "limit": "Three allowlisted live read-only diagnostics passed with two-worker parallelism; generalized specialized/distributed jobs remain pending"
+    },
+    {
+      "name": "Sentinel",
+      "phase": 5,
+      "role": "Security and resource protection",
+      "state": "integrated",
+      "entry": "ops integrity / ops vault / olie doctor",
+      "limit": "25 GiB free disk floor; scheduler checks disk before and during its own heavy process, plus load/swap/reservations; no system-wide enforcement"
+    },
+    {
+      "name": "Forge",
+      "phase": 3,
+      "role": "Development, builds and tests",
+      "state": "partial",
+      "entry": "olie code inspect / forge history / queue list / technology-checks / native-profile / code-synthesis / target-synthesis",
+      "limit": "R20 actual ARM64, NEON, Metal GPU and VHDL simulation controls and 28 teacher examples passed independent byte oracle; no generated model snippet passed grammar, no general code or physical FPGA validation; R21 wrapper recovery is tested syntactically, not yet benchmarked with a new model"
+    },
+    {
+      "name": "Quantum",
+      "phase": 3,
+      "role": "Mathematical and algorithmic optimization",
+      "state": "partial",
+      "entry": "olie local math / forge history / coord compare",
+      "limit": "Exact bounded rational arithmetic operational; wider algorithmic optimization and quantum hardware not validated"
+    },
+    {
+      "name": "Pulse",
+      "phase": 3,
+      "role": "Resource monitoring",
+      "state": "integrated",
+      "entry": "status / platform twin",
+      "limit": "Actual snapshot and 15-minute monitor; continuous utilization sensors not verified"
+    },
+    {
+      "name": "Nexus",
+      "phase": 6,
+      "role": "Authorized host and service integration",
+      "state": "partial",
+      "entry": "platform twin / matrix-grid inventory / matrix-grid self-test",
+      "limit": "R21 offline signed MATRIX GRID protocol M0 validates envelope authentication and two allowlisted synthetic operations; no transport, node enrollment, heartbeat, CUDA or distributed dispatch"
+    },
+    {
+      "name": "Phoenix",
+      "phase": 5,
+      "role": "Failure recovery and restore",
+      "state": "partial",
+      "entry": "ops checkpoint / ops recover",
+      "limit": "Verified atomic recovery of derived ORACLE reports exercised on isolated fixtures; live write guarded, no source/DB/Git rollback"
+    },
+    {
+      "name": "Vision",
+      "phase": 7,
+      "role": "Visual application analysis",
+      "state": "partial",
+      "entry": "ops vision",
+      "limit": "Native Studio dark/light DS02 styling, rendered overview, remote and settings previews reviewed; no automated full UI interaction validation"
+    },
+    {
+      "name": "Atlas",
+      "phase": 1,
+      "role": "Project and dependency mapping",
+      "state": "integrated",
+      "entry": "projects / coord dependencies / platform twin",
+      "limit": "Inventory and explicit dependency records, not inferred dependencies; hourly commit-metadata observation and deduplicated cross-project review proposals, no source changes or verified transfer"
+    },
+    {
+      "name": "Chronos",
+      "phase": 3,
+      "role": "Priorities and scheduling",
+      "state": "integrated",
+      "entry": "queue list / platform plan",
+      "limit": "Existing queue and priority order; no new background services"
+    },
+    {
+      "name": "Research",
+      "phase": 4,
+      "role": "Scientific and technical research",
+      "state": "partial",
+      "entry": "olie route research",
+      "limit": "Authorized connector recommendations; no local autonomous browsing"
+    },
+    {
+      "name": "Auditor",
+      "phase": 5,
+      "role": "Independent validation",
+      "state": "partial",
+      "entry": "ops integrity / platform audit",
+      "limit": "RAG reference IDs and commit validation, report integrity and structural metadata checks; factual entailment and independent product validation pending"
+    },
+    {
+      "name": "Vault",
+      "phase": 5,
+      "role": "Private knowledge and credential protection",
+      "state": "partial",
+      "entry": "ops vault",
+      "limit": "Private database permission checks, metadata-only code and RAG metrics; no credential storage"
+    },
+    {
+      "name": "Bridge",
+      "phase": 2,
+      "role": "Local-to-cloud intelligence routing",
+      "state": "integrated",
+      "entry": "bridge status / bridge plan / bridge probe / teacher plan / teacher probe / teacher review / target-teacher",
+      "limit": "Fixed-public OpenAI/Claude/Gemini arithmetic/target teacher contracts, mock validated; explicit approval for live cost; no private transfer or automatic training ingestion"
+    }
+  ],
+  "advanced": [
+    {
+      "name": "Digital Twin",
+      "state": "implemented",
+      "limit": "Read-only host, project, queue and index snapshot"
+    },
+    {
+      "name": "Predictive Compilation",
+      "state": "partial",
+      "limit": "Context-bound approval and measured scheduler duration grouping; requires five comparable successful observations, no validated memory/error forecast"
+    },
+    {
+      "name": "Intelligent Cache",
+      "state": "partial",
+      "limit": "Selected manifest fingerprint prevents stale approval; no automatic build artefact reuse"
+    },
+    {
+      "name": "Automatic Benchmarking",
+      "state": "partial",
+      "limit": "Existing benchmark recipes and evidence; no new automatic benchmark jobs"
+    },
+    {
+      "name": "Self-Healing",
+      "state": "partial",
+      "limit": "Explicit safe restoration of derived reports only; tested on fixtures, live write gated"
+    },
+    {
+      "name": "Cross-Chat Intelligence",
+      "state": "partial",
+      "limit": "Authorized memory, shared inbox and source references"
+    },
+    {
+      "name": "Plugin Discovery",
+      "state": "partial",
+      "limit": "Advertised connector registry and explicit routing; not a local MCP client"
+    },
+    {
+      "name": "Offline Mode",
+      "state": "partial",
+      "limit": "Native system-model generation and deterministic local extraction/arithmetic verified; cloud services need network; network-disabled verification pending"
+    },
+    {
+      "name": "Cost Intelligence",
+      "state": "partial",
+      "limit": "Measured bytes and time only, no estimated token savings"
+    },
+    {
+      "name": "Knowledge Deduplication",
+      "state": "partial",
+      "limit": "Rank fusion and explicit duplicate transfer candidates"
+    },
+    {
+      "name": "Adaptive Model Routing",
+      "state": "partial",
+      "limit": "Apple SystemLanguageModel availability and resource-gated generation validated in one synthetic case; MLX not installed"
+    },
+    {
+      "name": "Speculative Execution",
+      "state": "planned",
+      "limit": "Bounded diagnostic parallelism does not yet execute speculative experiments"
+    },
+    {
+      "name": "Evidence Ledger",
+      "state": "integrated",
+      "limit": "Session-attributed evidence, verify artefacts separately"
+    },
+    {
+      "name": "Automatic Rollback",
+      "state": "partial",
+      "limit": "Known-good report checkpoint, checksum, freshness and atomic restoration; explicit apply only; no source/DB rollback"
+    }
+  ],
+  "technologies": [
+    {
+      "name": "MLX core",
+      "state": "operational",
+      "detail": "Isolated pinned 0.32.5 core; CPU and Metal gradient and R18 QLoRA training validated"
+    },
+    {
+      "name": "MLX-LM",
+      "state": "operational",
+      "detail": "Isolated 0.32.2; pinned Qwen2.5-Coder-1.5B 4-bit local offline inference passed two exact-match fixtures"
+    },
+    {
+      "name": "llama.cpp",
+      "state": "candidate",
+      "detail": "No installation or benchmark in this revision"
+    },
+    {
+      "name": "Hugging Face",
+      "state": "candidate",
+      "detail": "Local model provenance, license and checksums to review"
+    },
+    {
+      "name": "LoRA / QLoRA",
+      "state": "experimental",
+      "detail": "R19 constrained generated code 3/12 to 5/12 rejected for regressions; R20 0/12 to 0/12 rejected despite lower loss; bounded recurring experiments, no production promotion"
+    },
+    {
+      "name": "SQLite + FTS5",
+      "state": "operational",
+      "detail": "Existing private local memory"
+    },
+    {
+      "name": "LanceDB",
+      "state": "candidate",
+      "detail": "Compare with existing bounded native embeddings before adding dependency"
+    },
+    {
+      "name": "Tree-sitter",
+      "state": "candidate",
+      "detail": "Structural code indexing to validate"
+    },
+    {
+      "name": "Swift",
+      "state": "operational",
+      "detail": "Native OLIE helper and AppKit Control Center shell"
+    },
+    {
+      "name": "Rust",
+      "state": "candidate",
+      "detail": "Use only if measured benefit"
+    },
+    {
+      "name": "Python",
+      "state": "operational",
+      "detail": "Existing local orchestration"
+    },
+    {
+      "name": "Grand Central Dispatch",
+      "state": "candidate",
+      "detail": "Only after profiling and concurrency review"
+    },
+    {
+      "name": "Instruments",
+      "state": "candidate",
+      "detail": "Project-specific profiling"
+    },
+    {
+      "name": "MetricKit",
+      "state": "candidate",
+      "detail": "Applicable native apps only"
+    },
+    {
+      "name": "launchd",
+      "state": "operational",
+      "detail": "Existing monitor; no duplicate agent"
+    },
+    {
+      "name": "MCP",
+      "state": "partial",
+      "detail": "ChatGPT connector-assisted; no credential transfer"
+    },
+    {
+      "name": "Apple Foundation Models",
+      "state": "operational_initial",
+      "detail": "Native ARM64 helper compiled and on-device SystemLanguageModel generated correct synthetic response; no model download or cloud backend configured"
+    }
+  ]
+}

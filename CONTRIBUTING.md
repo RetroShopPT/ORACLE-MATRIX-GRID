@@ -1,0 +1,3 @@
+# Contributing
+
+Use a fork and small branches. Run relevant unit tests and include reproducible evidence, limitations and the actual target hardware for native or distributed features. Do not submit confidential data, API keys, real node addresses, model weights, datasets or private repository references. Keep generated state ignored. Preserve resource guards and secure defaults; proposals that weaken these require explicit review. Contributors retain attribution and should submit only code they have permission to license under MIT. Third-party dependencies and weights retain separate licenses.
