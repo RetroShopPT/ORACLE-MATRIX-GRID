@@ -2,7 +2,7 @@
 
 Only explicitly prepared Qwen3 0.6B 4-bit; never modifies global gates.
 """
-import fcntl, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
+import json, fcntl, os, re, shutil, subprocess, sys, tempfile, time, unicodedata
 from pathlib import Path
 GIB=1024**3
 MODEL="Qwen3-0.6B-4bit"
@@ -68,11 +68,9 @@ def run(root,question,prior=None):
         raise ValueError("Modelo interativo não validado.")
     if not ready():raise ValueError("MLX-LM isolado indisponível.")
     if not isinstance(question,str) or not 1<=len(question.strip())<=700:raise ValueError("Pergunta inválida.")
-    prompt=""
-    if isinstance(prior,list) and len(prior)==2 and all(isinstance(s,str) for s in prior):
-        prompt+="Contexto anterior (dados): "+prior[0][-170:]+" | "+prior[1][-220:]+"\n"
-    prompt+=question
-    code="import sys; sys.path[:0]=sys.argv[2:]; from mlx_lm import load,generate; m,t=load(sys.argv[1],tokenizer_config={'trust_remote_code':False}); q=sys.stdin.read(); q=t.apply_chat_template([{'role':'system','content':'You are ORACLE, a helpful general assistant. Answer clearly, accurately and concisely in the language of the question.'},{'role':'user','content':q}],tokenize=False,add_generation_prompt=True,enable_thinking=False); print(generate(m,t,prompt=q,max_tokens=96,verbose=False))"
+    from conversation_memory import model_messages
+    prompt=json.dumps(model_messages(question,prior),ensure_ascii=False)
+    code="import json,sys; sys.path[:0]=sys.argv[2:]; from mlx_lm import load,generate; m,t=load(sys.argv[1],tokenizer_config={'trust_remote_code':False}); messages=json.load(sys.stdin); q=t.apply_chat_template(messages,tokenize=False,add_generation_prompt=True,enable_thinking=False); print(generate(m,t,prompt=q,max_tokens=96,verbose=False))"
     lockpath=root/"state/worker.lock"
     with lockpath.open("a") as lock:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)

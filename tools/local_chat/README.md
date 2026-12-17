@@ -23,3 +23,18 @@ No upstream code copied, cloned, installed or executed in this cycle. Avoid dupl
 
 ## Validation
 `python3 -B -m unittest -v test_oracle_chat` in this directory (mocked generation). `--probe`, `--rag-test` and `--self-check` exercise live OLIE discovery, retrieval and GUI construction. Inference is admitted only by the live resource guard; no neural generation is claimed for a fresh installation.
+
+## Chat memory candidate 0.1.3 (macOS and Linux)
+- Explicit personal profile commands: `memoriza o meu nome como Alice`,
+  `memoriza o meu nickname como Pilot`, `qual é o meu nome?`,
+  `mostra a minha memória pessoal`, `esquece o meu nome`,
+  `apaga a minha memória pessoal`. No model is needed for these operations.
+- Only the user's explicit commands persist name/nickname; model responses
+  and ordinary conversation are not stored. Data is in a user-only local
+  SQLite file outside Git; no cloud sync, no training or exchange between nodes.
+- macOS Qwen3 interactive chat uses up to three recent user/assistant turns
+  with explicit roles, bounded text and correction-aware instructions.
+  This changes prompt context, not neural weights. Coder generation retains
+  its original policy and limits. Model accuracy improvement needs independent tests.
+- Linux has a separate Personal Memory navigation mode even without GGUF.
+  Return sends; Shift+Return adds a line. Resource gates unchanged.

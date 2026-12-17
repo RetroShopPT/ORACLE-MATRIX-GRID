@@ -9,6 +9,7 @@ GIB = 1024**3
 
 class LinuxBackend:
     supports_generation = True
+    supports_memory = True
     model_mode = "Chat GGUF"
     generation_subtitle = "Geração local experimental com llama.cpp (CPU), sem descarregar modelos."
     def __init__(self, root):
@@ -46,7 +47,17 @@ class LinuxBackend:
         self.docs=docs
         return f"Índice lexical em memória: {len(docs)} excertos de documentação versionada. Nenhum modelo descarregado."
     def ask(self, mode, choice, question, prior=None):
+        if mode=="Memória pessoal":
+            from conversation_memory import Profile,handle
+            if len(question)>700 or not question.strip():raise ValueError("Pergunta inválida.")
+            if shutil.disk_usage(self.root).free<25*GIB:raise ValueError("Reserva mínima de 25 GiB.")
+            answer=handle(question,Profile())
+            return answer if answer is not None else "Usa «memoriza o meu nome como ...», «memoriza o meu nickname como ...», «mostra a minha memória pessoal» ou «esquece o meu nome»."
         if mode==self.model_mode:
+            from conversation_memory import Profile,handle
+            if shutil.disk_usage(self.root).free<25*GIB:raise ValueError("Reserva mínima de 25 GiB.")
+            answer=handle(question,Profile())
+            if answer is not None:return answer
             import linux_inference as inference
             c=inference.configuration()
             if not c or choice!=c[1].name:raise ValueError("Configura um modelo GGUF primeiro.")

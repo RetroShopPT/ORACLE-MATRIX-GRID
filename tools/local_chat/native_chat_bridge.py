@@ -12,6 +12,7 @@ def respond(root, request):
     import olie,olie_intelligence as intel
     from oracle_chat import make_prompt,MODELS
     import interactive_chat as chat
+    from conversation_memory import Profile, handle
     models=lambda:[x["name"] for x in intel.model_inventory()["candidates"] if x["name"] in MODELS and x["status"]=="candidate_metadata_only"]
     def projects():
         db=root/"state/olie/memory.sqlite3"
@@ -35,6 +36,8 @@ def respond(root, request):
         if len(lines)==1:lines.append("Sem evidência relevante no índice.")
         return {"answer":"\n\n".join(lines),"generated":False}
     if mode!="Chat MLX" or choice not in models():raise ValueError("Seleciona um modelo local.")
+    learned=handle(q,Profile())
+    if learned is not None:return {"answer":learned,"generated":False,"deterministic":True}
     quick=chat.quick_reply(q)
     if quick is not None:return {"answer":quick,"generated":False,"deterministic":True}
     if choice==chat.MODEL:return chat.run(root,q,request.get("prior"))

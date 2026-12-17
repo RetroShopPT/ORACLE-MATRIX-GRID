@@ -4,7 +4,7 @@ import AppKit
 struct Reply: Decodable {
     var models: [String]?; var projects: [String]?; var eligible: Bool?
     var reasons: [String]?; var interactiveEligible: Bool?; var interactiveReasons: [String]?; var freeGiB: Double?; var answer: String?
-    var generated: Bool?; var error: String?
+    var generated: Bool?; var deterministic: Bool?; var error: String?
 }
 struct Request: Encodable {
     var action: String; var mode: String? = nil; var choice: String? = nil; var question: String? = nil; var prior: [String]? = nil
@@ -253,7 +253,7 @@ struct StudioChat: View {
                 busy=false
                 let result=r?.answer ?? r?.error ?? "Não foi possível contactar o backend."
                 messages.append(Message(user:false,title:r?.generated==true ? "ORACLE · MLX":"ORACLE",body:result));lastAnswer=result
-                if currentMode=="Chat MLX" && r?.generated==true { prior=[q,result] }
+                if currentMode=="Chat MLX" && (r?.generated==true || r?.deterministic==true) { prior=Array(((prior ?? []) + [String(q.suffix(300)),String(result.suffix(220))]).suffix(6)) }
                 status=r?.generated==true ? "Resposta local experimental.": "Consulta concluída; lê o estado ou a evidência apresentada."
             }
         }

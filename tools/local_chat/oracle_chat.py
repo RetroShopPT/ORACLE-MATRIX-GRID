@@ -82,6 +82,7 @@ def gui(backend, self_check=False):
     root = tk.Tk()
     can_generate = getattr(backend,"supports_generation",True)
     model_mode = getattr(backend,"model_mode","Chat MLX")
+    has_memory = getattr(backend,"supports_memory",False)
     root.title("ORACLE Chat Studio — Local Intelligence")
     root.geometry("1240x820")
     root.minsize(960, 730)
@@ -146,6 +147,8 @@ def gui(backend, self_check=False):
     rag_nav.pack(fill="x",padx=14,pady=4)
     mlx_nav=ttk.Button(sidebar,text="✳  "+model_mode,style="Nav.TButton",command=lambda:switch(model_mode))
     mlx_nav.pack(fill="x",padx=14,pady=4)
+    memory_nav=ttk.Button(sidebar,text="Memória pessoal",style="Nav.TButton",command=lambda:switch("Memória pessoal"))
+    if has_memory:memory_nav.pack(fill="x",padx=14,pady=4)
     if not can_generate: mlx_nav.configure(text="Geração — por validar",state="disabled")
     tk.Label(sidebar,text="RECURSOS DO HOST",bg=rail,fg=muted,font=("Menlo",10,"bold")).pack(anchor="w",padx=20,pady=(25,8))
     def metric(parent,label,var,color=ink):
@@ -211,7 +214,7 @@ def gui(backend, self_check=False):
         root.clipboard_clear();root.clipboard_append(last_answer[0]);status.set("Última resposta copiada.")
     copy_button=ttk.Button(footer,text="Copiar resposta",style="Studio.TButton",command=copy_answer)
     copy_button.grid(row=0,column=1,sticky="e",padx=(4,8))
-    controls=(send_button,prepare_button,refresh_button,rag_nav,mlx_nav,clear_button,copy_button,q1,q2)
+    controls=(send_button,prepare_button,refresh_button,rag_nav,mlx_nav,clear_button,copy_button,q1,q2,memory_nav)
     if hasattr(backend,"configure"):
         def configure_model():
             if busy[0]:return
@@ -234,7 +237,7 @@ def gui(backend, self_check=False):
     def refresh():
         try:
             projects=backend.projects();models=backend.models()
-            values=projects if mode.get()=="Pesquisa RAG" else models
+            values=projects if mode.get()=="Pesquisa RAG" else ["Perfil local"] if mode.get()=="Memória pessoal" else models
             old=choice.get();choices["values"]=values;choice.set(old if old in values else values[0] if values else "")
             indexed.set(f"{len(projects)} / {len(models)}")
             models_count.set("Modelos preparados localmente")
@@ -245,11 +248,12 @@ def gui(backend, self_check=False):
         except (OSError,ValueError,sqlite3.Error,KeyError):
             choices["values"]=();choice.set("");status.set("Estado local requer revisão")
         rag=mode.get()=="Pesquisa RAG"
-        title.set("Pesquisa RAG" if rag else model_mode)
-        subtitle.set("Consulta a memória técnica local com referências verificáveis." if rag else getattr(backend,"generation_subtitle","Geração local experimental através do OLIE e Apple Silicon."))
-        selector_label.set("PROJETO" if rag else "MODELO")
+        title.set("Pesquisa RAG" if rag else "Memória pessoal" if mode.get()=="Memória pessoal" else model_mode)
+        subtitle.set("Consulta a memória técnica local com referências verificáveis." if rag else "Memoriza ou esquece o teu nome e nickname. Sem modelo ou rede." if mode.get()=="Memória pessoal" else getattr(backend,"generation_subtitle","Geração local experimental através do OLIE e Apple Silicon."))
+        selector_label.set("PROJETO" if rag else "PERFIL" if mode.get()=="Memória pessoal" else "MODELO")
         rag_nav.configure(style="Selected.TButton" if rag else "Nav.TButton")
-        mlx_nav.configure(style="Nav.TButton" if rag else "Selected.TButton")
+        mlx_nav.configure(style="Selected.TButton" if mode.get()==model_mode else "Nav.TButton")
+        memory_nav.configure(style="Selected.TButton" if mode.get()=="Memória pessoal" else "Nav.TButton")
         prior[0]=None
     choices.bind("<<ComboboxSelected>>",lambda _:prior.__setitem__(0,None))
     def send():
@@ -288,11 +292,13 @@ def gui(backend, self_check=False):
         prior[0]=None;last_answer[0]="";transcript.configure(state="normal");transcript.delete("1.0","end");transcript.configure(state="disabled")
         status.set("Nova conversa");entry.focus_set()
     root.bind("<Command-Return>" if sys.platform=="darwin" else "<Control-Return>",lambda _:send())
+    entry.bind("<Return>",lambda event: None if event.state & 1 else (send() or "break"))
     refresh()
     if self_check:
         root.update_idletasks();root.update()
         # Verify controls and both navigation states without generating or indexing.
         if can_generate:switch(model_mode);root.update_idletasks();switch("Pesquisa RAG");root.update_idletasks()
+        if has_memory:switch("Memória pessoal");root.update_idletasks();assert choice.get()=="Perfil local"
         assert transcript.winfo_width()>300 and entry.winfo_width()>200
         root.destroy();return
     def close():

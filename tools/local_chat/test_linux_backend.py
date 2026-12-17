@@ -21,3 +21,15 @@ class TestLinux(unittest.TestCase):
         with patch('linux_backend.shutil.disk_usage',return_value=type('Disk',(),{'free':1})()):
             with self.assertRaises(ValueError): b.setup_index()
 if __name__=='__main__':unittest.main()
+
+class TestProfileMode(unittest.TestCase):
+    def test_memory_without_model(self):
+        from conversation_memory import Profile
+        with tempfile.TemporaryDirectory() as tmp:
+            p=pathlib.Path(tmp)
+            profile=Profile(p/"private"/"memory.sqlite3")
+            b=LinuxBackend(p)
+            with patch("conversation_memory.Profile",return_value=profile),patch("linux_backend.shutil.disk_usage",return_value=type("Disk",(),{"free":100*1024**3})()):
+                self.assertIn("Pilot",b.ask("Memória pessoal","Perfil local","memoriza o meu nickname como Pilot"))
+                self.assertIn("Pilot",b.ask("Memória pessoal","Perfil local","qual é o meu nickname?"))
+                self.assertIn("removida",b.ask("Memória pessoal","Perfil local","esquece o meu nickname"))
