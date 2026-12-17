@@ -1,4 +1,5 @@
 import json,tempfile,unittest
+from unittest.mock import patch
 from pathlib import Path
 from oracle_platform import registry,comparable_history,transfer_candidate,candidate_store
 class PlatformTests(unittest.TestCase):
@@ -16,7 +17,9 @@ class PlatformTests(unittest.TestCase):
         p["commit"]="b";r2={**r,"params":json.dumps(p)}
         self.assertEqual(len(comparable_history([r]*4+[r2])),2)
     def test_candidate(self):
-        c=transfer_candidate("ORACLE","Example Project","Resource check","https://example.invalid/evidence")
+        # Simulate an explicitly configured project; public defaults have none.
+        with patch("coordination.project",side_effect=lambda name:name):
+            c=transfer_candidate("ORACLE","Example Project","Resource check","https://example.invalid/evidence")
         self.assertFalse(c["automatic_application"])
         with tempfile.TemporaryDirectory() as d:
             p=Path(d)/"db"

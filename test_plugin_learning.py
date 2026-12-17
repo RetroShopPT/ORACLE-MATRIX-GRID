@@ -3,7 +3,12 @@ from pathlib import Path
 from contextlib import closing
 import plugin_learning as p
 class PluginTests(unittest.TestCase):
-    def setUp(self):self.reg=p.registry()
+    def setUp(self):
+        self.reg=p.registry()
+        # Simulated connector availability only, never modify the shipped catalog.
+        for item in self.reg["plugins"]:item["advertised_tools"]=1
+    def test_default_catalog_disabled(self):
+        self.assertEqual(p.plan(p.registry(),[],"git_review","public")["connector_candidates"],[])
     def test_private(self):
         self.assertEqual(p.plan(self.reg,[],"git_review","private")["connector_candidates"],[])
     def test_dedup(self):

@@ -68,6 +68,8 @@ See [Security](SECURITY.md), [Roadmap](ROADMAP.md), [Contributing](CONTRIBUTING.
 
 ## Tests and development
 
+Initial community snapshot: **318 automated tests passed** on macOS (202 core + 116 tool tests), plus the MATRIX GRID offline self-test and local chat GUI construction. These are not end-to-end remote node or neural inference validations. See [release evidence](VALIDATION.md).
+
 ```sh
 python3 -B -m unittest discover -v
 (cd tools/local_chat && python3 -B -m unittest -v)
