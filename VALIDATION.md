@@ -44,3 +44,8 @@ Tests use synthetic fixtures and mocked external operations. This is not a secur
 - Native ARM64 SwiftUI executable compiled under serial ORACLE guard; ad hoc code signature verified, actual app launched; one macOS 14 onChange deprecation warning. Native backend detected 3 installed models and 3 indexed projects on local configured runtime. Real scoped lexical RAG returned evidence; actual MLX guard deferred generation. No model transfer or external services.
 - Ubuntu GUI constructed on macOS Tk; Debian package builder checked with dpkg-deb info/contents/extract on Linux using a synthetic fixture. Actual target Ubuntu graphical package installation, Tailscale login, GPU and neural inference remain unverified.
 - Previous full 332 tests passed on v0.1.4-alpha; this cycle validated the new native bridge and wizard specifically. No private runtime path or data in published package.
+
+## Interactive general chat — 2026-12-17
+- Five new policy tests passed on Linux fixture and macOS. Live host had ~37 GiB free, normal memory pressure and ~2.7 GiB swap; original heavy gate remained blocked.
+- General Qwen3 0.6B 4-bit model already installed (351383618 bytes); small interactive gate admitted real bounded inference. First capital question returned "Não sei"; revised prompt then correctly identified Portugal's capital as "Lisbon" (language imperfect) and answered 2+2 as 4. Greetings deterministic, not neural. Limited checks, no general accuracy claim.
+- Native SwiftUI candidate 0.1.1 built and signed ad hoc under serial guard, bridge self-check passed, app opened; prior app preserved. No new models or external requests. Original heavy gate/runtime and private source unchanged; this is a narrow separate policy.

@@ -2,10 +2,10 @@
 import argparse,pathlib,plistlib,shutil,subprocess,sys,tempfile,time
 P=pathlib.Path
 def main():
-    a=argparse.ArgumentParser();a.add_argument("--runtime",type=P);args=a.parse_args()
+    a=argparse.ArgumentParser();a.add_argument("--runtime",type=P);a.add_argument("--candidate",action="store_true");args=a.parse_args()
     here=P(__file__).resolve().parent
     runtime=(args.runtime or here.parents[1]).expanduser().resolve(strict=True)
-    target=P.home()/"Applications"/"ORACLE Chat Studio.app"
+    target=P.home()/"Applications"/("ORACLE Chat Studio 0.1.1.app" if args.candidate else "ORACLE Chat Studio.app")
     if target.exists() or target.is_symlink():raise SystemExit("Existing app preserved")
     if shutil.disk_usage(target.parent).free<26*1024**3:raise SystemExit("Disk headroom below 26 GiB")
     sys.path.insert(0,str(runtime))
@@ -26,7 +26,7 @@ def main():
                 process.terminate();process.wait(timeout=10);raise SystemExit("Build guard stopped this compilation")
         if process.returncode:raise SystemExit("swiftc failed")
         with (app/"Contents/Info.plist").open("wb") as f:
-            plistlib.dump({"CFBundleExecutable":exe.name,"CFBundleIdentifier":"org.oraclegrid.chatstudio.native","CFBundleName":"ORACLE Chat Studio","CFBundleDisplayName":"ORACLE Chat Studio","CFBundleVersion":"1","CFBundleShortVersionString":"0.1.0","CFBundleIconFile":"OracleStudio.icns","CFBundlePackageType":"APPL","NSHighResolutionCapable":True,"OraclePython":sys.executable,"OracleBridge":str(here/"native_chat_bridge.py"),"OracleRuntime":str(runtime)},f)
+            plistlib.dump({"CFBundleExecutable":exe.name,"CFBundleIdentifier":("org.oraclegrid.chatstudio.native.candidate" if args.candidate else "org.oraclegrid.chatstudio.native"),"CFBundleName":"ORACLE Chat Studio","CFBundleDisplayName":"ORACLE Chat Studio","CFBundleVersion":"2","CFBundleShortVersionString":"0.1.1","CFBundleIconFile":"OracleStudio.icns","CFBundlePackageType":"APPL","NSHighResolutionCapable":True,"OraclePython":sys.executable,"OracleBridge":str(here/"native_chat_bridge.py"),"OracleRuntime":str(runtime)},f)
         subprocess.run(["/usr/bin/codesign","--force","--sign","-",str(app)],check=True)
         subprocess.run(["/usr/bin/codesign","--verify","--strict",str(app)],check=True)
         subprocess.run([str(exe),"--self-check"],check=True,timeout=30)

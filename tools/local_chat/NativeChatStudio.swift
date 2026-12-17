@@ -3,7 +3,7 @@ import AppKit
 
 struct Reply: Decodable {
     var models: [String]?; var projects: [String]?; var eligible: Bool?
-    var reasons: [String]?; var freeGiB: Double?; var answer: String?
+    var reasons: [String]?; var interactiveEligible: Bool?; var interactiveReasons: [String]?; var freeGiB: Double?; var answer: String?
     var generated: Bool?; var error: String?
 }
 struct Request: Encodable {
@@ -38,7 +38,7 @@ let pink=Color(red:1,green:0.43,blue:0.68)
 let cyan=Color(red:0.31,green:0.85,blue:0.94)
 let muted=Color(red:0.68,green:0.73,blue:0.82)
 struct StudioChat: View {
-    @State private var mode="Pesquisa RAG"
+    @State private var mode="Chat MLX"
     @State private var choice=""
     @State private var question=""
     @State private var models:[String]=[]
@@ -48,11 +48,16 @@ struct StudioChat: View {
     @State private var reason=""
     @State private var disk="—"
     @State private var ready=false
+    @State private var smallReady=false
+    @State private var smallReason=""
     @State private var busy=false
     @State private var prior:[String]?=nil
     @State private var lastAnswer=""
     var options:[String] { mode=="Pesquisa RAG" ? projects : models }
     var limit:Int { mode=="Pesquisa RAG" ? 350 : 700 }
+    var general:Bool { choice=="Qwen3-0.6B-4bit" }
+    var selectedReady:Bool { general ? smallReady : ready }
+    var selectedReason:String { general ? smallReason : reason }
     var body: some View {
         HStack(spacing:0) {
             sidebar.frame(width:258)
@@ -60,8 +65,8 @@ struct StudioChat: View {
             VStack(alignment:.leading,spacing:16) {
                 HStack(alignment:.center) {
                     VStack(alignment:.leading,spacing:4) {
-                        Text(mode=="Pesquisa RAG" ? "Conhecimento local" : "Chat neuronal").font(.system(size:29,weight:.bold,design:.rounded))
-                        Text(mode=="Pesquisa RAG" ? "Consulta evidências do índice técnico." : "Geração MLX experimental, inteiramente local.").foregroundStyle(muted).font(.subheadline)
+                        Text(mode=="Pesquisa RAG" ? "Conhecimento local" : (general ? "Chat geral" : "Chat neuronal")).font(.system(size:29,weight:.bold,design:.rounded))
+                        Text(mode=="Pesquisa RAG" ? "Consulta evidências do índice técnico." : (general ? "Conversa generalista · Qwen3 local com proteção adaptativa." : "Geração MLX experimental, inteiramente local.")).foregroundStyle(muted).font(.subheadline)
                     }
                     Spacer()
                     Label("LOCAL",systemImage:"lock.shield.fill").font(.system(size:12,weight:.semibold,design:.monospaced)).foregroundStyle(cyan)
@@ -102,7 +107,7 @@ struct StudioChat: View {
                             Color.clear.frame(height:1).id("end")
                         }.padding(16)
                     }.background(rail.opacity(0.55),in:RoundedRectangle(cornerRadius:16))
-                    .onChange(of:messages.count) { _ in reader.scrollTo("end",anchor:.bottom) }
+                    .onChange(of:messages.count) { reader.scrollTo("end",anchor:.bottom) }
                 }
                 VStack(alignment:.leading,spacing:8) {
                     TextEditor(text:$question).font(.system(size:15)).scrollContentBackground(.hidden).frame(minHeight:60,maxHeight:100).padding(5).disabled(busy).accessibilityLabel("Pergunta")
@@ -127,15 +132,16 @@ struct StudioChat: View {
             Text("INTELIGÊNCIA LOCAL").font(.caption.weight(.semibold)).foregroundStyle(muted)
             ForEach(["Pesquisa RAG","Chat MLX"],id:\.self) { m in
                 Button { mode=m; choice=options.first ?? ""; prior=nil } label: {
-                    HStack { Image(systemName:m=="Pesquisa RAG" ? "books.vertical":"sparkles"); Text(m).fontWeight(.medium);Spacer(); if mode==m { Image(systemName:"chevron.right") } }.padding(12).frame(maxWidth:.infinity).foregroundStyle(mode==m ? pink:.white).background(mode==m ? pink.opacity(0.12):panel,in:RoundedRectangle(cornerRadius:10))
+                    HStack { Image(systemName:m=="Pesquisa RAG" ? "books.vertical":"sparkles"); Text(m=="Chat MLX" ? "Chat local" : m).fontWeight(.medium);Spacer(); if mode==m { Image(systemName:"chevron.right") } }.padding(12).frame(maxWidth:.infinity).foregroundStyle(mode==m ? pink:.white).background(mode==m ? pink.opacity(0.12):panel,in:RoundedRectangle(cornerRadius:10))
                 }.buttonStyle(.plain).disabled(busy)
             }
             Divider()
             Text("RECURSOS DO MAC").font(.caption.weight(.semibold)).foregroundStyle(muted)
             metric("Disco livre",disk,cyan)
             metric("Projetos / modelos","\(projects.count) / \(models.count)",cyan)
-            metric("Inferência",ready ? "Disponível":"Em espera",ready ? cyan:pink)
-            if !reason.isEmpty { Text(reason).font(.caption).foregroundStyle(muted).lineLimit(5) }
+            metric("Chat leve",smallReady ? "Disponível":"Em espera",smallReady ? cyan:pink)
+            metric("Trabalho pesado",ready ? "Disponível":"Bloqueado",ready ? cyan:pink)
+            if !selectedReason.isEmpty && mode=="Chat MLX" { Text(selectedReason).font(.caption).foregroundStyle(muted).lineLimit(4) }
             Spacer()
             Label("Sessão privada e local",systemImage:"shield.lefthalf.filled").font(.caption).foregroundStyle(cyan)
         }.padding(20).frame(maxHeight:.infinity,alignment:.topLeading).background(rail)
@@ -152,7 +158,13 @@ struct StudioChat: View {
                 busy=false
                 guard let r else { status="Backend ORACLE indisponível.";return }
                 if let error=r.error { status=error;return }
-                models=r.models ?? [];projects=r.projects ?? [];ready=r.eligible ?? false
+                models=(r.models ?? []).sorted { a,b in
+                    if a==b { return false }
+                    if a=="Qwen3-0.6B-4bit" { return true }
+                    if b=="Qwen3-0.6B-4bit" { return false }
+                    return a<b
+                };projects=r.projects ?? [];ready=r.eligible ?? false
+                smallReady=r.interactiveEligible ?? false;smallReason=(r.interactiveReasons ?? []).joined(separator:" · ")
                 reason=(r.reasons ?? []).joined(separator:" · ");disk=r.freeGiB.map { String(format:"%.1f GiB",$0) } ?? "—"
                 if !options.contains(choice) { choice=options.first ?? "" }
                 status="Estado local atualizado."

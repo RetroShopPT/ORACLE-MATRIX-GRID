@@ -11,6 +11,7 @@ def respond(root, request):
     sys.path.insert(0,str(root))
     import olie,olie_intelligence as intel
     from oracle_chat import make_prompt,MODELS
+    import interactive_chat as chat
     models=lambda:[x["name"] for x in intel.model_inventory()["candidates"] if x["name"] in MODELS and x["status"]=="candidate_metadata_only"]
     def projects():
         db=root/"state/olie/memory.sqlite3"
@@ -19,7 +20,9 @@ def respond(root, request):
             return [x[0] for x in c.execute("SELECT project FROM index_runs WHERE chunks>0 ORDER BY project LIMIT 100")]
     action=request.get("action")
     if action=="status":
-        gate=olie.guardian(True);return {"models":models(),"projects":projects(),"eligible":bool(gate["allowed"]),"reasons":gate["reasons"],"freeGiB":round(shutil.disk_usage(root).free/GIB,1)}
+        g=olie.guardian(True); small=chat.gate(); available=models()
+        if chat.MODEL not in available:small={"allowed":False,"reasons":["Modelo geral não instalado."]}
+        return {"models":available,"projects":projects(),"eligible":bool(g["allowed"]),"reasons":g["reasons"],"interactiveEligible":small["allowed"],"interactiveReasons":small["reasons"],"freeGiB":round(shutil.disk_usage(root).free/GIB,1)}
     if action!="ask":raise ValueError("Ação não autorizada.")
     choice=request.get("choice");q=request.get("question");mode=request.get("mode")
     if not isinstance(q,str) or not q.strip() or len(q)>700:raise ValueError("Pergunta inválida (máximo 700 caracteres).")
@@ -32,6 +35,9 @@ def respond(root, request):
         if len(lines)==1:lines.append("Sem evidência relevante no índice.")
         return {"answer":"\n\n".join(lines),"generated":False}
     if mode!="Chat MLX" or choice not in models():raise ValueError("Seleciona um modelo local.")
+    quick=chat.quick_reply(q)
+    if quick is not None:return {"answer":quick,"generated":False,"deterministic":True}
+    if choice==chat.MODEL:return chat.run(root,q,request.get("prior"))
     g=olie.guardian(True)
     if not g["allowed"]:return {"answer":"Inferência adiada pelo ORACLE: "+"; ".join(g["reasons"]),"generated":False}
     prior=request.get("prior")
