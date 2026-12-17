@@ -8,16 +8,23 @@ from types import SimpleNamespace
 GIB = 1024**3
 
 class LinuxBackend:
-    supports_generation = False
+    supports_generation = True
+    model_mode = "Chat GGUF"
+    generation_subtitle = "Geração local experimental com llama.cpp (CPU), sem descarregar modelos."
     def __init__(self, root):
         self.root = Path(root).resolve()
         self.docs = []
         self.olie = SimpleNamespace(guardian=self.guardian)
     def guardian(self, heavy=True):
-        return {"allowed": False, "reasons": ["MLX indisponível em Linux; backend de geração por validar."],
-                "host": {"free_gib": shutil.disk_usage(self.root).free/GIB}}
+        import linux_inference as inference
+        return inference.gate(self.root,inference.configuration())
     def models(self):
-        return []
+        import linux_inference as inference
+        c=inference.configuration()
+        return [c[1].name] if c else []
+    def configure(self,executable,model):
+        import linux_inference as inference
+        inference.configure(executable,model)
     def projects(self):
         return ["ORACLE"] if self.docs else []
     def setup_index(self):
@@ -39,6 +46,11 @@ class LinuxBackend:
         self.docs=docs
         return f"Índice lexical em memória: {len(docs)} excertos de documentação versionada. Nenhum modelo descarregado."
     def ask(self, mode, choice, question, prior=None):
+        if mode==self.model_mode:
+            import linux_inference as inference
+            c=inference.configuration()
+            if not c or choice!=c[1].name:raise ValueError("Configura um modelo GGUF primeiro.")
+            return inference.infer(self.root,c,question,prior)
         if mode!="Pesquisa RAG" or choice!="ORACLE" or not self.docs: raise ValueError("Prepara o índice RAG primeiro.")
         if not 1<=len(question.strip())<=350: raise ValueError("Pesquisa: máximo 350 caracteres.")
         terms=set(re.findall(r"\w+",question.casefold()))

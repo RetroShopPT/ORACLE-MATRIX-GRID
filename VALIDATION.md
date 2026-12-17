@@ -32,3 +32,10 @@ Tests use synthetic fixtures and mocked external operations. This is not a secur
 - Two Linux-specific unit tests passed on Linux x86_64 (temporary Git fixture and mocked disk capacity). Read-only Linux hardware audit executed; no NVIDIA/Tailscale in test environment.
 - Nine chat/backend tests passed on macOS, macOS GUI construction rechecked. Ubuntu physical desktop, GPU generation, and node enrollment pending.
 - USB installation media found, no writable mounted data volume; no USB modifications.
+
+## Ubuntu complete kit — 2026-12-17
+
+- Core 210 and tool 122 tests passed, including 4 new GGUF adapter tests (mocked generation). Existing SQLite ResourceWarning observed; no test failures. Four GGUF tests also passed on Linux x86_64; Linux audit executed.
+- Mac Studio Chat, Linux backend chat and MATRIX GRID Tk construction passed on Mac; physical Ubuntu appearance and real GPU/LLM generation not verified.
+- Shell syntax verified; online APT and Tailscale installation, login and distributed enrollment pending actual Ubuntu. Installer supports a verified public Git bundle, no secrets, no code transfer.
+- ORACLE private doctor observed 37 GiB free and swap above 2 GiB; no training or heavy model generation attempted.
