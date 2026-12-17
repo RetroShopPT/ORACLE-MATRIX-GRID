@@ -26,3 +26,9 @@ Tests use synthetic fixtures and mocked external operations. This is not a secur
 - Core tests: 210 passed; tool tests: 116 passed; total 326, zero failures. Existing SQLite ResourceWarning observed.
 - GUI construction self-check passed, separate macOS app installed and ad-hoc signature verified; launch process confirmed running. Visual screenshot not verified.
 - Approximately 37 GiB free; 25 GiB floor maintained. No models downloaded, neural generation/training, external calls or changes to the private application.
+
+## Ubuntu Studio candidates — 2026-12-17
+
+- Two Linux-specific unit tests passed on Linux x86_64 (temporary Git fixture and mocked disk capacity). Read-only Linux hardware audit executed; no NVIDIA/Tailscale in test environment.
+- Nine chat/backend tests passed on macOS, macOS GUI construction rechecked. Ubuntu physical desktop, GPU generation, and node enrollment pending.
+- USB installation media found, no writable mounted data volume; no USB modifications.

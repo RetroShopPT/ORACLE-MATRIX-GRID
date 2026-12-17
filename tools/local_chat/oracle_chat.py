@@ -80,6 +80,7 @@ def gui(backend, self_check=False):
     import tkinter as tk
     from tkinter import ttk
     root = tk.Tk()
+    can_generate = getattr(backend,"supports_generation",True)
     root.title("ORACLE Studio — Local Intelligence")
     root.geometry("1160x760")
     root.minsize(890, 610)
@@ -142,6 +143,7 @@ def gui(backend, self_check=False):
     rag_nav.pack(fill="x",padx=14,pady=4)
     mlx_nav=ttk.Button(sidebar,text="✳  Chat MLX",style="Nav.TButton",command=lambda:switch("Chat MLX"))
     mlx_nav.pack(fill="x",padx=14,pady=4)
+    if not can_generate: mlx_nav.configure(text="Geração — por validar",state="disabled")
     tk.Label(sidebar,text="RECURSOS DO HOST",bg=rail,fg=muted,font=("Menlo",10,"bold")).pack(anchor="w",padx=20,pady=(25,8))
     def metric(parent,label,var,color=ink):
         box=tk.Frame(parent,bg=well,highlightbackground="#394253",highlightthickness=1)
@@ -150,7 +152,7 @@ def gui(backend, self_check=False):
         tk.Label(box,textvariable=var,bg=well,fg=color,font=("Helvetica Neue",16,"bold"),wraplength=180,justify="left").pack(anchor="w",padx=12,pady=(0,10))
         return box
     metric(sidebar,"DISCO LIVRE",storage,cyan)
-    metric(sidebar,"INFERÊNCIA MLX",guard_text,accent)
+    metric(sidebar,"INFERÊNCIA MLX" if can_generate else "GERAÇÃO LOCAL",guard_text,accent)
     metric(sidebar,"PROJETOS / MODELOS",indexed,ink)
     tk.Label(sidebar,textvariable=models_count,bg=rail,fg=muted,font=("Helvetica Neue",10)).pack(anchor="w",padx=20,pady=2)
     bottom=tk.Frame(sidebar,bg=rail);bottom.pack(side="bottom",fill="x",padx=18,pady=18)
@@ -189,7 +191,7 @@ def gui(backend, self_check=False):
     def append(label,msg):
         transcript.configure(state="normal");transcript.insert("end",label+"\n","user" if label=="TU" else "oracle")
         transcript.insert("end",msg+"\n\n","body");transcript.see("end");transcript.configure(state="disabled")
-    append("ORACLE","Bem-vindo ao ORACLE Studio. Consulta o índice técnico com Pesquisa RAG ou escolhe Chat MLX para geração local. A conversa fica apenas nesta sessão.")
+    append("ORACLE","Bem-vindo ao ORACLE Studio. Consulta o índice técnico com Pesquisa RAG. "+("Escolhe Chat MLX para geração local. " if can_generate else "Geração Linux ainda não validada. ")+"A conversa fica apenas nesta sessão.")
     composer=tk.Frame(body,bg=panel,highlightbackground="#495368",highlightthickness=1)
     composer.grid(row=4,column=0,sticky="ew");composer.grid_columnconfigure(0,weight=1)
     entry=tk.Text(composer,height=3,bg=panel,fg=ink,insertbackground=cyan,wrap="word",padx=13,pady=12,relief="flat",font=("Helvetica Neue",13))
@@ -205,6 +207,7 @@ def gui(backend, self_check=False):
         busy[0]=active
         for w in controls:w.configure(state="disabled" if active else "normal")
         choices.configure(state="disabled" if active else "readonly")
+        if not can_generate:mlx_nav.configure(state="disabled")
     def refresh():
         try:
             projects=backend.projects();models=backend.models()
@@ -214,7 +217,7 @@ def gui(backend, self_check=False):
             models_count.set("Modelos preparados localmente")
             g=backend.olie.guardian(True);h=g["host"]
             storage.set(f'{h["free_gib"]:.1f} GiB')
-            guard_text.set("Disponível" if g["allowed"] else "Em espera")
+            guard_text.set(("Disponível" if g["allowed"] else "Em espera") if can_generate else "Por validar")
             status.set("Pronto · índice local" if values and mode.get()=="Pesquisa RAG" else "Pronto" if values else "Prepara o índice ou um modelo autorizado.")
         except (OSError,ValueError,sqlite3.Error,KeyError):
             choices["values"]=();choice.set("");status.set("Estado local requer revisão")
@@ -261,12 +264,12 @@ def gui(backend, self_check=False):
         if busy[0]:return
         prior[0]=None;transcript.configure(state="normal");transcript.delete("1.0","end");transcript.configure(state="disabled")
         status.set("Nova conversa");entry.focus_set()
-    root.bind("<Command-Return>",lambda _:send())
+    root.bind("<Command-Return>" if sys.platform=="darwin" else "<Control-Return>",lambda _:send())
     refresh()
     if self_check:
         root.update_idletasks();root.update()
         # Verify controls and both navigation states without generating or indexing.
-        switch("Chat MLX");root.update_idletasks();switch("Pesquisa RAG");root.update_idletasks()
+        if can_generate:switch("Chat MLX");root.update_idletasks();switch("Pesquisa RAG");root.update_idletasks()
         assert transcript.winfo_width()>300 and entry.winfo_width()>200
         root.destroy();return
     def close():
@@ -281,12 +284,20 @@ def main():
     p.add_argument("--probe",action="store_true")
     p.add_argument("--rag-test",action="store_true")
     a=p.parse_args()
-    b=Backend()
+    if sys.platform.startswith("linux"):
+        from linux_backend import LinuxBackend
+        b=LinuxBackend(LIVE)
+    else:b=Backend()
     if a.probe:
         print(json.dumps({"models":b.models(),"indexed_projects":b.projects(),"gate":b.olie.guardian(True)["allowed"]}))
     elif a.rag_test:
-        result=b.ask("Pesquisa RAG","ORACLE","resource gate")
-        if "[E1]" not in result:raise RuntimeError("No matching indexed evidence")
+        if sys.platform.startswith("linux"):
+            b.setup_index()
+            result=b.ask("Pesquisa RAG","ORACLE","ORACLE")
+            if " | " not in result:raise RuntimeError("No matching indexed evidence")
+        else:
+            result=b.ask("Pesquisa RAG","ORACLE","resource gate")
+            if "[E1]" not in result:raise RuntimeError("No matching indexed evidence")
         print("PASS: live scoped RAG evidence, no generation")
     else:
         gui(b,a.self_check)

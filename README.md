@@ -89,3 +89,5 @@ MIT — original project source. No private repository history or private projec
 <img src="tools/local_chat/assets/oracle-icon.png" width="96" alt="ORACLE Studio Chat icon">
 
 The macOS Community chat has a graphite, cyan and magenta Studio interface, live resource status, project-scoped RAG and guarded local MLX generation. Install the separate Finder launcher with `python3 -B tools/local_chat/install_launcher.py` from the checkout. See [Local Chat documentation](tools/local_chat/README.md).
+
+Ubuntu desktop candidates: [Ubuntu Studio setup](tools/local_chat/UBUNTU.md). Linux retrieval and audit only; generation and distributed execution remain unvalidated.
