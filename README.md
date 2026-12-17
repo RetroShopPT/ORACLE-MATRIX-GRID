@@ -95,3 +95,9 @@ Ubuntu desktop candidates: [Ubuntu Studio setup](tools/local_chat/UBUNTU.md). Li
 ### Ubuntu portable kit
 
 Download the verified public bundle from the release. The guided installer supports desktop, server and offline modes, and installs Tailscale via its official installer in online mode. ORACLE Chat Studio has optional bounded CPU-only GGUF generation (experimental, no model bundled); MATRIX GRID Studio provides local hardware and connectivity audit. See [first steps](tools/local_chat/LEIA-ME-PRIMEIRO.md).
+
+### ORACLE Chat Studio native macOS and Ubuntu Setup Studio
+
+Native SwiftUI chat uses an explicitly selected local ORACLE checkout (default: Community), the existing OLIE resource gate and lexical RAG. No local models are copied or downloaded. Build on a Mac with Swift and Python: `python3 -B tools/local_chat/build_native_chat.py`. The app installs separately in ~/Applications; existing apps are preserved. The local runtime path can be supplied with --runtime. No cloud requests or tool execution.
+
+Ubuntu Desktop: install the optional ORACLE Setup Studio .deb from the release (with Ubuntu's package installer or apt), then open the graphical installer. The online wizard opens a terminal for sudo and Tailscale sign-in; completion must be verified there. Ubuntu Server: extract the portable zip and run `bash install-ubuntu.sh --server`. No graphical dependencies required for the CLI server mode. Actual Ubuntu device validation pending.

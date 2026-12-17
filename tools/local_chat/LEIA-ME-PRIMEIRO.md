@@ -12,3 +12,6 @@ Ubuntu Server: `bash install-ubuntu.sh --server`. Sem Internet (dependências j�
 - Antes de ativar o agente, é preciso validar localmente a CA, a chave individual e a configuração do coordenador Mac. Ver documentação do agente no checkout. Não transferir a chave pelo GitHub ou Drive.
 ## Segurança
 Sem formatação da pen, sem partições, sem acesso remoto público, sem código privado, sem serviços do ORACLE em segundo plano, sem modelos nem treino automático. Tailscale é o único serviço de rede instalado pelo modo online; regras da rede e autorização são mantidas pelo administrador. Não é uma validação real de GPU ou de execução distribuída.
+
+## Instalador gráfico (Ubuntu Desktop)
+O ficheiro .deb **ORACLE Setup Studio** pode ser aberto no instalador de pacotes do Ubuntu, quando disponível. Alternativa: `sudo apt install ./ORACLE-Setup-Studio-Ubuntu-v0.1.5-alpha.deb`. Depois, abre ORACLE Setup Studio no menu. A instalação online abre um terminal para sudo e autenticação Tailscale; verifica o resultado nesse terminal. Para Ubuntu Server, usa o script CLI do pacote portátil: `bash install-ubuntu.sh --server`. Não precisas do .deb no servidor.

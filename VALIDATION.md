@@ -39,3 +39,8 @@ Tests use synthetic fixtures and mocked external operations. This is not a secur
 - Mac Studio Chat, Linux backend chat and MATRIX GRID Tk construction passed on Mac; physical Ubuntu appearance and real GPU/LLM generation not verified.
 - Shell syntax verified; online APT and Tailscale installation, login and distributed enrollment pending actual Ubuntu. Installer supports a verified public Git bundle, no secrets, no code transfer.
 - ORACLE private doctor observed 37 GiB free and swap above 2 GiB; no training or heavy model generation attempted.
+
+## Native Chat Studio and Ubuntu Setup Studio — 2026-12-17
+- Native ARM64 SwiftUI executable compiled under serial ORACLE guard; ad hoc code signature verified, actual app launched; one macOS 14 onChange deprecation warning. Native backend detected 3 installed models and 3 indexed projects on local configured runtime. Real scoped lexical RAG returned evidence; actual MLX guard deferred generation. No model transfer or external services.
+- Ubuntu GUI constructed on macOS Tk; Debian package builder checked with dpkg-deb info/contents/extract on Linux using a synthetic fixture. Actual target Ubuntu graphical package installation, Tailscale login, GPU and neural inference remain unverified.
+- Previous full 332 tests passed on v0.1.4-alpha; this cycle validated the new native bridge and wizard specifically. No private runtime path or data in published package.
