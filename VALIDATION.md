@@ -10,3 +10,12 @@
 - Model inference, new training, multi-machine enrollment and live remote execution were not performed. Windows/Linux physical validation and native Swift release packaging are outstanding.
 
 Tests use synthetic fixtures and mocked external operations. This is not a security certification or general intelligence benchmark.
+
+## Community first-run update — 2026-12-17
+
+- Core tests: 210 passed (including 8 new setup tests); tool tests: 116 passed. Total 326, zero failures.
+- Actual first-run initialization: private-mode SQLite databases and worker lock created only in community state. Re-initialization preserves pre-existing lease records in isolated tests.
+- Public self-index: 18 committed documents, 80 lexical chunks; no semantic embeddings generated.
+- Local Chat: GUI construction passed; real project-scoped lexical evidence recovered without model generation.
+- Disk gate: setup and indexing require 25 GiB reserve plus 256 MiB headroom. Unsafe paths and low disk rejected in tests. Retrieval uses read-only SQLite access; metrics are optional.
+- No model downloads, background workers, external provider calls, neural generation or shared private state.
