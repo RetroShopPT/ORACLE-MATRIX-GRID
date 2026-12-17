@@ -2,6 +2,8 @@
 A lightweight original Tk desktop front end for the existing ORACLE/OLIE Mac runtime. No additional model, dependency installation, external provider or network service. Session history stays in RAM; no chat transcript, tool execution, automatic model download or cloud fallback. The chat template is included as bounded user-prompt text (not a privileged system role in the current OLIE adapter).
 
 ## Use
+From a fresh public checkout, run `python3 community_setup.py init --index-self` at the repository root, or select **Preparar RAG** in the chat GUI. This is explicit, offline setup and indexes only this checkout; no weights or runtime are installed. **Atualizar** refreshes selectors without downloading or indexing. It is safe to repeat initialization, but an unsafe or incomplete directory must be reviewed rather than overwritten.
+
 ```sh
 python3 tools/local_chat/oracle_chat.py
 ```

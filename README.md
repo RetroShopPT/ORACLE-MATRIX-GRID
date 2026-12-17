@@ -40,15 +40,17 @@ Install Python 3.10+ and Git from trusted sources. Some optional native function
 mkdir -p ~/Developer
 git clone https://github.com/RetroShopPT/ORACLE-MATRIX-GRID.git ~/Developer/ORACLE-MATRIX-GRID
 cd ~/Developer/ORACLE-MATRIX-GRID
+python3 -B community_setup.py doctor
+python3 -B community_setup.py init --index-self
 python3 -B oracle.py status
 python3 -B matrix_grid.py self-test
 python3 -B olie.py models
 python3 -B tools/local_chat/oracle_chat.py --probe
 ```
 
-For the graphical chat, use a Python installation with Tk and run `python3 -B tools/local_chat/oracle_chat.py`. The chat does not install a runtime or download weights automatically. For a fresh install, the model and project selectors may be empty until the operator explicitly prepares them. Read [OLIE model admission](tools/olie_local_candidates/README.md) and [Local Chat documentation](tools/local_chat/README.md). Local MLX generation is guarded by memory, disk, process and reservation checks; a blocked request is not a failure of the UI.
+The explicit setup creates only private-mode local database files and a worker lock, checks the 25 GiB floor plus setup headroom, and optionally indexes this checkout’s committed documentation. It does not import the private edition, start services or download models. Re-running it preserves existing leases and data. For the graphical chat, use a Python installation with Tk and run `python3 -B tools/local_chat/oracle_chat.py`. Use **Preparar RAG** to initialize or refresh the self index, and **Atualizar** to refresh model/project selectors. The chat does not install a runtime or download weights automatically. For a fresh install, the model and project selectors may be empty until the operator explicitly prepares them. Read [OLIE model admission](tools/olie_local_candidates/README.md) and [Local Chat documentation](tools/local_chat/README.md). Local MLX generation is guarded by memory, disk, process and reservation checks; a blocked request is not a failure of the UI.
 
-To use the lexical index, explicitly index this checkout or an authorized project with `python3 olie.py index --project ORACLE --checkout "$PWD"` when the resource guard permits. Edit the local configuration only for repositories you are authorized to inspect; do not commit your own project list or secrets.
+After setup, to use the lexical index, explicitly index this checkout or an authorized project with `python3 olie.py index --project ORACLE --checkout "$PWD"` when the resource guard permits. Edit the local configuration only for repositories you are authorized to inspect; do not commit your own project list or secrets.
 
 ### MATRIX GRID
 

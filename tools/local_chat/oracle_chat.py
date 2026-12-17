@@ -6,6 +6,7 @@ import shutil
 import sqlite3
 import sys
 import threading
+from contextlib import closing
 from pathlib import Path
 
 LIVE = Path(__file__).resolve().parents[2]
@@ -39,10 +40,16 @@ class Backend:
                 if r["name"] in MODELS and r["status"] == "candidate_metadata_only"]
     def projects(self):
         db = LIVE / "state" / "olie" / "memory.sqlite3"
-        if not db.is_file():
+        if not db.exists() and not db.is_symlink():
             return []
-        with sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=3) as c:
+        from community_setup import private_path
+        private_path(db.parent.parent,True);private_path(db.parent,True);private_path(db)
+        with closing(sqlite3.connect(db.resolve().as_uri() + "?mode=ro", uri=True, timeout=3)) as c:
             return [r[0] for r in c.execute("SELECT project FROM index_runs WHERE chunks>0 ORDER BY project")]
+    def setup_index(self):
+        from community_setup import initialize
+        result=initialize(index_self=True)["index"]
+        return f'Índice local: {result["documents"]} documentos, {result["chunks"]} excertos. Nenhum modelo descarregado.'
     def ask(self, mode, choice, question, prior=None):
         prompt = make_prompt(question, prior)
         if shutil.disk_usage(LIVE).free < 25 * 1024**3:
@@ -87,8 +94,13 @@ def gui(backend, self_check=False):
     choices=ttk.Combobox(bar,textvariable=choice,state="readonly",width=42);choices.pack(side="left",padx=10)
     prior=[None]; jobs=queue.Queue(); busy=[False]
     def refresh(_=None):
-        values=backend.projects() if mode.get()=="Pesquisa RAG" else backend.models()
-        choices["values"]=values; choice.set(values[0] if values else "")
+        try:
+            values=backend.projects() if mode.get()=="Pesquisa RAG" else backend.models()
+            old=choice.get();choices["values"]=values; choice.set(old if old in values else values[0] if values else "")
+            if not values:status.set("Prepara o índice RAG ou instala um modelo autorizado.")
+            else:status.set("Pronto")
+        except (OSError,ValueError,sqlite3.Error) as exc:
+            choices["values"]=();choice.set("");status.set("Estado local requer revisão")
         prior[0]=None
     mode_box.bind("<<ComboboxSelected>>",refresh)
     choices.bind("<<ComboboxSelected>>",lambda _:prior.__setitem__(0,None))
@@ -110,11 +122,21 @@ def gui(backend, self_check=False):
         if len(q)>700:status.set("Máximo 700 caracteres");return
         entry.delete("1.0","end");append("TU",q)
         busy[0]=True; status.set("A consultar OLIE…");send_button.configure(state="disabled")
+        prepare_button.configure(state="disabled");refresh_button.configure(state="disabled")
         mode_box.configure(state="disabled");choices.configure(state="disabled")
         def task():
             try:result=backend.ask(m,c,q,previous)
             except Exception as exc:result="Pedido não concluído: "+str(exc)[:300]
             jobs.put((m,q,result))
+        threading.Thread(target=task,daemon=True).start()
+    def prepare():
+        if busy[0]:return
+        busy[0]=True;status.set("A preparar índice local…")
+        for w in (send_button,prepare_button,refresh_button,mode_box,choices):w.configure(state="disabled")
+        def task():
+            try:result=backend.setup_index()
+            except Exception as exc:result="Preparação bloqueada: "+str(exc)[:300]
+            jobs.put(("setup","",result))
         threading.Thread(target=task,daemon=True).start()
     def poll():
         try:
@@ -122,6 +144,8 @@ def gui(backend, self_check=False):
             if m=="Chat MLX" and result.startswith("Resposta local experimental:"):prior[0]=(q,result)
             busy[0]=False;status.set("Pronto");send_button.configure(state="normal")
             mode_box.configure(state="readonly");choices.configure(state="readonly")
+            prepare_button.configure(state="normal");refresh_button.configure(state="normal")
+            if m=="setup":mode.set("Pesquisa RAG");refresh()
         except queue.Empty:pass
         root.after(100,poll)
     def clear():
@@ -129,6 +153,8 @@ def gui(backend, self_check=False):
         prior[0]=None;transcript.configure(state="normal");transcript.delete("1.0","end");transcript.configure(state="disabled")
     send_button=ttk.Button(footer,text="Enviar",command=send);send_button.pack(side="right")
     ttk.Button(footer,text="Nova conversa",command=clear).pack(side="right",padx=8)
+    prepare_button=ttk.Button(bar,text="Preparar RAG",command=prepare);prepare_button.pack(side="left",padx=4)
+    refresh_button=ttk.Button(bar,text="Atualizar",command=refresh);refresh_button.pack(side="left",padx=4)
     root.bind("<Command-Return>",lambda _:send())
     refresh()
     if self_check:

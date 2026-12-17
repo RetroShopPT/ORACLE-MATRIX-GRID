@@ -31,6 +31,8 @@ def project_checkout(name,checkout):
     if name.casefold()=="oracle":
         if p!=ROOT: raise ValueError("ORACLE checkout must be its own exact root")
         repo="RetroShopPT/ORACLE-MATRIX-GRID"
+        # The exact self checkout is safe even if cloned outside default discovery roots.
+        conf={**conf,"local_roots":[str(ROOT)]}
     else:
         info=project_policy(conf,policy,name); repo=info["repo"]
         if not repo: raise ValueError("Repository mapping pending")

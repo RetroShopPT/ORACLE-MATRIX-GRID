@@ -90,10 +90,17 @@ def docs(root,commit):
         except (OSError,ValueError,subprocess.SubprocessError):continue
     return out
 def index_docs(name,checkout,language="en",semantic=False):
-    with (STATE/"worker.lock").open("a") as lock:
+    from community_setup import disk_guard,private_path
+    disk_guard(ROOT)
+    private_path(STATE,True);private_path(HOME,True);private_path(DB)
+    private_path(STATE/"worker.lock")
+    fd=os.open(STATE/"worker.lock",os.O_RDWR|os.O_NOFOLLOW)
+    with os.fdopen(fd,"a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         return _index_docs(name,checkout,language,semantic)
 def _index_docs(name,checkout,language,semantic):
+    from community_setup import disk_guard
+    disk_guard(ROOT)
     root,repo=project_checkout(name,checkout)
     if semantic and not guardian(False)["allowed"]: raise ValueError("Semantic index gate blocked; use lexical mode")
     commit=subprocess.run(["git","-C",str(root),"rev-parse","HEAD"],capture_output=True,text=True,timeout=5,check=True).stdout.strip()
@@ -112,6 +119,7 @@ def _index_docs(name,checkout,language,semantic):
             batch=rows[i:i+16]; vals,rev=embeddings([x[1] for x in batch],language)
             if len(vals)!=len(batch):raise ValueError("Invalid native embedding response")
             vecs[i:i+len(batch)]=vals; revisions[i:i+len(batch)]=[rev]*len(batch)
+    disk_guard(ROOT)
     db=connect()
     try:
         with db:
@@ -136,7 +144,11 @@ def lexical(db,project,query,limit=5):
     return [dict(r) for r in rows]
 def search(project,query,semantic=False,language="en"):
     if not query.strip() or len(query)>512:raise ValueError("Query 1..512 chars")
-    db=connect()
+    if not DB.exists() and not DB.is_symlink():
+        return {"project":project,"lexical":[],"semantic":[],"semantic_status":"index_missing","note":"Initialize the local index explicitly."}
+    from community_setup import private_path
+    private_path(STATE,True);private_path(HOME,True);private_path(DB)
+    db=sqlite3.connect(DB.resolve().as_uri()+"?mode=ro",uri=True,timeout=5);db.row_factory=sqlite3.Row
     try:
         lex=lexical(db,project,query)
         sem=[]; sem_status="not_requested"
