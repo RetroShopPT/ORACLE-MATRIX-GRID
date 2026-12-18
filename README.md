@@ -1,5 +1,17 @@
 # ORACLE + MATRIX GRID
 
+## Resource policy — Windows/Linux First, Apple Silicon on Demand (2026-12-18)
+
+The MacBook Pro is a personal portable computer, **not an always-on server or a required coordinator**. Prefer explicitly authorized dedicated Windows/Linux nodes for AI inference, training, general builds and FPGA work; keep Raspberry Pi nodes for low-power coordination, monitoring and light backup services. Prefer the node with the requested model already present rather than downloading a duplicate. The portable Mac is a specialist for Apple SDKs, Swift, MLX, Metal and ARM64, and an explicitly opted-in fallback for other compute.
+
+- Background/guarded compute on macOS requires observed AC power and at least five minutes of observed user inactivity. Unknown power or activity fails closed; existing disk (25 GiB), CPU, swap, memory, process and reservation limits remain in force. Status observations and explicit lightweight local chat keep their separate existing guards. No new services, forced wake, sleep prevention or OS power setting changes.
+- New local Mac model weights require a separate conservative 50 GiB reserve; the existing general 25 GiB floor is unchanged. Existing models remain available. No automatic download is initiated.
+- The scheduler defers new guarded jobs while the mobile gate is closed and rechecks power/activity during its own automatic and heavy jobs. Existing local training and OLIE admission paths inherit the monitor restriction; direct shell jobs and every third-party process are not controlled. Interrupted scheduler jobs require review; no automatic transfer or duplicate execution.
+- `python3 -B matrix_grid.py inventory` exposes the local admission policy. `python3 -B matrix_grid.py plan --workload inference --model MODEL < node-observations.json` ranks explicit node observations. The planner requires fresh (<=120 s), authorized, online, resource-admitted observations and matching workload capabilities; `--capability cuda` can add a runtime requirement. For non-Apple work, Mac fallback is opt-in via `--allow-mobile-fallback`. Raspberry Pi is never selected for heavy work. No network dispatch or automatic model downloads are performed.
+- Inventory input is an array of observations with `id, role, platform, authorized, online, resource_ok, observed_at` (Unix seconds), `capabilities` (workload names), and optionally `models, power, idle_seconds, free_gib`. Roles: windows_compute, linux_compute, pi_service, mac_mobile. A candidate is advisory; authenticated admission, leases, privacy and executor checks still apply.
+
+
+
 **Local-first intelligence, supervised learning and distributed development.**
 
 ORACLE is an experimental, modular engineering assistant designed around Apple Silicon. OLIE provides guarded local AI and knowledge retrieval; MATRIX GRID is an independent, opt-in distributed compute prototype for authorized macOS, Windows and Linux nodes.

@@ -1,0 +1,3 @@
+# Mobile compute policy validation — 2026-12-18
+
+Candidate tested on Apple M1 Pro. 229 unit tests passed (public: 220 core plus 9 candidate tests; private: 211 core). Tests cover battery/idle denial, unchanged storage and swap guards, explicit roles, stale/unauthorized/offline rejection, model compatibility, Mac fallback, and scheduler pre-launch deferral. Live AC and HID inactivity readings were observed; the existing 2 GiB swap gate remained blocked. The tests emitted SQLite ResourceWarning messages for unclosed connections but exited successfully. No physical battery transition, Raspberry Pi enrollment, live distributed inference, automatic migration or service deployment was tested.

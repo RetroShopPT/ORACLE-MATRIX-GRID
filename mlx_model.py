@@ -7,6 +7,8 @@ from mlx_runtime import HOME, sufficient
 from orchestrator import ROOT, atomic, MIN_FREE_GIB
 from scheduler import bounded_run
 from olie import guardian
+from resource_policy import MAC_MODEL_RESERVE_GIB, local_policy, model_install_admission
+import shutil
 from olie_intelligence import model_info
 MODEL="Qwen2.5-Coder-1.5B-Instruct-4bit"
 REPO="mlx-community/"+MODEL
@@ -36,6 +38,8 @@ def download():
     if not ready():return {"status":"runtime_missing"}
     target=MODELS/MODEL
     if target.exists() or target.is_symlink():return {"status":"existing_preserved"}
+    admission=model_install_admission(shutil.disk_usage(ROOT).free,local_policy())
+    if not admission["allowed"]:return {"status":"deferred","reasons":admission["reasons"]}
     g=gate_wait()
     if not g["allowed"]:return {"status":"deferred","reasons":g["reasons"]}
     if MODELS.exists() and (MODELS.is_symlink() or MODELS.resolve()!=MODELS):raise ValueError("Model root unsafe")
@@ -43,13 +47,13 @@ def download():
     with (ROOT/"state"/"worker.lock").open("a") as lock:
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
         entries=manifest();total=sum(x["size"] for x in entries.values())
-        if not sufficient(total):return {"status":"insufficient_disk","bytes":total}
+        if not sufficient(total) or shutil.disk_usage(ROOT).free-total<MAC_MODEL_RESERVE_GIB*1024**3:return {"status":"insufficient_disk","bytes":total}
         with tempfile.TemporaryDirectory(prefix="model-stage-",suffix=".noindex",dir=MODELS) as t:
             stage=Path(t)/"model";stage.mkdir()
             for name,item in sorted(entries.items(),key=lambda x:x[1]["size"]):
                 if not sufficient(item["size"]) or not gate_wait()["allowed"]:return {"status":"deferred","file":name}
                 p=stage/name
-                r=bounded_run(["/usr/bin/curl","-fsSL","--proto","=https","--proto-redir","=https","--max-time","300","--max-filesize",str(item["size"]),"-o",str(p),"https://huggingface.co/"+REPO+"/resolve/"+REV+"/"+name],ROOT,HOME/"mlx-model-download.log",310,disk_floor=MIN_FREE_GIB)
+                r=bounded_run(["/usr/bin/curl","-fsSL","--proto","=https","--proto-redir","=https","--max-time","300","--max-filesize",str(item["size"]),"-o",str(p),"https://huggingface.co/"+REPO+"/resolve/"+REV+"/"+name],ROOT,HOME/"mlx-model-download.log",310,disk_floor=MAC_MODEL_RESERVE_GIB,resource_check=lambda: local_policy()["allowed"])
                 if r["exit_code"]!=0:return {"status":"download_failed","file":name,"exit_code":r["exit_code"]}
                 verify(p,item)
             if model_info(stage)["status"]!="candidate_metadata_only":raise ValueError("Rejected model metadata")

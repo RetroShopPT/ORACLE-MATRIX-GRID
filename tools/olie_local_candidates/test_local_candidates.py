@@ -29,7 +29,7 @@ class Tests(unittest.TestCase):
   self.assertEqual(c.benchmark(h,c.read_catalog()["Qwen3-0.6B-4bit"])["status"],"deferred")
  def test_download_profile(self):
   def host(swap=5050,reasons=None):
-   return {"guardian":lambda heavy:{"allowed":False,"reasons":reasons if reasons is not None else [c.SWAP_REASON],"host":{"swap_used_mib":swap}},"sufficient":lambda _:True}
+   return {"guardian":lambda heavy:{"allowed":False,"reasons":reasons if reasons is not None else [c.SWAP_REASON],"host":{"swap_used_mib":swap,"model_install_policy":{"allowed":True,"reasons":[]}}},"sufficient":lambda _:True}
   with patch.object(c,"memory_pressure_level",return_value=1):
    self.assertTrue(c.download_gate(host())["allowed"])
    self.assertFalse(c.download_gate(host(None))["allowed"])

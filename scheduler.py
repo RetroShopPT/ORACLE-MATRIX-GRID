@@ -4,6 +4,7 @@ import argparse, datetime as dt, fcntl, json, os, selectors, signal, sqlite3, su
 from pathlib import Path
 from orchestrator import ROOT, atomic, MIN_FREE_GIB, GIB
 from monitor import snapshot
+from resource_policy import local_policy
 
 STATE=ROOT/"state"; KINDS=("self-test","refresh","swift-test","cmake-build")
 HEAVY={"swift-test","cmake-build"}; LOG_CAP=1024**2
@@ -134,6 +135,10 @@ def run_next(auto=False,allow_heavy=False,state=STATE):
             if db.execute("SELECT id FROM jobs WHERE status='running'").fetchone(): return {"status":"deferred","reason":"Interrupted/running job requires review"}
             job=eligible(db,auto,allow_heavy)
             if not job: return {"status":"idle"}
+            guarded=auto or job["kind"] in HEAVY
+            if guarded:
+                mobile=local_policy()
+                if not mobile["allowed"]: return {"status":"deferred","job":job["id"],"reason":"; ".join(mobile["reasons"])}
             try: cwd,steps,timeout=commands(job,state)
             except ValueError as e: return {"status":"deferred","job":job["id"],"reason":str(e)}
             with db: db.execute("UPDATE jobs SET status='running',started=? WHERE id=?",(now(),job["id"]))
@@ -141,14 +146,14 @@ def run_next(auto=False,allow_heavy=False,state=STATE):
             try:
                 for i,args in enumerate(steps,1):
                     log=state/f"job-{job['id']}-{i}.log"
-                    guard=None; floor=None
+                    guard=(lambda: local_policy()["allowed"]) if guarded else None; floor=MIN_FREE_GIB if guarded else None
                     if job["kind"] in HEAVY:
                         from build_guard import runtime_ok, HEADROOM_GIB
                         fresh=snapshot()["host"]["compilation_gate"]
                         if fresh["status"]!="eligible_for_review":
                             out.append({"exit_code":126,"started":False,"reasons":fresh["reasons"]}); break
                         baseline=fresh["metrics"]["swap_mib"]
-                        guard=lambda: runtime_ok(baseline)
+                        guard=lambda: local_policy()["allowed"] and runtime_ok(baseline)
                         floor=MIN_FREE_GIB+HEADROOM_GIB
                     r=bounded_run(args,cwd,log,timeout,disk_floor=floor,resource_check=guard); out.append(r)
                     if r["exit_code"]!=0: break
