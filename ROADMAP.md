@@ -35,3 +35,7 @@ Persistent automatic assignment of fixed probes using signed heartbeats, enrolle
 ## Evidence-based AI progress
 
 Separate daily activity and knowledge from independent baseline/candidate measurements. The dashboard reads a bounded local evolution-observations.json ledger of sanitized Windows observations (not Git); repeated evidence hashes are deduplicated. Cold process latency includes model loading. Non-LLM synthetic tasks are separated from LLM tests. Manual authenticated device collection is not automatic MATRIX GRID telemetry. Next: repeated comparable benchmarks and authenticated cross-node ingestion, with no weight promotion unless independent evaluation improves.
+
+## XLD continuous dedicated-node specialist pilot
+
+Persistent CPU-only carry/borrow synthetic curriculum with gated checkpoints, separate validation/audit, bounded retries and evidence. Windows E: first, Linux supported, no Mac/Pi training. [Deployment and limits](tools/xld_continuous/README.md). No LLM production promotion; real autonomous LLM training and authenticated cross-node telemetry remain acceptance milestones.
