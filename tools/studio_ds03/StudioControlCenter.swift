@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Charts
 import Security
 
 struct Engine: Decodable, Identifiable {
@@ -47,7 +48,12 @@ struct Job: Decodable, Identifiable { let id: Int; let kind: String; let status:
 struct Reservation: Decodable, Identifiable { let repo: String, acquired: String; var id: String { repo } }
 struct ReleaseGate: Decodable, Identifiable { let name: String, state: String; var id: String { name } }
 struct Stream: Decodable, Identifiable { let name: String; let repo: String?; var id: String { name } }
+struct EvolutionPoint: Decodable, Identifiable {
+    let day: String, metric: String; let count: Int
+    var id: String { day + metric }
+}
 struct StudioSnapshot: Decodable {
+    let evolution_history: [EvolutionPoint]?
     let generated_at: String, version: String
     let commit: String?
     let protocol_sections: Int, registered_streams: Int, repositories: Int
@@ -60,7 +66,7 @@ struct StudioSnapshot: Decodable {
     let evolution_cycles: Int?, plugin_observations: Int?
     let release_ready: Bool
 }
-let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Developer/ORACLE-MATRIX-GRID/state")
+let base = (Bundle.main.object(forInfoDictionaryKey: "OracleStatePath") as? String).map { URL(fileURLWithPath: $0, isDirectory: true) } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Developer/ORACLE-MATRIX-GRID/state")
 func loadSnapshot() throws -> StudioSnapshot {
     let file = base.appendingPathComponent("release-readiness.json")
     let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
@@ -207,6 +213,16 @@ struct StudioView: View {
                 }
             }
         case .intelligence:
+            panel("AI EVOLUTION", "chart.bar.xaxis") {
+                if let points = d.evolution_history, !points.isEmpty {
+                    Chart(points) { point in
+                        BarMark(x: .value("UTC day", point.day), y: .value("Events", point.count))
+                            .foregroundStyle(by: .value("Metric", point.metric))
+                            .position(by: .value("Metric", point.metric))
+                    }.frame(height: 220)
+                    Text("Recorded activity, not an intelligence or accuracy score. No history is invented.").font(.caption).foregroundStyle(p.quiet)
+                } else { Text("No recorded activity history yet.").foregroundStyle(p.quiet) }
+            }
             registryContent()
             panel("LEARNING", "brain") {
                 HStack { stat("Autonomous cycles", d.evolution_cycles); stat("Tool observations", d.plugin_observations); stat("Knowledge notes", d.knowledge_count) }

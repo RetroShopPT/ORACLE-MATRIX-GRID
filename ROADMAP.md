@@ -23,3 +23,11 @@ All milestones require reproducible evidence; no proposed feature is guaranteed 
 - **Advanced:** adapter ecosystem, model routing, local semantic search, supervised evolution and validated distributed compute.
 
 Do not claim production readiness, autonomous training or remote private-code dispatch until acceptance criteria are met.
+
+## AI evolution history (18 December 2026)
+
+The Control Center records daily UTC observations from existing local SQLite history: evolution cycles, host samples and successful local jobs. Native Studio charts and HTML meters show measured activity, not an intelligence percentage. Remote queue history and held-out benchmark quality are separate future milestones. Missing history is explicitly unavailable. No additional model weights are required.
+
+## MATRIX GRID M3 automatic dispatch pilot
+
+Persistent automatic assignment of fixed probes using signed heartbeats, enrolled worker roles, capacity gates, idempotent jobs and fenced leases. Windows/Linux are compute priorities, Raspberry Pi is a lightweight service node, Mac is opt-in guarded fallback. See [pilot operations](tools/matrix_grid_worker/AUTO_DISPATCH.md). Physical Pi and cross-host acceptance, private enrollment, supervised service installation and real workload integration remain pending.

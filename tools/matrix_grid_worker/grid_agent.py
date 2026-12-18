@@ -95,11 +95,11 @@ def enqueue(c, node, kind, now=None):
                   (jid,node,kind,int(time.time() if now is None else now)))
     return jid
 
-def verify_request(c, message, keys, now):
+def verify_request(c, message, keys, now, allowed_nodes=NODES):
     if not isinstance(message,dict) or set(message)!={"node","action","payload","nonce","timestamp","signature"}:
         raise Rejected("invalid request")
     node=message["node"]
-    if not isinstance(node,str) or node not in keys or node not in NODES:
+    if not isinstance(node,str) or node not in keys or node not in allowed_nodes:
         raise Rejected("unauthorized node")
     if type(message["timestamp"]) is not int or abs(now-message["timestamp"])>SKEW:
         raise Rejected("expired clock window")
@@ -202,8 +202,8 @@ def run_probe(kind, work, compiler=None, gate=resource_ok):
             return result("ok",hashlib.sha256(obj.read_bytes()).hexdigest())
         except (OSError,subprocess.TimeoutExpired):return result("failed")
 
-def make_server(address, port, db, keys, cert, tls_key, local=False, db_factory=open_db):
-    if not keys or not set(keys)<=NODES: raise Rejected("explicit node keys required")
+def make_server(address, port, db, keys, cert, tls_key, local=False, db_factory=open_db, processor=process, allowed_nodes=NODES):
+    if not keys or not set(keys)<=allowed_nodes: raise Rejected("explicit node keys required")
     address=endpoint(address,local)
     class Handler(BaseHTTPRequestHandler):
         def log_message(self,*args):pass
@@ -219,7 +219,7 @@ def make_server(address, port, db, keys, cert, tls_key, local=False, db_factory=
                 raw=self.rfile.read(size)
                 if len(raw)!=size:raise Rejected("incomplete body")
                 c=db_factory(db)
-                try: answer=process(c,decode(raw),keys)
+                try: answer=processor(c,decode(raw),keys)
                 finally:c.close()
                 code=200
             except (ValueError,TypeError,KeyError,OSError,sqlite3.Error):answer={"error":"request rejected"};code=400
