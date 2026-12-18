@@ -87,6 +87,10 @@ def download_gate(host,baseline=None):
         reasons.append("Download swap growth limit")
     if memory_pressure_level()!=1:reasons.append("Memory pressure not normal or unknown")
     if not host["sufficient"](0):reasons.append("Disk budget unavailable")
+    install=g.get("host",{}).get("model_install_policy")
+    if not isinstance(install,dict) or not install.get("allowed"):
+        reasons.extend(install.get("reasons",[]) if isinstance(install,dict) else ["New Mac model installation policy unavailable"])
+        if not reasons:reasons.append("New model installation denied")
     return {"allowed":not reasons,"reasons":reasons,"swap_mib":swap,"scope":"download_only"}
 def status(host,catalog):
     g=host["guardian"](True)

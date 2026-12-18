@@ -27,6 +27,9 @@ def guardian(heavy=False):
     if h["build_processes"] or not h["process_observation"]: reasons.append("Build activity or uncertain process observation")
     if active_leases()!=0: reasons.append("Active or unobservable project reservations")
     if heavy and host["gate"]["heavy_builds"]=="blocked": reasons.extend(host["gate"]["reasons"])
+    mobile=host.get("mobile_policy",{})
+    if mobile.get("background_mobile_guard_applicable") and not mobile.get("allowed"):
+        reasons.extend(mobile.get("reasons",[]))
     return {"allowed":not reasons,"reasons":list(dict.fromkeys(reasons)),"host":host,"scope":"heavy" if heavy else "bounded_local"}
 def native(args,payload=None,timeout=30):
     if not HELPER.is_file(): raise ValueError("Native OLIE helper not built")

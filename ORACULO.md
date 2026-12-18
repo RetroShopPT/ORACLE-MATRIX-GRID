@@ -33,9 +33,9 @@ Consulta memória ChatGPT acessível, chats relacionados, Drive e índice «00 �
 
 ## 5. Resource Manager
 
-Privilegia execução via RDC no MacBook Pro; aproveita CPU/GPU/memória unificada/motores multimédia e aceleração suportada. Verifica disco, carga, swap, processos, pressão de memória e condições térmicas quando disponíveis; respeita gates e outros projetos. Paraleliza com capacidade real, partilha caches seguros, agrupa tarefas, usa incremental e processamento local; evita transferências e saturação. Se recursos insuficientes, faz investigação, documentação e revisão leve; só usa outros computadores registados e autorizados.
+Privilegia nós Windows/Linux dedicados e autorizados para computação; Raspberry Pi para serviços leves permanentes. O MacBook Pro portátil é um nó especializado sob pedido (Apple Silicon, MLX, Metal, ARM64), com execução em segundo plano apenas em corrente e após cinco minutos de inatividade observada. Verifica disco, carga, swap, processos, pressão de memória e condições térmicas quando disponíveis; respeita gates e outros projetos. Paraleliza com capacidade real, partilha caches seguros, agrupa tarefas, usa incremental e processamento local; evita transferências e saturação. Se recursos insuficientes, faz investigação, documentação e revisão leve; só usa outros computadores registados e autorizados.
 
-- Privilegia execução via RDC no MacBook Pro; aproveita CPU/GPU/memória unificada/motores multimédia e aceleração suportada.
+- Privilegia nós Windows/Linux dedicados e autorizados para computação; Raspberry Pi para serviços leves permanentes. O MacBook Pro portátil é um nó especializado sob pedido (Apple Silicon, MLX, Metal, ARM64), com execução em segundo plano apenas em corrente e após cinco minutos de inatividade observada.
 - Verifica disco, carga, swap, processos, pressão de memória e condições térmicas quando disponíveis; respeita gates e outros projetos.
 - Paraleliza com capacidade real, partilha caches seguros, agrupa tarefas, usa incremental e processamento local; evita transferências e saturação.
 - Se recursos insuficientes, faz investigação, documentação e revisão leve; só usa outros computadores registados e autorizados.

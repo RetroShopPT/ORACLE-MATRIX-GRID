@@ -26,6 +26,8 @@ def snapshot():
         gate["heavy_builds"]="blocked"; gate["reasons"].append("Existing build tools observed; avoid competing heavy tasks")
     from build_guard import evaluate, sample
     host["compilation_gate"]=evaluate(host["free_bytes"],sample(),observed,counts)
+    from resource_policy import apply_mobile_gate, local_policy
+    apply_mobile_gate(host, local_policy())
     return {"schema":1,"observed_at":dt.datetime.now(dt.timezone.utc).isoformat(),"device":"MacBookPro","host":host,"build_processes":counts,"process_observation":observed,"mode":"observe_only"}
 
 def render(d):

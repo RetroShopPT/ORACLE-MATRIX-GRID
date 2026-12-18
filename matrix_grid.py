@@ -12,6 +12,8 @@ import platform
 import re
 import secrets
 import time
+import sys
+from resource_policy import local_policy, placement, WORKLOADS
 
 VERSION=1
 MAX_MESSAGE=2048
@@ -53,7 +55,7 @@ def inventory():
     return {"protocol":VERSION,"platform":platform.system(),"architecture":platform.machine(),
             "logical_cores":os.cpu_count(),"gpu_model":None,"vram_bytes":None,"cuda_available":None,
             "ram_bytes":None,"reachable":None,"authorized_nodes":[],"network_enabled":False,
-            "worker_mode":"offline_synthetic_only"}
+            "worker_mode":"offline_synthetic_only","mobile_policy":local_policy()}
 
 def sign(secret,node,task,now=None,ttl=60,nonce=None):
     key_guard(secret);check_task(task)
@@ -116,6 +118,15 @@ def self_test():
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command",choices=["inventory","self-test"]);args=parser.parse_args(argv)
-    print(json.dumps(inventory() if args.command=="inventory" else self_test(),indent=2))
+    sub=parser.add_subparsers(dest="command",required=True)
+    sub.add_parser("inventory"); sub.add_parser("self-test")
+    plan=sub.add_parser("plan"); plan.add_argument("--workload",choices=WORKLOADS,required=True); plan.add_argument("--capability"); plan.add_argument("--model"); plan.add_argument("--allow-mobile-fallback",action="store_true")
+    args=parser.parse_args(argv)
+    if args.command=="plan":
+        raw=sys.stdin.buffer.read(65537)
+        if len(raw)>65536: parser.error("Observation input exceeds 64 KiB")
+        try: result=placement(args.workload,json.loads(raw),args.capability,args.model,args.allow_mobile_fallback)
+        except (ValueError,TypeError) as exc: parser.error(str(exc))
+    else: result=inventory() if args.command=="inventory" else self_test()
+    print(json.dumps(result,indent=2))
 if __name__=="__main__":main()

@@ -1,5 +1,18 @@
 # Roadmap
 
+## Mobile-aware architecture — priority update (2026-12-18)
+
+| Milestone | Status / acceptance gate |
+| --- | --- |
+| Local Mac mobility guard | Implemented candidate: AC/idle fail-closed admission and separate 50 GiB new-weights reserve, existing resource gates preserved; validate battery and foreground transitions on physical hardware |
+| Dedicated-first node placement | Implemented advisory planner: explicit roles, freshness, health, compatible runtime/model, no Mac dependency; test rejection and offline fallback |
+| Windows/Linux compute and model storage | Next: authenticate node capabilities, prefer existing model cache, validate actual workload execution and per-volume limits |
+| Raspberry Pi always-on control | Planned: authorized Pi enrollment, low-power service deployment, durable coordinator/queue independent of the laptop |
+| Cross-host recovery | Planned: authenticated leases, idempotency, checkpoint/retry, disconnect/sleep and restart tests; no automatic job migration until verified |
+| Apple Silicon specialist | Preserve MLX/Metal/Swift capability; use on demand, validate live power/user activity and release gates |
+
+
+
 All milestones require reproducible evidence; no proposed feature is guaranteed implemented.
 
 - **Foundation:** isolated configuration, tested project registry, resource gates, leases and evidence; public release reproducibility.
