@@ -66,7 +66,7 @@ struct StudioSnapshot: Decodable {
     let evolution_cycles: Int?, plugin_observations: Int?
     let release_ready: Bool
 }
-let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Developer/ORACLE-MATRIX-GRID/state")
+let base = (Bundle.main.object(forInfoDictionaryKey: "OracleStatePath") as? String).map { URL(fileURLWithPath: $0, isDirectory: true) } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Developer/ORACLE-MATRIX-GRID/state")
 func loadSnapshot() throws -> StudioSnapshot {
     let file = base.appendingPathComponent("release-readiness.json")
     let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
