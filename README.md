@@ -138,3 +138,7 @@ Persistent CPU-only carry/borrow synthetic curriculum with gated checkpoints, se
 ## OLIE Technical Learning v2
 
 Five-domain offline QLoRA trace pilot, separate validation/test, fixed tool-backed references and experimental checkpoints only. [Implementation and limits](tools/olie_technical_v2/README.md). Extended code synthesis and blind benchmarks remain future gates.
+
+## OLIE Technical Learning v2.1
+
+6000 synthetic traces across five domain-specific QLoRA adapter pipelines, finite separated partitions, daily resource-gated rotation and independent acceptance. [Deployment and limits](tools/olie_technical_v21/README.md). Production promotion requires fresh blind benchmarks.
