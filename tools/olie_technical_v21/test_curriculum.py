@@ -13,3 +13,15 @@ class Tests(unittest.TestCase):
     self.assertTrue(compare(b,c)["accepted_experimental"]);self.assertFalse(compare(c,b)["accepted_experimental"]);self.assertFalse(compare(c,c)["accepted_experimental"])
  def test_examples(self):
     self.assertEqual(example("arm64","control",7,11)[1],11);self.assertEqual(example("verilog","sequence",300,30)[1],390);self.assertEqual(example("fpga","sequence",0,3)[1],1)
+
+ def test_split_fingerprints_and_no_train_overlap(self):
+    d=bank();b=batch(d,"cpp","2026-12-19")
+    from curriculum import batch_fingerprint
+    stamps=batch_fingerprint(b)
+    self.assertEqual(len(set(stamps.values())),3)
+    self.assertEqual(stamps,batch_fingerprint(batch(d,"cpp","2026-12-19")))
+    self.assertFalse(set(r["id"] for r in b["train"]) & set(r["id"] for r in b["test"]))
+ def test_strict_regression_gate(self):
+    baseline={s:dict(exact=[True,False],semantic=[True,False]) for s in ("validation","test")}
+    candidate={s:dict(exact=[False,True],semantic=[False,True]) for s in baseline}
+    self.assertFalse(compare(baseline,candidate)["accepted_experimental"])

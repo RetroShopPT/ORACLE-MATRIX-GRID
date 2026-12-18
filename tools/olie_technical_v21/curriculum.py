@@ -56,6 +56,8 @@ def batch(data,domain,day):
             # Holdouts never train. Test samples rotate within a finite bank; reuse is possible.
             out[s]+=random.Random(seed*37+fi*11+len(s)).sample(pool,n)
     return out
+def batch_fingerprint(b):
+    return {split: hashlib.sha256(json.dumps(sorted(row["id"] for row in rows), separators=(",",":")).encode()).hexdigest() for split, rows in b.items()}
 def parse_answer(text):
     if not isinstance(text,str) or len(text)>120:return None
     s=text.strip()

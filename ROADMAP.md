@@ -47,3 +47,7 @@ Five-domain offline QLoRA trace pilot, separate validation/test, fixed tool-back
 ## OLIE Technical Learning v2.1
 
 6000 synthetic traces across five domain-specific QLoRA adapter pipelines, finite separated partitions, daily resource-gated rotation and independent acceptance. [Deployment and limits](tools/olie_technical_v21/README.md). Production promotion requires fresh blind benchmarks.
+
+## OLIE v2.1 — verified Windows audit (2026-12-18)
+
+Windows service updated with split-fingerprint audit and backup, 7/7 post-deployment tests; Mac audit/metrics 9/9. Reference GCC/Python/Icarus/Yosys fixtures passed, ARM64 cross-assembled only. v2.1 LLM training not yet run (UTC quota), no adapters promoted. Finite heldout samples may repeat; see [evidence and statistical limits](tools/olie_technical_v21/WINDOWS_AUDIT_20261218.md).
