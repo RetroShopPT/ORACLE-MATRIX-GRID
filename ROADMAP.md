@@ -39,3 +39,7 @@ Separate daily activity and knowledge from independent baseline/candidate measur
 ## XLD continuous dedicated-node specialist pilot
 
 Persistent CPU-only carry/borrow synthetic curriculum with gated checkpoints, separate validation/audit, bounded retries and evidence. Windows E: first, Linux supported, no Mac/Pi training. [Deployment and limits](tools/xld_continuous/README.md). No LLM production promotion; real autonomous LLM training and authenticated cross-node telemetry remain acceptance milestones.
+
+## OLIE Technical Learning v2
+
+Five-domain offline QLoRA trace pilot, separate validation/test, fixed tool-backed references and experimental checkpoints only. [Implementation and limits](tools/olie_technical_v2/README.md). Extended code synthesis and blind benchmarks remain future gates.
