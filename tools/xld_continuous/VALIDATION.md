@@ -1,0 +1,6 @@
+# Initial deployment evidence — 2026-12-18
+- Exact published learner/test blobs verified on Windows E:. Seven tests passed on Windows and macOS (fixture gates) and on a Linux test container; physical Linux node not enrolled.
+- WINDOWS-01 Task Scheduler ORACLE-XLD-Continuous-Specialist registered with Limited, Interactive principal; repeat interval PT15M, no end duration, first task result 0. S4U registration was denied by Windows. It runs only while the account has an active session; unattended logged-out/reboot execution remains unverified. Do not bypass the OS permission. Existing ORACLE-XLD-Pilot remains ready.
+- First carry trial at 01:13 UTC: 4096 training samples, 1024 validation and 1024 audit. Validation 525 to 1019; audit 514 to 1015; experimental revision 1 accepted, no production or LLM weights promoted. Measured train/scoring duration 125 ms (not end-to-end job time). The test domain is synthetic and narrow.
+- Windows WSL CLI was present but returned installation/help output and no registered distro was confirmed. No new WSL or Linux distribution installed. Dedicated Linux deployment requires a connected authorized node.
+- The Mac dashboard accepts the sanitized observation from RDC as an explicitly manual import. Continuous network collection and production LLM learning are pending. No new model downloads or Mac training.

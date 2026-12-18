@@ -2,6 +2,8 @@
 import datetime as dt, json, math, re, sqlite3
 from pathlib import Path
 LABELS={
+ "xld-carry":("XLD continuous carry","synthetic_accuracy"),
+ "xld-borrow":("XLD continuous borrow","synthetic_accuracy"),
  "lora-coder-v1.json":("LoRA 0.5B","llm_accuracy"),
  "qlora-coder-v2.json":("QLoRA 0.5B","llm_accuracy"),
  "qlora-coder-15b-v1.json":("QLoRA 1.5B","llm_accuracy"),
