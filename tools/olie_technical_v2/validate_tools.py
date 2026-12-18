@@ -10,6 +10,9 @@ def validate(root):
     def run(args,p,bin=None):
         env=dict(os.environ)
         if bin:env["PATH"]=str(bin)+os.pathsep+env.get("PATH","")
+        if bin==fpga:
+            env["PATH"]=str(fpga.parent/"lib")+os.pathsep+env["PATH"]
+            env["YOSYSHQ_ROOT"]=str(fpga.parent)+os.sep
         return subprocess.check_output([str(x) for x in args],cwd=p,text=True,timeout=30,env=env,stderr=subprocess.STDOUT)
     with tempfile.TemporaryDirectory(prefix="olie-proof-",dir=root/"olie-technical-v2") as tmp:
         p=pathlib.Path(tmp)

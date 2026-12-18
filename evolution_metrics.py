@@ -2,6 +2,11 @@
 import datetime as dt, json, math, re, sqlite3
 from pathlib import Path
 LABELS={
+ "olie-v2-cpp":("OLIE v2 C++","llm_accuracy"),
+ "olie-v2-python":("OLIE v2 Python","llm_accuracy"),
+ "olie-v2-arm64":("OLIE v2 ARM64","llm_accuracy"),
+ "olie-v2-verilog":("OLIE v2 Verilog","llm_accuracy"),
+ "olie-v2-fpga":("OLIE v2 FPGA","llm_accuracy"),
  "xld-carry":("XLD continuous carry","synthetic_accuracy"),
  "xld-borrow":("XLD continuous borrow","synthetic_accuracy"),
  "lora-coder-v1.json":("LoRA 0.5B","llm_accuracy"),
