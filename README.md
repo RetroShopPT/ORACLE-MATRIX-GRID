@@ -126,3 +126,7 @@ The Control Center records daily UTC observations from existing local SQLite his
 ## MATRIX GRID M3 automatic dispatch pilot
 
 Persistent automatic assignment of fixed probes using signed heartbeats, enrolled worker roles, capacity gates, idempotent jobs and fenced leases. Windows/Linux are compute priorities, Raspberry Pi is a lightweight service node, Mac is opt-in guarded fallback. See [pilot operations](tools/matrix_grid_worker/AUTO_DISPATCH.md). Physical Pi and cross-host acceptance, private enrollment, supervised service installation and real workload integration remain pending.
+
+## Evidence-based AI progress
+
+Separate daily activity and knowledge from independent baseline/candidate measurements. The dashboard reads a bounded local evolution-observations.json ledger of sanitized Windows observations (not Git); repeated evidence hashes are deduplicated. Cold process latency includes model loading. Non-LLM synthetic tasks are separated from LLM tests. Manual authenticated device collection is not automatic MATRIX GRID telemetry. Next: repeated comparable benchmarks and authenticated cross-node ingestion, with no weight promotion unless independent evaluation improves.

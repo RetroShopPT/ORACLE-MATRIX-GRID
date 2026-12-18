@@ -2,6 +2,8 @@
 import sqlite3
 from pathlib import Path
 SERIES=(
+ ("coordination.sqlite3","SELECT date(created) AS day,count(*) FROM knowledge GROUP BY day ORDER BY day DESC LIMIT 30","Knowledge notes"),
+ ("plugin-learning.sqlite3","SELECT date(observed) AS day,count(*) FROM observations GROUP BY day ORDER BY day DESC LIMIT 30","Tool observations"),
  ("self-evolution.sqlite3","SELECT date(bucket*3600,'unixepoch') AS day, count(*) FROM cycles GROUP BY day ORDER BY day DESC LIMIT 30","Evolution cycles"),
  ("continuous-learning.sqlite3","SELECT date(ts) AS day,count(*) FROM host_samples GROUP BY day ORDER BY day DESC LIMIT 30","Host samples"),
  ("continuous-learning.sqlite3","SELECT date(finished) AS day,count(*) FROM job_outcomes WHERE status='succeeded' GROUP BY day ORDER BY day DESC LIMIT 30","Successful local jobs"))

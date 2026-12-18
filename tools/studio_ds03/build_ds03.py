@@ -10,7 +10,7 @@ from resource_policy import local_policy
 from orchestrator import MIN_FREE_GIB
 STATE=ROOT/"state"
 REPO=os.environ.get("ORACLE_STUDIO_REPO","RetroShopPT/ORACLE-MATRIX-GRID")
-APPS=(("ORACLE Studio 1.0.6 Evolution.app","com.retroshoppt.oracle.studio.evolution","ORACLE Studio","1.0.6"),)
+APPS=(("ORACLE Studio 1.0.7 Evidence.app","com.retroshoppt.oracle.studio.evidence","ORACLE Studio","1.0.7"),)
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--session",required=True);a=p.parse_args()
     def eligible():return lease_ok(STATE,REPO,a.session,exclusive=True)
