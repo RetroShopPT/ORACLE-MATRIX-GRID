@@ -1,6 +1,6 @@
 """OLIE v2.1 per-domain QLoRA worker. No production promotion."""
 import argparse,datetime as dt,json,math,os,pathlib,platform,time
-from curriculum import DOMAINS,bank,audit,batch,digest,flags,compare
+from curriculum import DOMAINS,bank,audit,batch,digest,flags,compare,batch_fingerprint
 from guard import REV,gate,lock
 def select_domain(state):
     return DOMAINS[sum(p.is_dir() for p in state.glob("????-??-??"))%len(DOMAINS)]
@@ -72,7 +72,7 @@ def trial(root,state,dest,model,domain,day,start):
         loss.backward();torch.nn.utils.clip_grad_norm_(params,1.);opt.step()
     after=evaluate();report=compare(before,after);gate(root,start)
     if report["accepted_experimental"]:m.save_pretrained(dest/"adapter",safe_serialization=True)
-    report.update(domain=domain,bank_sha256=fingerprint,batch_sha256=digest(b),revision=REV,observed_at=dt.datetime.now(dt.timezone.utc).isoformat(),train=40,adapter_saved=report["accepted_experimental"],prior_experimental=prior is not None,peak_bytes=torch.cuda.max_memory_allocated(),seconds=round(time.monotonic()-start,2))
+    report.update(domain=domain,bank_sha256=fingerprint,batch_sha256=digest(b),batch_split_sha256=batch_fingerprint(b),evaluation_scope="reused_finite_synthetic_bank",revision=REV,observed_at=dt.datetime.now(dt.timezone.utc).isoformat(),train=40,adapter_saved=report["accepted_experimental"],prior_experimental=prior is not None,peak_bytes=torch.cuda.max_memory_allocated(),seconds=round(time.monotonic()-start,2))
     report_write(dest,"report.json",report);return report
 def main():
     p=argparse.ArgumentParser();p.add_argument("command",choices=["catalog","tick","status"]);p.add_argument("--root",type=pathlib.Path,required=True);a=p.parse_args();root=a.root.resolve()
