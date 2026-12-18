@@ -1,0 +1,114 @@
+{
+  "tool_proof": {
+    "dataset_sha256": "7080e1993df0a177eff3ad81662844bac4bc483850f1e57973da2f70dd02bf1c",
+    "toolchain": {
+      "C++": {
+        "status": "passed",
+        "cases": 12
+      },
+      "Python": {
+        "status": "passed",
+        "cases": 12
+      },
+      "ARM64": {
+        "status": "assembled_only",
+        "cases": 12,
+        "note": "numeric reference unit-tested; no native execution"
+      },
+      "Verilog": {
+        "status": "passed",
+        "cases": 12
+      },
+      "FPGA": {
+        "status": "passed",
+        "cases": 12
+      }
+    },
+    "model_output_executed": false
+  },
+  "training_report": {
+    "per_domain": {
+      "validation": {
+        "C++": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        },
+        "Python": {
+          "total": 3,
+          "baseline": 1,
+          "candidate": 1,
+          "regressions": 0
+        },
+        "ARM64": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        },
+        "Verilog": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        },
+        "FPGA": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        }
+      },
+      "test": {
+        "C++": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        },
+        "Python": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        },
+        "ARM64": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        },
+        "Verilog": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        },
+        "FPGA": {
+          "total": 3,
+          "baseline": 0,
+          "candidate": 0,
+          "regressions": 0
+        }
+      }
+    },
+    "accepted_experimental": false,
+    "promoted": false,
+    "model": "Qwen2.5-Coder-1.5B-Instruct",
+    "revision": "83c0546c452cd88e9908dcfa0968418d5e3da467",
+    "dataset_sha256": "7080e1993df0a177eff3ad81662844bac4bc483850f1e57973da2f70dd02bf1c",
+    "observed_at": "2026-12-18T06:41:45.773703+00:00",
+    "train": 30,
+    "validation": 15,
+    "test": 15,
+    "baseline_total": 1,
+    "candidate_total": 1,
+    "adapter_saved": false,
+    "prior_experimental": false,
+    "peak_bytes": 2101172736,
+    "seconds": 93.28,
+    "first_loss": 1.8497833013534546,
+    "last_loss": 1.2170681953430176
+  }
+}
