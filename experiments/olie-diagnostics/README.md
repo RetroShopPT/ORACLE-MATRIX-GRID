@@ -52,3 +52,15 @@ phase (before/after) and split (validation/test). Use a new validation
 experiment to decide whether to change the curriculum or output format;
 do not optimize against the test split or promote a model solely on
 diagnostics.
+
+## First scheduled run after installation
+
+At 22:25 Lisbon time on 2026-12-20, the normal M68K trial completed with
+0/10 validation and 0/10 test both before and after the adapter. The new
+aggregate diagnostics recorded 10/10 wrong numeric answers in validation
+and 9/10 wrong numeric plus 1/10 other-format failure in test, unchanged
+by training. No empty or hex-only outputs were recorded. This demonstrates
+that the primary issue on this specific batch is wrong numeric results,
+not merely formatting. The candidate adapter was not accepted. The next
+experiment should compare a simpler staged arithmetic curriculum using
+validation-only selection and independent holdouts.
