@@ -1,0 +1,7 @@
+# Morpheus Windows-first interactive path
+
+Overlay for the installed Windows research-v4 gateway. Copy the Python files alongside fusion_v11.py. Back up oracle_auto_gateway.py. Run patch5.py once on the pre-Turbo file, test candidate_turbo5.py using --mode windows --port 18787 --self-test, then deploy the candidate to oracle_auto_gateway.py when idle and restart start_oracle_auto.py. Never apply this patch to the Mac gateway.
+
+The Windows user task Morpheus-CPU5 runs pythonw -B serve5.py at logon. Morpheus-Warm5 runs pythonw -B warm5.py every five minutes. Both use research-v4 as the working directory. Loopback-only CPU Ollama on port 11440 uses existing local Gemma weights. A cold load requires 14 GiB available memory, renewal 10 GiB and serving 8 GiB. Keep-alive is 20 minutes. The original GPU worker and its locks are unchanged.
+
+Short eligible streaming questions use the resident Windows model first. No remote model API or prompt logging. This path skips retrieval and checks repetition incrementally. It cannot retract text already displayed. Other requests use the existing router, including its Windows-to-Mac fallback. Create TURBO_OFF next to the gateway to bypass the new path and suspend warmups. For full rollback disable both tasks, stop the dedicated loopback service and restore the gateway backup while idle. Use gemtest5.py for direct CPU checks and tools/olie47/speed47.py for end-to-end gateway timing.

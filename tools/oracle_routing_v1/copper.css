@@ -1,0 +1,27 @@
+/* ORACLE • Copper bars. The gradients live inside the original header edges. */
+body #chat-container::before, body:has(#chat-container) nav::after {
+  --beam: linear-gradient(116deg,transparent 43%,#cfffff40 48%,#fff 50%,#afffff50 52%,transparent 57%);
+  --alloy: linear-gradient(to bottom,#001321 0 11%,#fff9 11% 25%,#fff2 25% 44%,#03001b94 44% 62%,transparent 62% 81%,#0007 81%);
+  --spectrum: linear-gradient(90deg,#17dcca,#51ff99 13%,#0be4ff 32%,#4c7eff 43%,#ce70ff 50%,#ff49c6 58%,#ffae43 74%,#85fcaf 89%,#17dcca);
+  --notches: linear-gradient(116deg,transparent 0 12%,#000 12% 13%,transparent 13% 14%,#000 14% 15%,transparent 15% 16%,#000 16% 17%,transparent 17% 83%,#000 83% 84%,transparent 84% 85%,#000 85% 86%,transparent 86% 87%,#000 87% 88%,transparent 88%);
+  pointer-events:none; height:6px;
+  background:var(--notches) center / min(100%,620px) 100% no-repeat,
+             var(--beam) 50% 0 / 220% 100% no-repeat,
+             var(--alloy),var(--spectrum);
+  box-shadow:0 1px 5px #28e6ff38;
+}
+body:has(#chat-container) nav::after {
+  height:3px; bottom:0; transform:scaleX(-1);
+  box-shadow:0 1px 6px #b849ff40;
+}
+@keyframes oracle-copper {
+  0%,12% {background-position:center,100% 0,0 0,0 0}
+  88%,100% {background-position:center,0% 0,0 0,0 0}
+}
+@media (prefers-reduced-motion:no-preference) {
+  html[data-oracle-fx] #chat-container::before,
+  html[data-oracle-fx] body:has(#chat-container) nav::after {
+    animation:oracle-copper 7s ease-in-out infinite;
+  }
+}
+@media print {body:has(#chat-container) nav::after {display:none}}

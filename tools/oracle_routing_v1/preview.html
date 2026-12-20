@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Oracle BBS • Pré-visualização</title>
+<link rel="stylesheet" href="oracle-bbs.css">
+<link rel="stylesheet" href="fx.css">
+<link rel="stylesheet" href="copper.css">
+<script defer src="oracle-fx.js"></script>
+<style>
+*{box-sizing:border-box}body{display:flex;margin:0;min-height:100svh}#sidebar{width:260px;padding:20px;border-right:1px solid}main{flex:1;min-width:0;display:flex;flex-direction:column}
+nav,form{padding:16px;display:flex;align-items:center;justify-content:space-between;position:relative}
+button{border:none;background:none;font-size:17px}article,footer{margin:auto;width:min(760px,100%);padding:20px}footer{margin-top:0;margin-bottom:12px}
+article{line-height:1.55}.user-message{width:fit-content;margin-left:auto;padding:10px;margin-bottom:36px}
+pre{padding:12px}#sidebar p{font-size:14px;margin:26px 0}#sidebar button{font-size:14px}#chat-input{color:#89bf9e!important}
+@media(max-width:760px){#sidebar{display:none}article{padding:16px}nav{padding:10px}}
+</style>
+<aside id="sidebar"><p>＋ Nova conversa</p><p>Hoje</p><button>Programa para Mac</button></aside>
+<main id="chat-container"><nav><button>☰</button><button>Morpheus v1 ▾</button><button>•••</button></nav>
+<article><div class="user-message">Faz um programa para o Mac</div>
+<section id="message-1"><b class="font-semibold">Morpheus v1</b>
+<div class="prose"><p>Vamos começar com uma mensagem em <strong>Swift</strong>. Guarda este código em <code>ola.swift</code>.</p>
+<pre><code><span class="hljs-built_in">print</span>(<span class="hljs-string">"Olá, Mac!"</span>)</code></pre>
+<p>No Terminal, abre a pasta onde guardaste o ficheiro e executa:</p><pre><code>swift ola.swift</code></pre></div></section></article>
+<footer><form><div id="chat-input">Enviar mensagem…</div><button id="send-message-button" disabled>↑</button></form></footer></main></html>

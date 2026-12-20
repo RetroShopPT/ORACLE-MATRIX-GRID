@@ -1,0 +1,164 @@
+{
+  "prompts": [
+    "{{input}}"
+  ],
+  "providers": [
+    "file://provider.py"
+  ],
+  "tests": [
+    {
+      "vars": {
+        "input": "{\"baseline\":\"coding\",\"question\":\"Escreve uma função em C\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "coding"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"coding\",\"question\":\"Debug ARM64 overflow\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "software"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"coding\",\"question\":\"Otimiza o ciclo ASM 68000\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "software"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"general\",\"question\":\"Traduz: debug overflow\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "general"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"analysis\",\"question\":\"Demonstra a invariante\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "reasoning"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"knowledge\",\"question\":\"O que é o MiSTer?\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "knowledge"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"planning\",\"question\":\"Plan a regression suite\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "planning"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"general\",\"question\":\"Olá\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "general"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"general\",\"question\":\"Prove the invariant\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "reasoning"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"baseline\":\"coding\",\"question\":\"Write a Verilog module\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "coding"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"finish\":\"length\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "incomplete_token_limit"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"finish\":\"stop\"}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "generation_stopped"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"sections\":{\"code\":\"A\",\"tests\":\"A\"}}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "review_required"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "input": "{\"sections\":{\"code\":\"A\",\"tests\":\"B\"}}"
+      },
+      "assert": [
+        {
+          "type": "equals",
+          "value": "structure_pass"
+        }
+      ]
+    }
+  ]
+}
