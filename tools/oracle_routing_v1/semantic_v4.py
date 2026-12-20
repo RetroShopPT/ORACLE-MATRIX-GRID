@@ -41,6 +41,57 @@ def build():
     tmp.write_text(json.dumps(out),encoding='utf8')
     tmp.replace(INDEX)
 
+# General PT/EN vocabulary shared across C++ identifiers and questions.
+ALIASES = {}
+for group in (
+    'prime primo primos primes', 'number numero numeros numbers', 'integer inteiro inteiros integers',
+    'sort ordenar ordena ordenacao classificar', 'sorted ordenado ordenada',
+    'vowel vowels vogais vogal', 'remove remover eliminar retirar tira',
+    'duplicate duplicates repetidos duplicados', 'palindrome palindromo palindromos',
+    'count contar conta quantos quantas', 'character characters caracteres carateres',
+    'distinct distintos diferentes', 'letter letras letra letters', 'prefix prefixo prefixos prefixes',
+    'substring subcadeia', 'filter filtrar', 'greatest maior largest', 'common comum comuns',
+    'divisor divisores', 'factor fatores fator factors', 'median mediana',
+    'sum soma somar', 'square squares quadrados quadrado', 'product produto',
+    'binary binario binaria', 'triangle triangulo', 'area superficie',
+    'word words palavras palavra', 'split dividir separar', 'date data datas', 'valid valida valido validar',
+    'even pares par', 'odd impar impares', 'length comprimento tamanho',
+    'positive positivo positivos', 'base bases', 'change mudar trocar', 'zero zeros',
+    'maximum max maximo maxima', 'element elementos elemento elements',
+    'closest proximo proximos', 'right reto retangulo', 'reverse inverter', 'string texto cadeia',
+):
+    ALIASES.update(dict.fromkeys(group.split(),group.split()[0]))
+
+
+def terms(text):
+    import unicodedata
+    text=re.sub(r'([a-z])([A-Z])',r'\1 \2',text)
+    text=unicodedata.normalize('NFKD',text.casefold()).encode('ascii','ignore').decode()
+    return {ALIASES.get(t,t) for t in re.findall('[a-z0-9]+',text)
+            if len(t)>1 and t not in {'is','to','of','by','the','and','in','as','os','de','uma','um','em','da','do','se'}}
+
+
+def ranked(docs,query,vector,cpp):
+    wanted=terms(query)
+    def score(row):
+        (_,name,description),embedding=row
+        sim=sum(a*b for a,b in zip(vector,embedding))
+        if not cpp or not wanted:
+            return sim
+        names=terms(name)
+        overlap=len(names & wanted)
+        return sim + .14*overlap/max(1,len(names)) + .05*overlap/len(wanted) + .04*len(terms(description)&wanted)/len(wanted)
+    return sorted(docs,key=score,reverse=True)
+
+
+def lookup(docs,query,cpp):
+    if cpp and re.fullmatch(r'[A-Za-z_]\w*',query):
+        exact=[d for d in docs if d[0][1].casefold()==query.casefold()]
+        if exact:
+            return exact
+    return ranked(docs,query,encode(['query: '+query])[0],cpp)
+
+
 def search(q):
     if not q.strip() or len(q)>350:raise ValueError('query length')
     if q.startswith('/cpp '):
@@ -62,8 +113,7 @@ def search(q):
             docs.extend(zip(batch,encode(['passage: '+t+' '+f for _,t,f in batch])))
     if not query.strip():raise ValueError('empty query')
     if not docs:return 'Sem referências nesta revisão.'
-    v=encode(['query: '+query])[0]
-    hits=sorted(docs,key=lambda d:sum(a*b for a,b in zip(v,d[1])),reverse=True)[:3]
+    hits=lookup(docs,query.strip(),q.startswith('/cpp '))[:3]
     return label+' — resultados por semelhança\n'+'\n'.join(f'[{i}] {f} — {s}' for (i,f,s),_ in hits)
 
 if __name__=='__main__':
