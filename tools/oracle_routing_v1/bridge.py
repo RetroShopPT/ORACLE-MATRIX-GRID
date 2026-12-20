@@ -22,6 +22,13 @@ def project_evidence(repo, commit, query, path=None):
 
 def ask(http, endpoint, question):
     node = platform.node()
+    exercise = re.fullmatch(
+        r"(?:procura|pesquisa|encontra|mostra(?:-me)?|find|search for)\s+"
+        r"(?:(?:um|uns|an|some)\s+)?(?:exercícios?|exercicios?|exercises?)\s+"
+        r"(?:(?:de|em|in)\s+)?c\+\+\s+(?:(?:sobre|para|on|about)\s+)?(.{2,300})",
+        question.strip(), re.I)
+    if exercise and (Path(__file__).parent/'local-state-v4'/'cpp-v4.json').is_file():
+        question='/cpp '+exercise[1]
     if question.startswith(('/cpp ', '/semantic ')):
         from .semantic_v4 import search
         return dict(node=node, model="multilingual-e5-small", route="semantic-local",
