@@ -43,6 +43,24 @@ def save(path,data):
     tmp.write_text(json.dumps(data,ensure_ascii=True),encoding='utf8')
     os.replace(tmp,path)
 
+def check_packs():
+    from trace_tool import trace
+    result={}
+    for domain in ('arm64','m68k'):
+        path=HERE/(domain+'-practice.json')
+        if not path.exists():continue
+        pack=json.loads(path.read_bytes())
+        rows=pack['rows']
+        if (pack.get('practice_only') is not True or pack['domain']!=domain or len(rows)!=30
+                or len({r['prompt'] for r in rows})!=30):
+            result[domain]={'status':'review'}
+            continue
+        hits=sum(r['prompt'].startswith('W0=' if domain=='arm64' else 'D0=')
+                 and (trace(r['prompt']) or {}).get('answer')==r['answer']
+                 and isinstance(r['answer'],str) for r in rows)
+        result[domain]=dict(correct=hits,total=30,status='checked' if hits==30 else 'review')
+    return result
+
 def main():
     if any((p/'PAUSE').exists() for p in (ROOT,HERE,TECH,STATE)) or (ROOT/'xld/oracle_inference_active.json').exists():return
     from guard import lock
@@ -69,6 +87,7 @@ def main():
             save(path,dict(domain=domain,source_scope=scope,seed=slot,practice_only=True,rows=rows))
             report['prepared']=[domain,len(rows)]
             break
+        report['tool_only']=check_packs()
         save(out,report)
         for f in HERE.glob('audit-*.json'):
             if f.stem[6:].isdigit() and int(f.stem[6:])<slot-2016:f.unlink()
