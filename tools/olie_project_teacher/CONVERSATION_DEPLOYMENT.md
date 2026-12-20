@@ -1,0 +1,15 @@
+# RIC-64 host deployment, 20 December 2026
+
+The runtime is an incremental extension of the existing Project Teacher routing package, not a replacement of the authenticated Oracle MCP gateway. Installed with explicit operator authorization on WINDOWS-01 and MacBookPro.
+
+- Copy conversation.py and conversation_runtime.py beside the installed routing package's knowledge.py and bridge.py, using only the verified repository source.
+- Run conversation_runtime.py install using the existing host interpreter. The installer expects an existing ledger and a single known bridge anchor. It creates a private SQLite backup with quick_check, retains a copy of the previous bridge, adds the candidate tables and atomically adds a read-only status route. It preserves unrelated Mac/Windows bridge differences. Stop on unknown source, concurrent change or integrity error; do not overwrite existing backups.
+- Read status with the authorized Oracle MCP ask action, encoded prompt /conversation status. It returns counts and digests only, no candidate text, no model generation. The original /project reviewed-evidence retrieval remains unchanged.
+- For an authorized, already sanitized local JSON batch, run conversation_runtime.py stage PATH --approve-local. Store only bounded summaries and opaque provenance, never raw conversations or personal/client/credential data. This only populates REVIEW, not facts or training.
+- A replicated batch can be staged identically on both hosts by an authorized coordinator using authenticated RDC. Verify both candidate and provenance digests and counts before/after. Do not copy the full SQLite DB or publish live data. On asymmetric failure, preserve the batch and stop new imports until reconciled. This is coordinated replication, not automatic peer-to-peer sync.
+- Rollback: stop the import automation, verify the current bridge has not had subsequent edits, restore its exclusive pre-conversation backup if appropriate, preserve the current ledger and existing backup. Do not replace the live ledger with its backup without operator review of subsequent changes.
+
+## Measured result
+Python 3.12 isolated Linux: 12/12 focused queue/migration tests passed (10 existing + 2 new). Real host migration completed on Windows and macOS: both retained 35 catalog projects and 6 reviewed project facts; each gained 4 sanitized candidates and 4 provenance rows, still REVIEW. Re-import: 0 new rows on both. Both authenticated bridge status calls returned conversation-memory, no model generation, matching candidate/provenance digests. No real content or private digests published here, no automatic qualification, no fine-tuning, no merge to main.
+
+The existing nightly cloud task was updated to check both hosts, stage the same bounded sanitized batch only when both accessible and consistent, validate the resulting local snapshots and report blockers to Linear RIC-64. First scheduled automatic run has not yet occurred. Cross-host direct transport remains unimplemented; no new public endpoints.
