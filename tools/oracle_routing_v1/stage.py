@@ -11,7 +11,7 @@ def main():
         raise ValueError("Provide the directory containing oracle_mcp_v1.py")
     out = target / here.name
     out.mkdir(mode=0o700, exist_ok=False)
-    for name in ("core.py", "routing.py", "bridge.py", "install.py", "test_bridge.py",
+    for name in ("core.py", "routing.py", "bridge.py", "semantic_v4.py", "fetch_external_v4.py", "install.py", "test_bridge.py",
                  "provider.py", "live_provider.py", "live.json", "promptfooconfig.json",
                  "live_v2.py", "live-v2.json", "report_live.py", "c_limits.py",
                  "package.json", "LICENSE-RouteLLM", "copper.py", "copper.css", "fx.css", "oracle-fx.js",

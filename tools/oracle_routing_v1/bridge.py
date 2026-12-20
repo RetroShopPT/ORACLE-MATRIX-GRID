@@ -22,6 +22,11 @@ def project_evidence(repo, commit, query, path=None):
 
 def ask(http, endpoint, question):
     node = platform.node()
+    if question.startswith(('/cpp ', '/semantic ')):
+        from .semantic_v4 import search
+        return dict(node=node, model="multilingual-e5-small", route="semantic-local",
+                    answer=search(question), complete=True, status="retrieved_candidates",
+                    generation_performed=False)
     # Explicit snapshot lookup never forwards private facts to a model.
     if question.startswith("/project "):
         match = re.fullmatch(r"/project ([\w.-]+/[\w.-]+)@([a-f0-9]{40}) (.{1,350})", question)
