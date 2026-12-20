@@ -1,0 +1,7 @@
+# OLIE 5.3 Windows pilot
+
+Install in the olie53 directory beside workspaces and venv. Requires psutil, LLVM MinGW, Ninja, CMake and the trusted AmigaRecompKit Faithful Windows smoke checkout. Never point at untrusted code. CMake and the project's native tests run with the current account's rights. No generated shell commands or external model output are run.
+
+Run worker.py with the deployment venv. The worker snapshots native and CMakeLists.txt, runs 4 baseline tests, infers a masked predicate for t2_imm_ccr, compiles it, excludes false positives and checks all 65536 inputs before rebuilding and testing the temporary tree. Only candidate.json is retained. The source predicate is the differential reference, not a CPU specification. No automatic source merge. Observed one false positive 0x083c corrected, both 4-test suites passed. No speed claim.
+
+Register schedule.ps1 once from an authorized PowerShell environment. Hourly source checks, full rerun on changes or after 24 hours. Create PAUSE in this directory to defer. Task ORACLE-OLIE-v53-Code uses limited permissions. Optional unattended.ps1 requires local administrator confirmation as the same Oracle account. It configures S4U for three local workers only, keeps limited rights and exports task backups. Verify last results and timestamps after sign-out and reboot. Existing interactive apps are separate. To revert restore original task XML via Task Scheduler, then remove the v53 task if retiring the pilot. Do not commit machine state.
