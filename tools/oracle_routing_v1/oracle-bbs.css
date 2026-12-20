@@ -1,0 +1,78 @@
+/* ORACLE BBS 01 | local Open WebUI skin */
+html:root {
+  color-scheme: dark !important;
+  --crt:#72ff94; --ice:#68efff; --gold:#ffd36b; --pink:#ff86d5;
+  --edge:#185e3b; --muted:#89bf9e;
+  --terminal: "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --color-gray-50:#06100b; --color-gray-100:#07140e; --color-gray-200:#123a28;
+  --color-gray-800:#07140e; --color-gray-850:#041009; --color-gray-900:#020705;
+  --color-gray-950:#000; --color-gray-1000:#000;
+}
+html:root, html body, body #app, body #chat-container, body main, body #messages-container,
+body #sidebar, body nav, body header, body [role="dialog"], body [role="menu"],
+body [role="listbox"], body [data-portal], body #splash-screen {
+  background:#000 !important; color:var(--crt) !important;
+}
+html body, body :is(button,input,textarea,select,pre,code,[contenteditable=true],.prose,.font-sans) {
+  font-family:var(--terminal) !important;
+}
+body :is([class*="bg-base-"],[class~="bg-white"],[class^="bg-gray-"],[class*=" bg-gray-"],
+[class~="bg-black"],[class*="dark:bg-gray-"],[class*="bg-white/"],[class*="bg-gradient-to-"]) {
+  background-color:#000 !important; background-image:none !important;
+}
+body :is([class*="text-base-"],[class*="text-gray-"],[class*="text-black"],[class*="text-white"],label,button,select,input,textarea,[contenteditable=true]) {
+  color:var(--crt) !important;
+}
+body :is(input,textarea,select,[contenteditable=true]) {background:#000 !important;caret-color:var(--gold)}
+body :is(.prose,.markdown-prose,[class*="markdown"]) {
+  color:var(--crt) !important; --tw-prose-body:var(--crt); --tw-prose-bold:var(--gold);
+  --tw-prose-headings:var(--ice); --tw-prose-links:var(--ice); --tw-prose-code:var(--gold);
+  overflow-wrap:anywhere;
+}
+body .prose :is(p,li) {color:var(--crt) !important}
+body :is(.prose h1,.prose h2,.prose h3,a,.prose a,nav button,#sidebar button) {color:var(--ice) !important}
+body :is(.prose strong,.prose :not(pre)>code,.prose li::marker) {color:var(--gold) !important}
+body :is(.user-message,.message-user,[data-message-author-role=user],.user-message .prose p) {
+  color:var(--ice) !important; background:#001418 !important; border-left:3px solid var(--ice);
+  border-radius:3px !important; padding-inline:.65rem;
+}
+body .user-message :is(p,span,div:not([role=menu])) {color:var(--ice) !important}
+body [id^="message-"]:not(:has(.user-message)) .font-semibold {color:var(--pink) !important}
+body :is(.message-assistant,.assistant-message) .font-semibold {color:var(--pink) !important}
+body :is(pre,pre code,.hljs) {background:#020a07 !important; color:#baffcb !important; font-size:16px !important}
+body pre {border:1px solid var(--edge);overflow-x:auto;max-width:100%;white-space:pre}
+body .hljs-keyword,body .hljs-built_in {color:var(--pink) !important}
+body .hljs-string,body .hljs-number {color:var(--gold) !important}
+body .hljs-comment,body ::placeholder {color:var(--muted) !important; opacity:1}
+body :is(hr,table,th,td,#sidebar,[class*="border-gray-"]) {border-color:var(--edge) !important}
+body nav {isolation:isolate;border-bottom:1px solid var(--edge);padding-bottom:5px}
+body nav::after {
+  content:"";position:absolute;inset:auto 0 0;height:3px;pointer-events:none;
+  background:linear-gradient(90deg,#61ff89 0 46%,#000 46% 47%,#55eaff 47% 73%,#000 73% 74%,#f676d4 74% 89%,#000 89% 90%,#ffcd58 90%);
+}
+body #sidebar::before {
+  content:"▰▰ ORACLE // BBS";display:block;color:var(--ice);font:bold 14px/2 var(--terminal);
+  letter-spacing:1.8px;padding:8px 14px;white-space:nowrap;overflow:hidden;
+}
+body #chat-container::before {
+  content:""; position:fixed; top:0; left:0; right:0; height:3px; z-index:90;pointer-events:none;
+  background:repeating-linear-gradient(90deg,#61ff89 0 32px,#000 32px 36px,#55eaff 36px 68px,#000 68px 72px,#f676d4 72px 104px,#000 104px 108px,#ffcd58 108px 140px,#000 140px 144px)
+}
+body #chat-input,body #message-input {caret-color:var(--gold);line-height:1.45 !important}
+body form:has(#chat-input),body form:has(#message-input) {
+  background:#000 !important;outline:1px solid #278450;border-radius:10px;
+}
+body :is(#send-message-button,button[type=submit]):not(:disabled) {
+  background:var(--crt) !important;color:#001607 !important;
+}
+body :is(#send-message-button,button[type=submit]):not(:disabled) svg {color:#001607 !important}
+body :is(button,a):focus-visible {outline:2px solid var(--gold) !important;outline-offset:2px}
+body button:disabled {opacity:.55}
+body :is(button:hover,[aria-selected=true],[aria-current=page]) {background-color:#103323 !important;color:var(--gold) !important}
+body ::selection {background:#7cfda1;color:#000}
+@media (max-width:767px) {
+  body .prose,body .prose p,body .prose li,body [class*="markdown"] p {font-size:18px !important;line-height:1.55 !important}
+  body :is(textarea,[contenteditable=true],#message-input) {font-size:17px !important}
+  body nav button,body form:has(#chat-input) button {min-height:44px}
+  body pre,body pre code {font-size:15px !important}
+}

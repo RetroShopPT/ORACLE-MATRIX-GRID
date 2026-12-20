@@ -1,0 +1,7 @@
+node_modules/
+*.sqlite3*
+*.b64
+*.log
+*-results.json
+__pycache__/
+.promptfoo/
