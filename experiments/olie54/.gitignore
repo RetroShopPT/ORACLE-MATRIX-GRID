@@ -1,0 +1,7 @@
+vendor/
+*.txt
+*.exe
+*.json
+*.tmp
+*.err
+__pycache__/
