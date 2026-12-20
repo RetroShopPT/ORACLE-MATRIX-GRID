@@ -41,3 +41,8 @@ All milestones require reproducible evidence; no proposed feature is guaranteed 
 - **Advanced:** adapter ecosystem, model routing, local semantic search, supervised evolution and validated distributed compute.
 
 Do not claim production readiness, autonomous training or remote private-code dispatch until acceptance criteria are met.
+
+### Ten-minute evolution coordinator
+- [x] Local PT10M scheduler configured and coordinator tested (4/4); existing worker protections unchanged.
+- [ ] Observe subsequent scheduled cycles, logon/restart behavior, deferrals and interactive latency; evaluate independent holdouts with adapter lineage before any promotion.
+- [ ] Extend validated task selection to diverse programming/ARM64 experiments; add measurable quality/latency acceptance gates and human-reviewed publication.
