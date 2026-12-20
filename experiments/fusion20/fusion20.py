@@ -1,6 +1,5 @@
 """ORACLE FUSION 2.0 candidate. Opt-in, local, read-only batch lookups."""
 from concurrent.futures import ThreadPoolExecutor
-from copy import deepcopy
 
 
 def windows_lookup(question):
@@ -33,8 +32,8 @@ def batch(questions, *, allowed, lookup=windows_lookup, workers=1):
 
     unique = tuple(dict.fromkeys(keys))
     if workers == 1:
-        results = dict(zip(unique, map(resolve, unique)))
+        results = {q: resolve(q) for q in unique}
     else:
         with ThreadPoolExecutor(max_workers=workers) as pool:
             results = dict(zip(unique, pool.map(resolve, unique)))
-    return [deepcopy(results[q]) for q in keys]
+    return [results[q].copy() for q in keys]
