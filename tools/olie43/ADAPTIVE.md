@@ -1,0 +1,7 @@
+# OLIE 4.3 adaptive jobs
+
+Copy adaptive43.py, install_adaptive.py and test_adaptive.py alongside the original deployed 4.3 scripts on both computers. Run test_adaptive.py then install_adaptive.py once. The installer targets the exact deployed revision and writes a .before-adaptive backup. Existing scheduled tasks pick up the replacement at the next launch. Restore the backup between jobs to roll back. Run test43.py on Windows or test_irq43.py on macOS.
+
+Windows alternates round robin with extra practice for recent failures, quarantines or assisted solutions. Old logs lack first_pass and are conservatively scored as assisted. Up to 16 distinct failing development inputs per task are rechecked with recomputed answers. First attempts retain the task instructions and hints without the saved solution. A retry may see memory. Check first_pass, used_prior, attempts and replayed in history.jsonl. Reserved failures block replacement and never supply examples. A malformed solution is isolated before trying the previous file. The code generator remains limited to three tasks.
+
+Mac infers a unique byte permutation from agreeing training records when the current one fails. Ambiguous permutations, reference divergence or failed reserved tests stop memory updates. Job errors are logged locally. Neither job changes project sources, weights, resource limits or production deployments. Windows and macOS use separate local histories and require an active user session.
