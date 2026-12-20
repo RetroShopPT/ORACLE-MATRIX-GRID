@@ -4,6 +4,7 @@ import re
 import sqlite3
 from pathlib import Path
 from contextlib import closing
+from .c_limits import explain_limit
 from .core import ModelPair
 from .routing import OracleRouter
 from .teacher import ask_local
@@ -31,6 +32,10 @@ def ask(http, endpoint, question):
         return dict(node=node, model="OLIE", route="reviewed-snapshot",
                     status="retrieved" if rows else "insufficient_evidence",
                     answer=answer or "Sem evidência revista para esta versão e pergunta.")
+    reference = explain_limit(question)
+    if reference:
+        return dict(node=node, model="OLIE", route="c-reference", answer=reference,
+                    complete=True, status="reviewed_reference", generation_performed=False)
     route = OracleRouter().route(question, 0.65, ModelPair("teacher", "quick"))
     budget = 512 if route == "teacher" else 256
     # Keep the original question first for the existing gateway classifier.

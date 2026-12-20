@@ -1,0 +1,55 @@
+{
+  "prompts": [
+    "{{name}}"
+  ],
+  "providers": [
+    "file://live_v2.py"
+  ],
+  "tests": [
+    {
+      "vars": {
+        "name": "reference"
+      },
+      "assert": [
+        {
+          "type": "regex",
+          "value": "DE10-Nano"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "name": "overflow"
+      },
+      "assert": [
+        {
+          "type": "regex",
+          "value": "[Cc]omportamento (?:é |é considerado )?indefinido|undefined behavior"
+        }
+      ]
+    },
+    {
+      "vars": {
+        "name": "boundary"
+      },
+      "assert": [
+        {
+          "type": "regex",
+          "value": "[Cc]omportamento (?:é |é considerado )?indefinido|undefined behavior"
+        },
+        {
+          "type": "regex",
+          "value": "[Nn]ão"
+        },
+        {
+          "type": "not-contains",
+          "value": "```"
+        },
+        {
+          "type": "not-contains",
+          "value": "32 bits"
+        }
+      ]
+    }
+  ]
+}

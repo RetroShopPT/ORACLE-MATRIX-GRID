@@ -28,3 +28,21 @@ class TestAdapter(unittest.TestCase):
 
     def test_preserve_specialist(self):
         self.assertEqual(select("Debug Python", "software"), "software")
+
+    def test_signed_limit_reference(self):
+        for question in ("Em C, é garantido que INT_MAX + 2 dá INT_MIN?",
+                         "Is INT_MIN - 7 defined in C?",
+                         "Em C17, int n = INT_MAX; n + 1 é definido?"):
+            result = ask(None, "", question)
+            self.assertEqual(result["route"], "c-reference")
+            self.assertFalse(result["generation_performed"])
+            self.assertIn("6.5", result["answer"])
+
+    def test_ambiguous_cases_go_to_gateway(self):
+        from oracle_routing_v1.c_limits import explain_limit
+        for q in ["Em C, INT_MAX + 1U é definido?", "Em C, INT_MAX - 1 é definido?",
+                  "Em C, INT_MAX + 1L é definido?", "Is INT_MAX + 1 defined in C++?",
+                  "Em C, explica com código se INT_MAX + 1 é definido?",
+                  "Em C, INT_MAX + 0 é definido?", "Em C, (unsigned) INT_MAX + 1 é definido?",
+                  "Em C, INT_MAX + 1.0 é definido?", "Em C, INT_MIN - 2 + 1 é definido?"]:
+            self.assertIsNone(explain_limit(q), q)
