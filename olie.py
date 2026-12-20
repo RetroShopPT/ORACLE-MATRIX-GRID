@@ -136,12 +136,34 @@ def cosine(a,b):
     if len(a)!=len(b) or not a:return 0.0
     dot=sum(x*y for x,y in zip(a,b)); norm=math.sqrt(sum(x*x for x in a)*sum(y*y for y in b))
     return dot/norm if norm else 0.0
-def lexical(db,project,query,limit=5):
-    tokens=re.findall(r"\w+",query.lower())[:12]
-    if not tokens:return []
-    q=" OR ".join('"'+x+'"' for x in tokens)
-    rows=db.execute("SELECT path,commit_id,substr(text,1,240) AS excerpt,bm25(chunks) AS rank FROM chunks WHERE chunks MATCH ? AND project=? ORDER BY rank LIMIT ?",(q,project,limit))
-    return [dict(r) for r in rows]
+def lexical(db, project, query, limit=5, *, excerpts=None):
+    """Keep the evidence near matches and share it with semantic hits by rowid."""
+    words = list(dict.fromkeys(re.findall(r"\w+", query.lower())))
+    if not words:
+        return []
+    filler = set("a o os as de do da dos das em no na nos nas para por que qual como "
+                 "podes pode explicar onde está é the a an of in on for to how can "
+                 "you please explain what is where does".split())
+    terms = [word for word in words if word not in filler]
+    # Preserve short queries such as "C" or "where" and the original FTS bound.
+    tokens = (terms or words)[:12]
+    match = " OR ".join('"' + word + '"' for word in tokens)
+    rows = db.execute("""
+        SELECT rowid AS chunk_id, path, commit_id,
+               substr(snippet(chunks, 3, '', '', '…', 20), 1, 240) AS excerpt,
+               bm25(chunks) AS rank
+        FROM chunks WHERE chunks MATCH ? AND project=?
+        ORDER BY rank, rowid LIMIT ?
+    """, (match, project, limit))
+    result = []
+    for row in rows:
+        item = dict(row)
+        chunk_id = item.pop("chunk_id")
+        if excerpts is not None:
+            excerpts[chunk_id] = item["excerpt"]
+        result.append(item)
+    return result
+
 def search(project,query,semantic=False,language="en"):
     if not query.strip() or len(query)>512:raise ValueError("Query 1..512 chars")
     if not DB.exists() and not DB.is_symlink():
@@ -150,7 +172,8 @@ def search(project,query,semantic=False,language="en"):
     private_path(STATE,True);private_path(HOME,True);private_path(DB)
     db=sqlite3.connect(DB.resolve().as_uri()+"?mode=ro",uri=True,timeout=5);db.row_factory=sqlite3.Row
     try:
-        lex=lexical(db,project,query)
+        excerpts = {}
+        lex = lexical(db, project, query, excerpts=excerpts)
         sem=[]; sem_status="not_requested"
         if semantic:
             try:
@@ -161,9 +184,11 @@ def search(project,query,semantic=False,language="en"):
                         vs,rev=embeddings([query],language)
                         if vs and vs[0]:
                             q=vs[0]
-                            rows=db.execute("SELECT c.path,c.commit_id,substr(c.text,1,240) AS excerpt,v.vector FROM vectors v JOIN chunks c ON c.rowid=v.chunk_id WHERE c.project=? AND v.language=? AND v.revision=? AND v.dimension=? LIMIT 1000",(project,language,rev,len(q)))
+                            rows=db.execute("SELECT c.rowid AS chunk_id,c.path,c.commit_id,substr(c.text,1,240) AS excerpt,v.vector FROM vectors v JOIN chunks c ON c.rowid=v.chunk_id WHERE c.project=? AND v.language=? AND v.revision=? AND v.dimension=? LIMIT 1000",(project,language,rev,len(q)))
                             for r in rows:
-                                item=dict(r); item["similarity"]=round(cosine(q,json.loads(item.pop("vector"))),6);sem.append(item)
+                                item = dict(r)
+                                item["excerpt"] = excerpts.get(item.pop("chunk_id"), item["excerpt"])
+                                item["similarity"]=round(cosine(q,json.loads(item.pop("vector"))),6);sem.append(item)
                             sem=sorted(sem,key=lambda x:x["similarity"],reverse=True)[:5]
                             sem_status="native_sentence_embedding" if sem else "no_matching_index"
                         else:sem_status="native_embedding_unavailable"
