@@ -1,0 +1,12 @@
+*.exe
+*.json
+*.tmp
+*.log
+*.err
+*.o
+*.bin
+ops.c
+__pycache__/
+original/
+candidate/
+musashi/
