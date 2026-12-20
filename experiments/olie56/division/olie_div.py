@@ -52,8 +52,14 @@ def lookup_div(question):
         answer = RULE
     else:
         src, dst = (int(t, 16 if t.startswith("0x") else 10) for t in form.groups()[1:])
-        if not (0 < src <= 65535 and dst <= 0xffffffff):
+        if not (0 <= src <= 65535 and dst <= 0xffffffff):
             return None
+        if src == 0:
+            return dict(answer=f"68000 · {op.upper()}.W — Divisão por zero: exceção 5. "
+                        "Não há quociente nem resto válidos.",
+                        node=platform.node(), source="https://www.nxp.com/docs/en/reference-manual/M68000PRM.pdf",
+                        route="olie-div-word", status="reviewed_reference", complete=True,
+                        generation_performed=False, semantic_quality_verified=True)
         value, q, rem, flags = result(op, dst, src)
         if q is None:
             answer = f"Overflow. DST=0x{value:08X}. " + RULE
