@@ -10,7 +10,7 @@ edge = pathlib.Path('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.ex
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
     root = pathlib.Path(temp)
     page = pathlib.Path('preview.html').read_text(encoding='utf-8')
-    for css in ['oracle-bbs.css', 'fx.css']:
+    for css in ['oracle-bbs.css', 'fx.css', 'copper.css']:
         page = page.replace(f'<link rel="stylesheet" href="{css}">',
                             '<style>'+pathlib.Path(css).read_text(encoding='utf-8')+'</style>')
     page = page.replace('<script defer src="oracle-fx.js"></script>', '')
@@ -24,9 +24,17 @@ const toggle = (button, name) => {
   button.click();
   return changed && document.documentElement.hasAttribute(name) === before;
 };
+const bars = () => [getComputedStyle(document.querySelector('#chat-container'),'::before'),
+ getComputedStyle(document.querySelector('nav'),'::after')];
+document.documentElement.removeAttribute('data-oracle-fx');
+const still = bars().every(s=>s.animationName==='none');
+document.documentElement.setAttribute('data-oracle-fx','');
+const active = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : 'oracle-copper';
+const valid = bars().every((s,i)=>s.pointerEvents==='none' && s.height===(i?'3px':'6px') &&
+ s.backgroundImage.includes('linear-gradient') && s.animationName===active);
 parent.postMessage(JSON.stringify([innerWidth, document.documentElement.clientWidth, document.documentElement.scrollWidth,
  getComputedStyle(document.body).backgroundColor, getComputedStyle(document.querySelector('.prose p')).color,
- toggle(fx,'data-oracle-fx'),toggle(crt,'data-oracle-crt')]),"*");
+ toggle(fx,'data-oracle-fx'),toggle(crt,'data-oracle-crt'),still,valid]),"*");
 </script>"""
     (root/'preview.html').write_text('<meta charset="utf-8">'+page,encoding='utf8')
     for w,h in [(320,640),(390,844),(1440,900)]:
@@ -40,4 +48,4 @@ parent.postMessage(JSON.stringify([innerWidth, document.documentElement.clientWi
         assert data, 'Missing measurement'
         values = json.loads(html.unescape(data[1]))
         print(values)
-        assert values[0] == w and values[1] == values[2] and values[3:] == ['rgb(0, 0, 0)','rgb(114, 255, 148)',True,True]
+        assert values[0] == w and values[1] == values[2] and values[3:] == ['rgb(0, 0, 0)','rgb(114, 255, 148)',True,True,True,True]

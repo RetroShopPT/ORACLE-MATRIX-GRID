@@ -14,7 +14,7 @@ def main():
     for name in ("core.py", "routing.py", "bridge.py", "install.py", "test_bridge.py",
                  "provider.py", "live_provider.py", "live.json", "promptfooconfig.json",
                  "live_v2.py", "live-v2.json", "report_live.py", "c_limits.py",
-                 "package.json", "LICENSE-RouteLLM", "fx.css", "oracle-fx.js",
+                 "package.json", "LICENSE-RouteLLM", "copper.py", "copper.css", "fx.css", "oracle-fx.js",
                  "preview.html", "oracle-bbs.css", "theme.py", "upgrade_bbs.py", "check_layout.py"):
         shutil.copyfile(here / name, out / name)
     for name in ("teacher.py", "knowledge.py", "test_project_teacher.py"):
