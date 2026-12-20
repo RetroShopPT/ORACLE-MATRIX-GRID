@@ -1,0 +1,4 @@
+*.xml
+candidate.*
+__pycache__/
+tmp*/
