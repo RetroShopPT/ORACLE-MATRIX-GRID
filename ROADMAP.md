@@ -1,5 +1,35 @@
 # Roadmap
 
+## ORACLE FUSION 2.0 acceptance plan
+
+**Candidate under evaluation.** The current milestone covers a local batch
+adapter. Stable promotion requires evidence for the complete service path.
+
+- [x] [Local batch experiment](experiments/fusion20/) with explicit admission,
+  exact deduplication, bounded concurrency, failure isolation and preserved order.
+  Windows synthetic result: 32 individual lookups versus 4 batched, 32 identical
+  rows including eight unresolved inputs. Six unit tests passed.
+- [ ] **Morpheus** — integrate behind an opt-in switch. Test mixed and unique
+  workloads, streaming, policy isolation and 503 recovery. Record TTFT, total
+  P50/P95/P99, errors, memory and accuracy on the same gateway and iPhone.
+  Recheck [division reference](https://github.com/RetroShopPT/ORACLE-MATRIX-GRID/pull/18) and [Web gateway](https://github.com/RetroShopPT/ORACLE-MATRIX-GRID/pull/19)
+  after normal startup. Keep rollback available.
+- [ ] **MATRIX GRID** — authenticate nodes, prefer Windows, respect Mac battery
+  and resource gates. Compare serial and parallel independent tasks, simulate
+  stale heartbeats and verify one completion per lease before enabling peers.
+- [ ] **OLIE and Code Lab** — diagnose the disabled C68K ARM64 schedule before
+  reactivation. Validate CCR against Musashi and Moira, compile translations
+  and evaluate unseen cases separately from training exercises.
+- [ ] **Memory and Research Lab** — track provenance, licences, deduplication
+  and deletion. Benchmark hybrid retrieval, routing and local adapters against
+  frozen holdouts. Reject accuracy regressions and unverified teaching examples.
+- [ ] **Operations and dashboard** — prove pause, checkpoint recovery and
+  non-overlap across normal restarts. Record daily audit evidence at 09:00
+  Europe/Lisbon. Show measured data only. Require reviewed rollback and
+  explicit approval before stable release or model replacement.
+
+## Platform milestones
+
 All milestones require reproducible evidence; no proposed feature is guaranteed implemented.
 
 - **Foundation:** isolated configuration, tested project registry, resource gates, leases and evidence; public release reproducibility.
