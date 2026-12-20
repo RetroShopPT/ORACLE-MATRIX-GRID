@@ -9,6 +9,7 @@ adapter. Stable promotion requires evidence for the complete service path.
   exact deduplication, bounded concurrency, failure isolation and preserved order.
   Windows synthetic result: 32 individual lookups versus 4 batched, 32 identical
   rows including eight unresolved inputs. Six unit tests passed.
+- [x] Local repeated, mixed and unique workload comparisons; 96/96 rows preserved with the staged division-by-zero reference. No service activation.
 - [ ] **Morpheus** — integrate behind an opt-in switch. Test mixed and unique
   workloads, streaming, policy isolation and 503 recovery. Record TTFT, total
   P50/P95/P99, errors, memory and accuracy on the same gateway and iPhone.
