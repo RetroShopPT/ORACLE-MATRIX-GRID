@@ -24,12 +24,24 @@ def one(task,model,w,seed,previous):
             return dict(model=model,status='wrong',error=err,parts=parts)
         if f.assess(w,task,parts,f.vectors(task,seed+1,True)):
             return dict(model=model,status='quarantine')
-        return dict(model=model,status='passed',parts=parts,code=code)
+        return dict(model=model,assisted=bool(previous),status='passed',parts=parts,code=code)
     except Exception as e:
         return dict(model=model,status='rejected',error=type(e).__name__)
     finally:
         f.MODEL=original
 
+def hint(task):
+    try:
+        top=json.loads((L/'hits.json').read_bytes())[task][0]
+        if top!=task:return ''
+        p=L/(task+'-verified.json')
+        if not p.exists():p=BASE.parent/'olie-specialist-c68k-arm64-v1/functions43'/(task+'.json')
+        row=json.loads(p.read_bytes())
+        if row['task']==task and f.function(task,row['parts'])==row['code']:
+            return ' Previously tested expression structure: '+json.dumps(row['parts'])
+    except (OSError,ValueError,TypeError,KeyError,IndexError):
+        pass
+    return ''
 def work(report):
     with lock(f.ROOT/'xld/worker.lock'):
         if training_blocked(f.ROOT):
@@ -55,7 +67,7 @@ def work(report):
                 row=one(task,models[(n+j)%len(models)],w,report['time'],feedback)
                 report['results'].append(row)
                 if row['status']=='wrong':
-                    feedback='Repair this failed attempt '+json.dumps(row['parts'])+' using '+row['error']
+                    feedback='Repair this failed attempt '+json.dumps(row['parts'])+' using '+row['error']+hint(task)
                 if row['status']=='passed':
                     save(task+'-verified.json',dict(task=task,source=row['model'],parts=row['parts'],code=row['code']))
             if report['results']:
