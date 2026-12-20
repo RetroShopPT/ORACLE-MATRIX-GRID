@@ -11,7 +11,10 @@ import re
 from contextlib import closing
 from datetime import date
 from pathlib import Path
-from knowledge import connect, load, REPO, SECRET, SHA
+if __package__:
+    from .knowledge import connect, load, REPO, SECRET, SHA
+else:
+    from knowledge import connect, load, REPO, SECRET, SHA
 
 MAX_BATCH = 100
 MAX_NOTES = 2000
