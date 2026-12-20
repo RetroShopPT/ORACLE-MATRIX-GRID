@@ -26,6 +26,18 @@ import hashlib
 POLICY=Path(__file__).with_name('olie-div-web-policy.sha256')
 
 def approved_messages(messages):
+    if not isinstance(messages, list) or len(messages) not in (1, 2):
+        return False
+    for message in messages:
+        if not isinstance(message, dict):
+            return False
+        content = message.get('content')
+        if not isinstance(content, str) or not content.strip():
+            return False
+        try:
+            content.encode('utf8')
+        except UnicodeEncodeError:
+            return False
     roles=[m.get('role') for m in messages]
     if roles==['user']:
         return True
@@ -33,6 +45,6 @@ def approved_messages(messages):
         return False
     try:
         approved=POLICY.read_text('ascii').strip()
-    except OSError:
+    except (OSError, UnicodeError):
         return False
     return hashlib.sha256(messages[0]['content'].strip().encode('utf8')).hexdigest()==approved
