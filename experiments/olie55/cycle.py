@@ -19,6 +19,7 @@ if prev.get('key')!=key or any(not Path(k+'.exe').exists() for k in ('original',
     build()
     if fingerprint()!=key:raise ValueError('input changed')
 run(sys.executable,'-B','check55.py')
+run(sys.executable,'-B','overflow.py')
 if prev.get('key')!=key or not Path('suite.json').is_file() or time.time()-Path('suite.json').stat().st_mtime>86400:
     run(sys.executable,'-B','suite.py')
 if fingerprint()!=key:raise ValueError('inputs changed during checks')
