@@ -20,12 +20,13 @@ def example(i,k,j):
     rng=random.Random(i+450000)
     n=(k+j)%10
     op=list(OPS)[n]
-    cpu=CPUS[(k+j//10)%6]
+    cpu=CPUS[(k+j+j//10)%6]
     x,y=rng.getrandbits(32),rng.getrandbits(32)
     left=f'NEO{cpu} {OPS[op][0]} (D0=w0, D1=w1). Ignore flags.'
     asm=translate(cpu,op)
     # Choose the matching ARM instruction or compute a translated register value.
-    if (k+j//10)%3:
+    # Seven selection and three execution cases per ten, rotating by block.
+    if (j+3*(j//10)+2*k)%10>=3:
         options=[(n+v)%10 for v in (0,1,3,7)]
         rng.shuffle(options)
         menu=' '.join(f'{a+1}) {list(OPS.values())[b][1]}' for a,b in enumerate(options))

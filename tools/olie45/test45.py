@@ -13,7 +13,10 @@ def test():
     for k in range(300):
         _,b=c.batch(c.OFFSET,k,'arm64')
         assert [len(v) for v in b.values()]==[80,10,10]
-        for rows in b.values():
+        for split,rows in b.items():
+            factor=8 if split=='train' else 1
+            assert Counter(r['family'] for r in rows)=={'translate':7*factor,'execute':3*factor}
+            assert len({r['prompt'].split()[0] for r in rows})==6
             for r in rows:
                 assert r['prompt'] not in seen
                 seen.add(r['prompt'])
