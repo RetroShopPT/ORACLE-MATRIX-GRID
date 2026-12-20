@@ -19,6 +19,45 @@ flowchart TD
     Grid --> Mac
 ```
 
+## ORACLE FUSION 2.0 candidate
+
+[Implementation and tests](experiments/fusion20/) · [Acceptance plan](ROADMAP.md)
+
+The first 2.0 experiment runs **local, read-only batches** against the Windows
+FUSION 1.3 definitions and OLIE word-division reference. It coalesces identical
+questions within one batch, preserves input order and returns independent rows.
+The default is one worker. Two threads are opt-in. The caller must supply a
+resource and pause check before each unique lookup. In-flight work can finish.
+Use a single trusted context per batch, with no conversation history, system
+instructions or mixed users. Unsupported requests remain unresolved.
+
+On Windows with Python 3.15.3, six unit tests passed. A synthetic batch of four
+distinct prompts repeated eight times reduced lookups from 32 to 4 with 32/32
+rows unchanged (24 answered, 8 deliberately unresolved). This measures repeated
+work only. Unique requests receive no deduplication benefit. No model was trained
+and no end-to-end chat latency or cross-machine speedup was measured.
+
+Run from the repository root with Python 3.10+:
+
+```powershell
+python -B experiments/fusion20/test_fusion20.py
+```
+
+For the optional Windows comparison, run the following in a fresh PowerShell
+session with the reviewed local runtime installed. Replace the placeholder with
+the directory containing the existing `oracle_routing_v1` package, including
+`fusion13` and `olie_div`. Those modules are external prerequisites for this
+comparison. The six unit tests need only the standard library.
+
+```powershell
+$env:PYTHONPATH = '<local-runtime-parent>'
+python -B experiments/fusion20/test_fusion20.py --windows
+```
+
+The candidate is separate from the live gateway. No service changes, model
+downloads or automatic promotion. OLIE and the Oracle plugin retain their own
+version numbers. The roadmap tracks deployment and remaining validation.
+
 ## Components
 
 | Component | Available source | Current maturity |
