@@ -49,8 +49,9 @@ def rates():
             v=r['scores']['validation']
             score=v['candidate']-v['baseline']-2*v['regressions']
             study.add_trial(optuna.trial.create_trial(params={'lr':r['learning_rate']},distributions={'lr':optuna.distributions.CategoricalDistribution(choices)},value=score))
+        last=study.trials[-1].value if study.trials else None
         out[d]=study.ask().suggest_categorical('lr',choices) if study.trials else choices[0]
-        if study.trials and study.trials[-1].value<0:out[d]=choices[0]
+        if last is not None and last<0:out[d]=choices[0]
     tmp=L/'rates.tmp'
     tmp.write_text(json.dumps(out))
     tmp.replace(L/'rates.json')
