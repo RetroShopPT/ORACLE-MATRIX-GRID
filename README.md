@@ -58,6 +58,36 @@ The candidate is separate from the live gateway. No service changes, model
 downloads or automatic promotion. OLIE and the Oracle plugin retain their own
 version numbers. The roadmap tracks deployment and remaining validation.
 
+### Mixed workload performance follow-up (2026-12-20)
+
+The batch results contain only flat strings. Replacing recursive copying
+with a new shallow dictionary per result preserves independent result
+objects while reducing local overhead. The benchmark uses the reviewed
+division-by-zero candidate from PR #21 as an explicit lookup dependency,
+without activating it in the production runtime. The original negative
+fixture now uses an out-of-range divisor, compatible with both versions.
+
+Windows, second interleaved comparison (40 samples per path, each sample
+averages 20 batches of 32 prompts, serial worker):
+
+| Workload | Distinct prompts | Previous median (µs) | New median (µs) |
+| --- | ---: | ---: | ---: |
+| Repeated | 4 | 289.73 | 205.09 |
+| Mixed | 16 | 1025.92 | 932.25 |
+| Unique | 32 | 1974.52 | 1876.37 |
+
+All 96 comparison rows matched, including the optional two-worker path;
+six unit tests and the original 32-row benchmark passed. The first
+comparison also showed reductions (294.09 → 207.85, 1026.28 → 932.25,
+1967.79 → 1860.38 µs). These are local batch processing measurements,
+not Web/iPhone, model generation or cross-machine speedups.
+
+To reproduce, copy the previous batch module to `before.py` in a separate
+experiment directory alongside the new files, set PYTHONPATH to the local
+runtime as described above, and run
+`python -B benchmark_mixed.py <absolute path to reviewed PR 21 olie_div.py>`.
+The old runtime remains unchanged.
+
 ## Components
 
 | Component | Available source | Current maturity |
