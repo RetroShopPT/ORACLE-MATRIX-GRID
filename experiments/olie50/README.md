@@ -1,0 +1,4 @@
+# OLIE 5.0 CCR pilot
+Run python olie50.py then python verify.py. Uses only synthetic arithmetic. Learns a flag table from 4-bit labels and checks it against bitwise formulas at 8/16/32 bits. No LLM weight updates. Each new run refreshes random tests, not the training corpus.
+For the separately deployed Windows Fusion 1.3 bridge only, copy olie50.py and install.ps1 into oracle-fusion/oracle_routing_v1, run the worker once there then run install.ps1 from that directory. Requires the existing venv and bridge. Interactive scheduled task every 30 minutes. Create OLIE50_OFF there to disable the route and worker. To uninstall, unregister ORACLE-OLIE-v50-CCR and revert the two-line bridge change using bridge.pre50 after checking for subsequent edits.
+Query example M68K SUB.W src=1 dst=0. Other syntax falls through. No Mac or network calls by the worker.
