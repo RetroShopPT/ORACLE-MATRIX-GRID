@@ -21,6 +21,13 @@ def test():
     for i,r in enumerate(a for a in p if a['generation']!=c.GEN):
         prior=c.old.plan(103+i,52)
         assert all(prior[k]==r[k] for k in ('generation','shard','domain'))
+    with patch.object(c,'scaffold',return_value=False):
+        first=c.batch(c.GEN,1,'m68k')[1]
+    with patch.object(c,'scaffold',return_value=True):
+        second=c.batch(c.GEN,1,'m68k')[1]
+    for split in ('test','validation'):
+        assert first[split]==second[split]
+    assert Counter(r['family'] for r in second['train'] if r['family'].startswith('bit_'))=={'bit_'+f:4 for f in 'XNZVC'}
     with patch.object(c.time,'time',return_value=0):
         assert not c.ready()
     with tempfile.TemporaryDirectory() as t:
