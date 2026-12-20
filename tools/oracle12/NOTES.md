@@ -1,0 +1,7 @@
+# Oracle plugin 1.2.0 — Windows runtime
+
+This overlay requires the workstation's v1.1 authenticated bridge, oracle_routing_v1, research-v4 and the resident CPU service. Copy these Python files alongside bridge.py, run python -B -m oracle_routing_v1.test12 from oracle-fusion and then python -B oracle_routing_v1/install12.py --apply. Installation checks the exact baseline hash. New invocations use the new module. Roll back by restoring bridge.before12 to bridge.py when idle. PEER_OFF and TURBO_OFF in research-v4 disable peer requests and acceleration respectively.
+
+Short eligible questions prefer the Windows CPU. A concurrent Mac expert gets only allowlisted technical keywords. Its optional output is an unverified checklist, never consensus. The existing authenticated gateway enforces resource and power guards. A busy peer cannot veto a Windows answer. A confirmed 503 can use a different local route once. A timeout is not retried. No training promotion or general compute dispatch.
+
+The private plugin release uses the original Matrix artwork with a new asset path. The source of record for its manifest and assets is Plugin Creator. No account identifiers, model files or credentials are required here. The runtime tests include synthetic simultaneous execution and failure injection. A battery-powered Mac correctly declined the live request. The live Windows gateway passed its MCP self-test. A two-machine inference result remains unverified.
