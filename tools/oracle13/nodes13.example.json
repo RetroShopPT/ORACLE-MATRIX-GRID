@@ -1,0 +1,10 @@
+[
+  {
+    "name": "studio-01",
+    "enabled": false,
+    "kinds": [
+      "agnus",
+      "ccr"
+    ]
+  }
+]
