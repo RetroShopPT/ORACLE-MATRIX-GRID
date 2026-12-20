@@ -61,7 +61,7 @@ class Tests(unittest.TestCase):
 
 def benchmark():
     keys = ["O que significa a flag X no 68000?", "M68K DIVS.W src=0xFFFD dst=7",
-            "68000 DIVU.W src=2 dst=8", "68000 DIVU.W src=0 dst=42"] * 8
+            "68000 DIVU.W src=2 dst=8", "68000 DIVU.W src=65536 dst=42"] * 8
     calls = []
     def lookup(q):
         calls.append(q)
