@@ -3,9 +3,10 @@ from pathlib import Path
 from cycle10 import choose,slot,priority,observed_keys
 class Test(unittest.TestCase):
     def test_slot(self):
-        self.assertEqual(slot(599),0)
-        self.assertEqual(slot(600),1)
-        self.assertEqual(slot(1199),1)
+        self.assertEqual(slot(299),0)
+        self.assertEqual(slot(300),1)
+        self.assertEqual(slot(599),1)
+        self.assertEqual(slot(600),2)
     def test_newest_and_seen(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
