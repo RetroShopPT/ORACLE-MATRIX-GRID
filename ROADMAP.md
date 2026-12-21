@@ -55,4 +55,5 @@ Do not claim production readiness, autonomous training or remote private-code di
 
 - [x] Bounded safe-point admission and real independent fresh M68K adapter evaluation: 5/20 base, 5/20 adapter, zero gains/regressions; 5/5 admission/scoring tests ([evidence](experiments/fusion20/INDEPENDENT44.md)).
 - [x] Record explicit adapter parent/artifact provenance in the experimental specialist worker; 17 legacy candidates remain unknown, 15/15 tests, first real fresh run recorded with no quality gain ([evidence](experiments/fusion20/LINEAGE.md)).
-- [ ] Observe real inherited lineage and evaluate ARM64/C candidates using lineage-disjoint exercises. Change M68K learning strategy when numerical errors persist, keeping deterministic tools and model quality separate.
+- [x] Observe and audit actual inherited lineage: 10 hash-verified runs, 0 exact overlaps but 56/200 projected evaluation overlaps (ARM64 v45 51/80); all legacy chains incomplete, 30/30 tests ([evidence](experiments/fusion20/ANCESTRAL_OVERLAP.md)).
+- [ ] Pre-register grouped, projection-disjoint ARM64 v45 holdouts and compare a fresh candidate independently; keep the practice queue separate. Change M68K learning strategy when numerical errors persist, keeping deterministic tools and model quality separate.
