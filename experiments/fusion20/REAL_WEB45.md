@@ -71,3 +71,7 @@ then pass a local v45 report path to real_web45.py. The experiment creates
 probe.json and result.json exclusively; do not reuse an evaluated probe for
 a new candidate. Shared worker lock, resource/priority checks and a bounded
 admission wait must pass. No production service receives these questions.
+
+Post-run regression suite on Windows: **19/19** passed (3 existing v45
+route tests, 3 evaluator tests and 13 evolution/coordination/remediation tests).
+This did not rerun or expose the frozen probe to a model.
