@@ -69,3 +69,6 @@ Do not claim production readiness, autonomous training or remote private-code di
 
 - [x] Five-minute coordinator: bounded verified synthetic practice label remediation with backup/rollback and deduplicated weak-scope requests; 13/13 tests, existing packs 60/60 provenance verified, no model or data repair needed in current packs ([evidence](experiments/fusion20/evolution/REMEDIATION.md)).
 - [ ] Observe natural remediation cycles and resolve queued weak-scope requests through independently measured experiments; no automatic model promotion or unsafe service repair.
+- [x] Natural five-minute remediation observed: three deduplicated weak-scope requests; 60/60 practice labels checked, lock deferrals respected.
+- [x] Isolated v45 ARM64 numeric execution route: 200/200 exact JSON/SSE answers vs 200 stub fallbacks, 100 independent C-reference cases, 3 unit tests, 12 prior-route checks and 12 HTTP controls ([evidence and limitations](experiments/fusion20/WEB45.md)). Local median 1.613 → 2.358 ms; not model or service speedup.
+- [ ] Resolve remaining v45 model-learning failure and measure real model-only versus assisted latency/accuracy against a separate frozen numeric probe; no promotion. Preserve remaining remediation requests for ARM64 v47 and M68K CCR.
