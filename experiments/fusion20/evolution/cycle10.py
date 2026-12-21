@@ -1,4 +1,4 @@
-"""Ten-minute local evolution coordinator; bounded experiments, no model promotion."""
+"""Five-minute local evolution coordinator; bounded experiments, no model promotion."""
 import hashlib
 import json
 import os
@@ -11,7 +11,7 @@ ROOT=HERE.parents[1]
 TECH=ROOT/"olie-technical-v21"
 STATE=ROOT/"olie-specialist-c68k-arm64-v1"
 sys.path.insert(0,str(TECH))
-INTERVAL=600
+INTERVAL=300
 
 def read(path):
     return json.loads(path.read_bytes())
@@ -76,7 +76,7 @@ def main():
         out=HERE/f"cycle10-{slot(now)}.json"
         if out.exists() or paused():return
         paths=sorted((STATE/"runs").glob("continuous-*/report.json"),reverse=True)[:80]
-        r={"slot":slot(now),"observed_at":int(now),"training":False,"promoted":False,
+        r={"slot":slot(now),"interval_seconds":INTERVAL,"observed_at":int(now),"training":False,"promoted":False,
            "practice_archived":False,"grid":latest_grid(),"reports_observed":len(paths)}
         candidate=choose(paths,observed_keys(HERE))
         if candidate:
