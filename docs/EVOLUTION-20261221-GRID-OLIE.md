@@ -115,3 +115,31 @@ documentos comerciais, logs privados nem datasets proprietários.
 - Sem novo treino, promoção, versão ou alteração de produção do NEO68K.
   Não houve ganho de velocidade demonstrado. Próximos testes: limites de
   deslocamento ímpar, trace/IRQ e ARM64 nativo, uma hipótese por ciclo.
+
+## Seguimento: DBcc, deslocamentos ímpares, 21/12/2026
+
+- [AmigaRecompKit PR #12](https://github.com/RetroShopPT/AmigaRecompKit/pull/12)
+  em `fe1064131c4eb399620fabe60e0a4debdeb1b4c2`, empilhada sobre #11: permitir
+  deslocamento ímpar só se condição verdadeira, sem alterar AOT/XTREME. O caso
+  falso, mesmo contador expirado, permanece uma recusa conservadora, não uma
+  exceção Address Error implementada. A referência Moira C68000 verifica o
+  alinhamento antes de decidir pelo contador no caminho falso; requer nova
+  qualificação de referência com suporte de erro de endereço e frame/prefetch.
+- Linux default/ON/UBSan parcial e Windows CTest OFF/ON aprovados. No Windows,
+  referência anterior 6/8 e candidato 8/8, ambas as variantes Moira. 24 576
+  casos novos de três vias, 24 576 recusas deliberadas intactas e 122 880
+  guards adicionais; os 49 152 casos pares e 1 024 BRA anteriores passaram.
+  As matrizes repetidas não contam como novos casos únicos. Sem comprovação
+  de ganhos de velocidade (controlo negativo termina cedo), ciclos de bus ou
+  ARM64 nativo. Execução direta, isolada e sequencial nos dois nós, não job
+  despachado pelo coordenador GRID.
+- Coordenador local às 14:52: deferred / lock_unavailable, próximo retry sem
+  interromper worker; NATS status pass, zero pendentes. Não remover o lock,
+  não inferir treino, não duplicar ciclo. Linux worker timer ativo observado.
+- Oracle recuperou os resultados #11 da memória revista. Na #12, consulta
+  antes sem evidência; após três factos revistos, recuperação com commit e
+  contagens corretos. Ledger 14 → 17, zero duplicados e anteriores preservados,
+  cópia SQLite local. Não é aprendizagem de pesos, nem treino ou promoção.
+- Próxima hipótese: qualificar separadamente Address Error e prefetch do caso
+  falso antes de trace/IRQ/ARM64. Não usar os testes de recusa como prova de
+  conformidade de exceção física.
