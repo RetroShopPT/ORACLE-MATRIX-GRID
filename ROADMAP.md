@@ -46,8 +46,8 @@ All milestones require reproducible evidence; no proposed feature is guaranteed 
 
 Do not claim production readiness, autonomous training or remote private-code dispatch until acceptance criteria are met.
 
-### Ten-minute evolution coordinator
-- [x] Local PT10M scheduler configured and coordinator tested (4/4); existing worker protections unchanged.
+### Five-minute evolution coordinator
+- [x] Existing local scheduler migrated PT10M → PT5M; 300-second slots, legacy audit compatibility, 4/4 coordinator tests and 6/6 evolution-lab tests. Existing worker protections unchanged; observe natural scheduled execution and retain hourly supervision and daily audit.
 - [ ] Observe subsequent scheduled cycles, logon/restart behavior, deferrals and interactive latency; evaluate independent holdouts with adapter lineage before any promotion.
 - [ ] Extend validated task selection to diverse programming/ARM64 experiments; add measurable quality/latency acceptance gates and human-reviewed publication.
 
