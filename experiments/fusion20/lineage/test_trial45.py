@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from trial45 import score,qualifies,workflow,Journal,verified_json,load_split
+from trial45 import score,qualifies,workflow,Journal,verified_json,load_split,Runtime,Deferred
 
 def parse(v):
     if not isinstance(v,str) or not v.strip().isdigit():return None
@@ -68,6 +68,25 @@ class TrialTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):workflow(e,self.read,self.j,parse)
         self.assertTrue(json.loads((self.out/"result.json").read_bytes())["test_opened"])
         with self.assertRaises(FileExistsError):Journal(self.out,{})
+    def test_baseline_persisted_before_interrupted_training(self):
+        e=FakeEngine("pass")
+        def stop(r,j):
+            j.update(optimizer_updates=24)
+            raise Deferred("gpu_temperature_limit")
+        e.train=stop
+        with self.assertRaises(Deferred):workflow(e,self.read,self.j,parse)
+        self.assertEqual(self.j.row["baseline_validation"]["correct"],5)
+        self.assertEqual(self.j.row["optimizer_updates"],24)
+        self.assertNotIn("test",self.read_calls)
+    def test_resource_cause_and_sample(self):
+        import time
+        rt=Runtime.__new__(Runtime);rt.root=Path(".")
+        rt.priority=lambda:None;rt.interactive_busy=lambda root:None;rt.gate=lambda root,began:None
+        for sample,reason in [((70,4000,90),"gpu_temperature_limit"),((60,599,80),"gpu_vram_reserve")]:
+            rt.gpu=lambda:sample
+            with self.assertRaisesRegex(Deferred,reason):rt.check(time.monotonic())
+            self.assertEqual(rt.last_sample["temperature_c"],sample[0])
+            self.assertEqual(rt.last_sample["free_vram_mib"],sample[1])
     def test_partial_training_rejected(self):
         e=FakeEngine("pass");e.train=lambda r,j:{"optimizer_updates":41}
         with self.assertRaises(ValueError):workflow(e,self.read,self.j,parse)
