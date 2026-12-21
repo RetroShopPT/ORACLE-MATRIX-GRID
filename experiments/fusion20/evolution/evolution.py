@@ -49,8 +49,13 @@ def check_packs():
     for domain in ('arm64','m68k'):
         path=HERE/(domain+'-practice.json')
         if not path.exists():continue
-        pack=json.loads(path.read_bytes())
-        rows=pack['rows']
+        try:
+            pack=json.loads(path.read_bytes())
+            rows=pack['rows']
+            if not isinstance(rows,list) or any(not isinstance(r,dict) or not isinstance(r.get('prompt'),str) or 'answer' not in r for r in rows):raise ValueError('row shape')
+        except (ValueError,TypeError,KeyError,AttributeError):
+            result[domain]={'status':'review','reason':'invalid_pack'}
+            continue
         if (pack.get('practice_only') is not True or pack['domain']!=domain or len(rows)!=30
                 or len({r['prompt'] for r in rows})!=30):
             result[domain]={'status':'review'}
@@ -88,6 +93,13 @@ def main():
             report['prepared']=[domain,len(rows)]
             break
         report['tool_only']=check_packs()
+        if 'prepared' not in report:
+            from remediation import attempt
+            from trace_tool import trace
+            def allowed():
+                return not (any((p/'PAUSE').exists() for p in (ROOT,HERE,TECH,STATE,ROOT/'olie53')) or (ROOT/'xld/oracle_inference_active.json').exists())
+            report['remediation']=attempt(HERE,report['tool_only'],weak,practice,trace,allowed)
+            if report['remediation']['status']=='repaired':report['tool_only_after']=check_packs()
         save(out,report)
         for f in HERE.glob('audit-*.json'):
             if f.stem[6:].isdigit() and int(f.stem[6:])<slot-2016:f.unlink()
