@@ -1,5 +1,9 @@
 # Roadmap
 
+## MORPHEUS 2.0 — development name
+
+MORPHEUS 2.0 replaces the working name Morpheus Turbo. This is a roadmap designation, not a release or production model switch. Require measured same-path latency and accuracy improvements before a stable 2.0 release. OLIE 6.0 is a development milestone, subject to demonstrated learning and regression gates.
+
 ## ORACLE FUSION 2.0 acceptance plan
 
 **Candidate under evaluation.** The current milestone covers a local batch
