@@ -116,7 +116,11 @@ def workflow(engine,read,journal,parse):
     train=read("train");val=read("validation")
     journal.update(status="baseline_validation")
     baseline,base_s=engine.evaluate(val,base=True)
-    journal.update(status="training")
+    bscore=score(val,baseline,baseline,parse)
+    journal.update(baseline_validation={"correct":bscore["baseline"],"total":bscore["total"],
+                  "by_family":{k:{"correct":v["baseline"],"total":v["total"]} for k,v in bscore["by_family"].items()},
+                  "diagnostics":bscore["baseline_diagnostics"],"generation_seconds":base_s},
+                  status="training",training_started=True)
     training=engine.train(train,journal)
     if training["optimizer_updates"]!=42:raise ValueError("partial training")
     journal.update(training=True,training_metrics=training,status="candidate_validation")
@@ -147,6 +151,7 @@ class Runtime:
         from curriculum import parse_answer
         self.rev=REV;self.lock=lock;self.gate=gate;self.gpu=gpu;self.training_blocked=training_blocked
         self.interactive_busy=interactive_busy;self.pad_rows=pad_rows;self.parse=parse_answer
+        self.last_sample=None
     def priority(self):
         root=self.root
         if any((p/"PAUSE").exists() for p in (root,root/"olie53",root/"olie-technical-v21",
@@ -175,11 +180,13 @@ class Runtime:
         if time.monotonic()-began>210:raise Deferred("trial_budget")
         if self.interactive_busy(self.root):raise Deferred("interactive_telemetry_busy")
         try:
-            temp,free,_=self.gpu()
-            if temp>=70 or free<600:raise Deferred("resource_gate")
+            temp,free,util=self.gpu()
+            self.last_sample={"temperature_c":temp,"free_vram_mib":free,"utilization_pct":util}
+            if temp>=70:raise Deferred("gpu_temperature_limit")
+            if free<600:raise Deferred("gpu_vram_reserve")
             self.gate(self.root,began)
         except Deferred:raise
-        except (OSError,ValueError,RuntimeError) as e:raise Deferred("resource_gate") from e
+        except (OSError,ValueError,RuntimeError) as e:raise Deferred("shared_gate_rejected") from e
 
 class LocalEngine:
     def __init__(self,runtime,began,protocol,out):
@@ -297,7 +304,10 @@ def run(root,pack,protocol,protocol_sha,out,wait):
                 workflow(engine,lambda s:load_split(pack,m,s),journal,rt.parse)
                 journal.update(total_seconds=round(time.monotonic()-began,3),peak_bytes=engine.torch.cuda.max_memory_allocated())
             except Deferred as e:
-                journal.update(status="interrupted_resource",reason=str(e),accepted_experimental=False)
+                journal.update(status="interrupted_resource",reason=str(e),accepted_experimental=False,
+                               resource_sample=rt.last_sample,partial_training=0<journal.row["optimizer_updates"]<42,
+                               total_seconds=round(time.monotonic()-began,3),
+                               peak_bytes=engine.torch.cuda.max_memory_allocated() if engine is not None else None)
             except Exception as e:
                 journal.update(status="failed",reason=type(e).__name__,accepted_experimental=False)
                 raise
