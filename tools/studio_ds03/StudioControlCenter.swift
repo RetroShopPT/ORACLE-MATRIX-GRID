@@ -1,5 +1,6 @@
 import AppKit
 import SwiftUI
+import Charts
 import Security
 
 struct Engine: Decodable, Identifiable {
@@ -47,7 +48,17 @@ struct Job: Decodable, Identifiable { let id: Int; let kind: String; let status:
 struct Reservation: Decodable, Identifiable { let repo: String, acquired: String; var id: String { repo } }
 struct ReleaseGate: Decodable, Identifiable { let name: String, state: String; var id: String { name } }
 struct Stream: Decodable, Identifiable { let name: String; let repo: String?; var id: String { name } }
+struct EvolutionPoint: Decodable, Identifiable {
+    let day: String, metric: String; let count: Int
+    var id: String { day + metric }
+}
+struct EvidenceMetric: Decodable, Identifiable {
+    let id: String, node: String, observed_at: String, kind: String, label: String, unit: String
+    let baseline: Double?, candidate: Double?, total: Int?, passed: Bool?, value: Int?
+}
 struct StudioSnapshot: Decodable {
+    let evolution_metrics: [EvidenceMetric]?
+    let evolution_history: [EvolutionPoint]?
     let generated_at: String, version: String
     let commit: String?
     let protocol_sections: Int, registered_streams: Int, repositories: Int
@@ -60,7 +71,7 @@ struct StudioSnapshot: Decodable {
     let evolution_cycles: Int?, plugin_observations: Int?
     let release_ready: Bool
 }
-let base = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Developer/ORACLE-MATRIX-GRID/state")
+let base = (Bundle.main.object(forInfoDictionaryKey: "OracleStatePath") as? String).map { URL(fileURLWithPath: $0, isDirectory: true) } ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Developer/ORACLE-MATRIX-GRID/state")
 func loadSnapshot() throws -> StudioSnapshot {
     let file = base.appendingPathComponent("release-readiness.json")
     let size = try file.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
@@ -207,7 +218,40 @@ struct StudioView: View {
                 }
             }
         case .intelligence:
+            panel("AI EVOLUTION", "chart.bar.xaxis") {
+                if let points = d.evolution_history, !points.isEmpty {
+                    Chart(points) { point in
+                        BarMark(x: .value("UTC day", point.day), y: .value("Events", point.count))
+                            .foregroundStyle(by: .value("Metric", point.metric))
+                            .position(by: .value("Metric", point.metric))
+                    }.frame(height: 220)
+                    Text("Recorded activity, not an intelligence or accuracy score. No history is invented.").font(.caption).foregroundStyle(p.quiet)
+                } else { Text("No recorded activity history yet.").foregroundStyle(p.quiet) }
+            }
             registryContent()
+            panel("AI QUALITY & PERFORMANCE", "chart.bar.xaxis") {
+                if let metrics = d.evolution_metrics, !metrics.isEmpty {
+                    ForEach(["llm_accuracy", "synthetic_accuracy"], id: \.self) { kind in
+                        let rows = metrics.filter { $0.kind == kind }
+                        if !rows.isEmpty {
+                            Text(kind == "llm_accuracy" ? "Language model tests" : "Non-LLM synthetic tests").font(.headline)
+                            Chart(rows) { r in
+                                if let b = r.baseline, let a = r.candidate {
+                                    BarMark(x: .value("Benchmark", r.label), y: .value("Accuracy %", b)).foregroundStyle(by: .value("Phase", "Baseline")).position(by: .value("Phase", "Baseline"))
+                                    BarMark(x: .value("Benchmark", r.label), y: .value("Accuracy %", a)).foregroundStyle(by: .value("Phase", "Candidate")).position(by: .value("Phase", "Candidate"))
+                                }
+                            }.chartYScale(domain: 0...100).frame(height: 180)
+                            ForEach(rows) { r in
+                                Text("\(r.node) · \(r.label) · n=\(r.total ?? 0) · \(String(r.observed_at.prefix(10)))").font(.caption).foregroundStyle(p.quiet)
+                            }
+                        }
+                    }
+                    ForEach(metrics.filter { $0.baseline == nil }) { r in
+                        Text("\(r.node) · \(r.label): \(r.value ?? 0) \(r.unit) · \(r.passed == true ? "PASS" : "FAIL")").font(.callout)
+                    }
+                    Text("Separate evidence sets; no cross-model ranking. Cold process time includes load. Remote snapshots are manually imported; missing nodes are not zero.").font(.caption).foregroundStyle(p.quiet)
+                } else { Text("No verified evaluations imported.").foregroundStyle(p.quiet) }
+            }
             panel("LEARNING", "brain") {
                 HStack { stat("Autonomous cycles", d.evolution_cycles); stat("Tool observations", d.plugin_observations); stat("Knowledge notes", d.knowledge_count) }
             }

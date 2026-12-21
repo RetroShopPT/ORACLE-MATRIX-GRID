@@ -118,3 +118,15 @@ Ubuntu Desktop: install the optional ORACLE Setup Studio .deb from the release (
 The native candidate defaults to Qwen3 0.6B 4-bit (when prepared). It distinguishes small-interactive admission from the original heavy-operation policy. The small path is limited to the approved model, <=512 MiB model files, <=96 output tokens, stable swap below 3 GiB, normal memory pressure and adequate CPU/memory margin; it uses the existing worker lock, checks reservations/build processes, monitors execution and stops only its own child if the resource margin deteriorates. The 25 GiB free disk floor and the original heavy gate are unchanged. Greetings can receive a clearly deterministic local response. No internet retrieval, new models or cloud calls. Small model factual quality is limited.
 
 Native Chat Studio keyboard: Return and keypad Enter submit; Shift+Return inserts a newline; Command+Return remains available. IME composition is delegated to the system and held Return does not repeat submission.
+
+## AI evolution history (18 December 2026)
+
+The Control Center records daily UTC observations from existing local SQLite history: evolution cycles, host samples and successful local jobs. Native Studio charts and HTML meters show measured activity, not an intelligence percentage. Remote queue history and held-out benchmark quality are separate future milestones. Missing history is explicitly unavailable. No additional model weights are required.
+
+## MATRIX GRID M3 automatic dispatch pilot
+
+Persistent automatic assignment of fixed probes using signed heartbeats, enrolled worker roles, capacity gates, idempotent jobs and fenced leases. Windows/Linux are compute priorities, Raspberry Pi is a lightweight service node, Mac is opt-in guarded fallback. See [pilot operations](tools/matrix_grid_worker/AUTO_DISPATCH.md). Physical Pi and cross-host acceptance, private enrollment, supervised service installation and real workload integration remain pending.
+
+## Evidence-based AI progress
+
+Separate daily activity and knowledge from independent baseline/candidate measurements. The dashboard reads a bounded local evolution-observations.json ledger of sanitized Windows observations (not Git); repeated evidence hashes are deduplicated. Cold process latency includes model loading. Non-LLM synthetic tasks are separated from LLM tests. Manual authenticated device collection is not automatic MATRIX GRID telemetry. Next: repeated comparable benchmarks and authenticated cross-node ingestion, with no weight promotion unless independent evaluation improves.
