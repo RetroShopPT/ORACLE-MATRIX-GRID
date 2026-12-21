@@ -54,4 +54,5 @@ Do not claim production readiness, autonomous training or remote private-code di
 - [ ] Resolve continuous worker-lock starvation with cooperative bounded admission for independent adapter evaluation; measure actual inference/latency separately from the isolated gateway candidate.
 
 - [x] Bounded safe-point admission and real independent fresh M68K adapter evaluation: 5/20 base, 5/20 adapter, zero gains/regressions; 5/5 admission/scoring tests ([evidence](experiments/fusion20/INDEPENDENT44.md)).
-- [ ] Persist explicit adapter parent provenance; evaluate inherited ARM64/C candidates using lineage-disjoint exercises. Change M68K learning strategy when numerical errors persist, keeping deterministic tools and model quality separate.
+- [x] Record explicit adapter parent/artifact provenance in the experimental specialist worker; 17 legacy candidates remain unknown, 15/15 tests, first real fresh run recorded with no quality gain ([evidence](experiments/fusion20/LINEAGE.md)).
+- [ ] Observe real inherited lineage and evaluate ARM64/C candidates using lineage-disjoint exercises. Change M68K learning strategy when numerical errors persist, keeping deterministic tools and model quality separate.
