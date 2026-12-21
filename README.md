@@ -19,6 +19,75 @@ flowchart TD
     Grid --> Mac
 ```
 
+## ORACLE FUSION 2.0 candidate
+
+[Implementation and tests](experiments/fusion20/) · [Acceptance plan](ROADMAP.md)
+
+The first 2.0 experiment runs **local, read-only batches** against the Windows
+FUSION 1.3 definitions and OLIE word-division reference. It coalesces identical
+questions within one batch, preserves input order and returns independent rows.
+The default is one worker. Two threads are opt-in. The caller must supply a
+resource and pause check before each unique lookup. In-flight work can finish.
+Use a single trusted context per batch, with no conversation history, system
+instructions or mixed users. Unsupported requests remain unresolved.
+
+On Windows with Python 3.15.3, six unit tests passed. A synthetic batch of four
+distinct prompts repeated eight times reduced lookups from 32 to 4 with 32/32
+rows unchanged (24 answered, 8 deliberately unresolved). This measures repeated
+work only. Unique requests receive no deduplication benefit. No model was trained
+and no end-to-end chat latency or cross-machine speedup was measured.
+
+Run from the repository root with Python 3.10+:
+
+```powershell
+python -B experiments/fusion20/test_fusion20.py
+```
+
+For the optional Windows comparison, run the following in a fresh PowerShell
+session with the reviewed local runtime installed. Replace the placeholder with
+the directory containing the existing `oracle_routing_v1` package, including
+`fusion13` and `olie_div`. Those modules are external prerequisites for this
+comparison. The six unit tests need only the standard library.
+
+```powershell
+$env:PYTHONPATH = '<local-runtime-parent>'
+python -B experiments/fusion20/test_fusion20.py --windows
+```
+
+The candidate is separate from the live gateway. No service changes, model
+downloads or automatic promotion. OLIE and the Oracle plugin retain their own
+version numbers. The roadmap tracks deployment and remaining validation.
+
+### Mixed workload performance follow-up (2026-12-20)
+
+The batch results contain only flat strings. Replacing recursive copying
+with a new shallow dictionary per result preserves independent result
+objects while reducing local overhead. The benchmark uses the reviewed
+division-by-zero candidate from PR #21 as an explicit lookup dependency,
+without activating it in the production runtime. The original negative
+fixture now uses an out-of-range divisor, compatible with both versions.
+
+Windows, second interleaved comparison (40 samples per path, each sample
+averages 20 batches of 32 prompts, serial worker):
+
+| Workload | Distinct prompts | Previous median (µs) | New median (µs) |
+| --- | ---: | ---: | ---: |
+| Repeated | 4 | 289.73 | 205.09 |
+| Mixed | 16 | 1025.92 | 932.25 |
+| Unique | 32 | 1974.52 | 1876.37 |
+
+All 96 comparison rows matched, including the optional two-worker path;
+six unit tests and the original 32-row benchmark passed. The first
+comparison also showed reductions (294.09 → 207.85, 1026.28 → 932.25,
+1967.79 → 1860.38 µs). These are local batch processing measurements,
+not Web/iPhone, model generation or cross-machine speedups.
+
+To reproduce, copy the previous batch module to `before.py` in a separate
+experiment directory alongside the new files, set PYTHONPATH to the local
+runtime as described above, and run
+`python -B benchmark_mixed.py <absolute path to reviewed PR 21 olie_div.py>`.
+The old runtime remains unchanged.
+
 ## Components
 
 | Component | Available source | Current maturity |
@@ -106,3 +175,6 @@ Ubuntu Desktop: install the optional ORACLE Setup Studio .deb from the release (
 The native candidate defaults to Qwen3 0.6B 4-bit (when prepared). It distinguishes small-interactive admission from the original heavy-operation policy. The small path is limited to the approved model, <=512 MiB model files, <=96 output tokens, stable swap below 3 GiB, normal memory pressure and adequate CPU/memory margin; it uses the existing worker lock, checks reservations/build processes, monitors execution and stops only its own child if the resource margin deteriorates. The 25 GiB free disk floor and the original heavy gate are unchanged. Greetings can receive a clearly deterministic local response. No internet retrieval, new models or cloud calls. Small model factual quality is limited.
 
 Native Chat Studio keyboard: Return and keypad Enter submit; Shift+Return inserts a newline; Command+Return remains available. IME composition is delegated to the system and held Return does not repeat submission.
+
+### Local evolution cadence (Fusion 2.0 candidate)
+The existing Windows evolution task is configured for a ten-minute local cycle, with non-overlap, bounded read-only candidate auditing, existing guarded practice work and persistent evidence. See [CYCLE10](experiments/fusion20/evolution/CYCLE10.md). Not a model promotion or proof of unattended restart recovery.
