@@ -46,3 +46,23 @@ synthetic, result-only, and not a native ARM64 execution or model-learning bench
 The general-purpose code execution / adaptive per-job datasets scheduler remains deliberately
 out of scope. Future work: individually reviewed parameterized tasks with provenance and
 separate holdout evaluation; do not treat daily repeat of a fixed probe as learning.
+
+## Historical benchmark source and independent reproduction
+
+The exact result-only benchmark that generated the original one-worker/two-worker
+comparison is now tracked as `arm64_block47_probe.py` (Git blob
+`b4d192bb9005bec3972b013a91e1c986bcdad84d`). It is separate from the deployed
+fixed worker probe; it regenerates deterministic synthetic inputs and compiles a C
+reference in a temporary directory. Run it in a fresh writable directory with
+normal Python assertions enabled (do not use `-O`); it writes `result.json` there.
+No model, production queue or private corpus is accessed.
+
+Reproduction performed independently from the Linux-01 deployment on 2026-12-21:
+60,000/60,000 correct, 59,998 unique prompts, four invalid-input controls rejected.
+Median 142.840 ms (one worker) and 115.479 ms (two workers), 1.237x on this separate
+execution environment. These are not comparable hardware timings or a new
+production throughput measurement; the original Linux-01 1.459x result is retained.
+Four new unit tests passed (fixture digest, wraparound, bitfields/sign extension,
+invalid scope). Expected prompt-list SHA-256:
+`3bad70d7ed7ddc2afcf887f7ea02977101174764fe7ab5c2c5e6a154ac5237b5`.
+No native ARM64 execution, training or promotion is implied.
