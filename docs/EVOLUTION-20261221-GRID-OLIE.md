@@ -93,3 +93,25 @@ documentos comerciais, logs privados nem datasets proprietários.
   deduplicada → teste de recuperação → avaliação independente. Não confundir
   recuperação de conhecimento com generalização ou melhoria dos pesos;
   nenhum treino, promoção, nova versão ou novo ciclo de coordenação.
+
+## Seguimento: NEO68K CTest e feedback Oracle em Windows (21/12/2026)
+
+- [AmigaRecompKit PR #11](https://github.com/RetroShopPT/AmigaRecompKit/pull/11)
+  agora em `f5e9dc5f8d4ef0c193f99e66220758a5bc6c5f52`. Integração CTest opt-in
+  (commit `d253d16f37b486bf21be001a60058f188bfb988a`) consultada com Context7;
+  quatro testes C por omissão, quatro witnesses diferenciais adicionais quando
+  autorizados e com referências presentes. Configurações inválidas rejeitadas.
+- WINDOWS-01, controlo negativo F2.47 6/8, candidato 8/8 OFF e 8/8 ON. Cada
+  configuração repete os mesmos 49 152 DBcc + 147 456 guards (Moira regular e
+  precisa) e 1 024 BRA + 192 guards. Não somar como casos únicos. 41 blobs fonte
+  verificados; referências pré-compiladas reutilizadas, não recompiladas.
+  O runner local inicial precisou de corrigir uma asserção de formato do
+  resumo CTest; os logs reais confirmam exit 0 do candidato OFF e ON.
+- Oracle recuperou conhecimento DBcc previamente revisto; após esta validação,
+  mais três factos associados ao novo commit (11 → 14 no ledger, zero
+  duplicados, factos anteriores preservados). O mesmo percurso de consulta
+  explícita passou de sem evidência a recuperar 6/8 e 8/8 com commit correto.
+  Esta é recuperação validada de memória, não generalização dos pesos.
+- Sem novo treino, promoção, versão ou alteração de produção do NEO68K.
+  Não houve ganho de velocidade demonstrado. Próximos testes: limites de
+  deslocamento ímpar, trace/IRQ e ARM64 nativo, uma hipótese por ciclo.
