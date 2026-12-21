@@ -1,0 +1,5 @@
+# LINUX-01 x86_64 / CPython 3.14; verified wheels from PyPI, 2026-12-21.
+# Isolated experimental environment only; do not install into production.
+faiss-cpu==1.16.1 --hash=sha256:244e8e0a49a947387df07315d94be3d476f643daa00edcde723815ec8abec8a3
+numpy==2.5.5 --hash=sha256:c48960d420e90cf305cb1fde0d4e6082cc90512cda87a9acf0b6e04e91cf4abe
+packaging==26.4 --hash=sha256:81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2
