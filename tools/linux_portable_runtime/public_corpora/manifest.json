@@ -1,0 +1,94 @@
+[
+  {
+    "id": "code-search-net/code_search_net",
+    "revision": "bd0cf261e357a3eb5c8fba490d23ec1a1cd59555",
+    "license": "other",
+    "policy": "license_review_required; original partitions only; no training",
+    "files": [
+      [
+        "README.md",
+        "ec3ff827ecbd0867a800fb7edc9f820eb9de728bfee86fc12a76a33cb42d0a49",
+        null,
+        "metadata"
+      ],
+      [
+        "python/test-00000-of-00001.parquet",
+        "3167e79ee7f081d825bf97b96d3a6b2d96428b00f6a98125be943384d8afae5f",
+        28744352,
+        "test"
+      ],
+      [
+        "python/train-00000-of-00001.parquet",
+        "ad9e3a4ab10c2c1d8926d2b26ca2bfcc3aadda1477ba29a933391f93806b9fed",
+        521785752,
+        "train"
+      ],
+      [
+        "python/validation-00000-of-00001.parquet",
+        "22eaacb46ed7e74d582409b85692ef63f5a43e99f9395c2eb736b5c8451422bb",
+        30742555,
+        "validation"
+      ]
+    ]
+  },
+  {
+    "id": "codeparrot/codecomplex",
+    "revision": "aa0988c3b274ae9ec75bfbac2029ed14a3241ff2",
+    "license": "apache-2.0",
+    "policy": "candidate_complexity_reference; group by problem before splitting; no training",
+    "files": [
+      [
+        "README.md",
+        "aeacfc4e2d50db0b42889ddbad9c51dba77a2104bc78b34be57374da7a52dfe8",
+        null,
+        "metadata"
+      ],
+      [
+        "data.jsonl",
+        "0470a3d5ef598b872d47de43a479503cec5450a9e761f66247d47e78ea2251aa",
+        14020803,
+        "unassigned"
+      ]
+    ]
+  },
+  {
+    "id": "ise-uiuc/Magicoder-OSS-Instruct-75K",
+    "revision": "5f839b1f368a76b161028bb9edff055db34022b2",
+    "license": "mit",
+    "policy": "raw_candidate_training; provenance and heldout contamination review required",
+    "files": [
+      [
+        "README.md",
+        "c4ccc28819075a31f5fd1da71c6f91af18231975f4869143a383b42a61962033",
+        null,
+        "metadata"
+      ],
+      [
+        "data-oss_instruct-decontaminated.jsonl",
+        "f988f14d3516a9f958eeea310f63903727c6d3463bc9cb435288b6ca4bb09cf9",
+        203201169,
+        "unassigned"
+      ]
+    ]
+  },
+  {
+    "id": "m-a-p/CodeFeedback-Filtered-Instruction",
+    "revision": "a08c213a9748c66c15d0225814be80a2e77adf4a",
+    "license": "apache-2.0",
+    "policy": "raw_candidate_training; provenance and heldout contamination review required",
+    "files": [
+      [
+        "README.md",
+        "1842787cdd4c324bacbc7e44239af3561d70e32a82b4ff27c2506ebaf1392de8",
+        null,
+        "metadata"
+      ],
+      [
+        "CodeFeedback-Filtered-Instruction.jsonl",
+        "6dd3f7797cd86a7e437de660ad259c50835812f8e309d893f09de77b2ee80063",
+        371228314,
+        "unassigned"
+      ]
+    ]
+  }
+]
