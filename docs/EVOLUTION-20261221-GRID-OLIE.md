@@ -70,3 +70,26 @@ Todos os candidatos permanecem em branches e PRs; nenhum merge, versão,
 modelo ou configuração de produção foi alterado por esta atualização. A
 documentação e fontes sintéticas publicadas não incluem conversas, credenciais,
 documentos comerciais, logs privados nem datasets proprietários.
+
+## Seguimento: feedback técnico verificado ao Oracle (21/12/2026)
+
+- [AmigaRecompKit PR #11](https://github.com/RetroShopPT/AmigaRecompKit/pull/11),
+  commit `f895f1b080d1583ed1e09fd1c7d1c7d96864628c`: extensão DBcc com 49 152
+  comparações diferenciais e 147 456 guards no Linux, regressão BRA aprovada.
+- O Oracle tinha devolvido uma resposta incompleta. A correção foi validada
+  independentemente e importada pelo mecanismo existente de conhecimento revisto
+  (cinco factos técnicos vinculados ao commit). Não foi criada outra fila.
+- Antes: zero factos recuperados no percurso de consulta explícita do projeto.
+  Depois: cinco factos recuperados no mesmo percurso, referência ao commit
+  confirmada. Total de factos revistos no ledger: 6 → 11; anteriores preservados.
+- Ensaio numa cópia SQLite consistente antes de aplicar: reimportação acrescenta
+  zero duplicados; commit incorreto e consulta sem relação recuperam zero;
+  consulta nova sobre contador expirado recupera a evidência dos 14 ciclos
+  nominais. O endpoint local confirmou também que a revisão F2.47 anterior
+  não recebe inadvertidamente os factos do candidato DBcc.
+- A cópia de segurança e o registo de auditoria mantêm-se locais. Não se
+  publicam a base de dados, as conversas ou os prompts privados.
+- Supervisão: fechar o circuito erro → correção validada → memória técnica
+  deduplicada → teste de recuperação → avaliação independente. Não confundir
+  recuperação de conhecimento com generalização ou melhoria dos pesos;
+  nenhum treino, promoção, nova versão ou novo ciclo de coordenação.
