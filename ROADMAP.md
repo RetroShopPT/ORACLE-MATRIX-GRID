@@ -52,3 +52,6 @@ Do not claim production readiness, autonomous training or remote private-code di
 
 - [x] Opt-in MC68000 v44 routing through the actual isolated Windows HTTP Handler, 200/200 exact JSON/SSE answers vs 200 simulated fallbacks, 13 HTTP controls and five unit tests ([evidence and limitations](experiments/fusion20/WEB44.md)).
 - [ ] Resolve continuous worker-lock starvation with cooperative bounded admission for independent adapter evaluation; measure actual inference/latency separately from the isolated gateway candidate.
+
+- [x] Bounded safe-point admission and real independent fresh M68K adapter evaluation: 5/20 base, 5/20 adapter, zero gains/regressions; 5/5 admission/scoring tests ([evidence](experiments/fusion20/INDEPENDENT44.md)).
+- [ ] Persist explicit adapter parent provenance; evaluate inherited ARM64/C candidates using lineage-disjoint exercises. Change M68K learning strategy when numerical errors persist, keeping deterministic tools and model quality separate.
