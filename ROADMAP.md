@@ -49,3 +49,6 @@ Do not claim production readiness, autonomous training or remote private-code di
 
 - [x] Experimental exact MC68000 v44 lookup on ten strict trace forms: 100/100 previously unresolved synthetic requests, C reference 2,220/2,220, seven unit tests ([evidence and limits](experiments/fusion20/TRACE44.md)).
 - [ ] Validate the fresh adapter independently under the shared worker lock and compare the candidate route through the actual Morpheus gateway; no production promotion without review.
+
+- [x] Opt-in MC68000 v44 routing through the actual isolated Windows HTTP Handler, 200/200 exact JSON/SSE answers vs 200 simulated fallbacks, 13 HTTP controls and five unit tests ([evidence and limitations](experiments/fusion20/WEB44.md)).
+- [ ] Resolve continuous worker-lock starvation with cooperative bounded admission for independent adapter evaluation; measure actual inference/latency separately from the isolated gateway candidate.
