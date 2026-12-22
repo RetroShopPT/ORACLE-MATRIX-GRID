@@ -8,6 +8,7 @@ import re
 import statistics
 import time
 import urllib.request
+from http.client import HTTPException
 from urllib.parse import urlparse
 
 def cases(seed):
@@ -120,7 +121,7 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
         try:
             with opener.open(request,timeout=30) as resp:
                 data=parse_stream(resp,backend)
-        except (OSError, ValueError, RuntimeError) as exc:
+        except (OSError, ValueError, RuntimeError, HTTPException) as exc:
             # Never score an ambiguous transport failure or dispatch another
             # request. The caller must confirm recovery with the existing lease
             # and backend idle checks; the durable prefix remains intact.
