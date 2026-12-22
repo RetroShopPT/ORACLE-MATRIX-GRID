@@ -92,14 +92,14 @@ def prepare(root,here,child,expected,new_seed,prior_seeds):
     save(here/"evaluation-only.json",obj)
     print(json.dumps({k:v for k,v in obj.items() if k not in ("novel","regression","novel_cases","regression_cases")}),flush=True)
 
-def evaluate(root,here,child,expected,wait):
+def evaluate(root,here,child,expected,wait,*,verify_fn=verify):
     from independent_eval44 import (REV,admission,priority,worker,gate,gpu,interactive_busy,Deferred,
                                      pad_rows,aggregate,flags)
     from oracle_routing_v1 import bridge
     frozen=read(here/"evaluation-only.json");line=frozen["lineage"]
     runs=root/"olie-specialist-c68k-arm64-v1/runs"
     prev=read(root/"oracle-fusion/fusion20-eval44/result.json")
-    if verify(runs,child,expected,REV,prev)!=line:raise ValueError("lineage changed since freeze")
+    if verify_fn(runs,child,expected,REV,prev)!=line:raise ValueError("lineage changed since freeze")
     novel=frozen["novel"];regression=frozen["regression"]
     if frozen.get("admitted") is not False or digest(novel)!=frozen["novel_sha256"] or digest(regression)!=frozen["regression_sha256"]:
         raise ValueError("frozen holdout changed")
@@ -195,3 +195,4 @@ if __name__=="__main__":
         if p.seed is None or p.prior_seeds is None:a.error("prepare requires private local seeds")
         prepare(root,here,p.child,p.expected,p.seed,p.prior_seeds)
     else:evaluate(root,here,p.child,p.expected,p.wait)
+
