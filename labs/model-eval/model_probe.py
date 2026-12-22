@@ -85,13 +85,20 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def run(base, model, backend, seed, guard=lambda:None):
+def run(base, model, backend, seed, guard=None, *, checkpoint=None):
+    if checkpoint is not None and not callable(guard):
+        raise ValueError("checkpointed execution requires the caller's live resource guard")
+    if guard is None:guard=lambda:None
     addr=urlparse(base)
     if addr.scheme!="http" or addr.hostname not in ("127.0.0.1","::1","localhost") or addr.username or addr.password or addr.path not in ("","/") or addr.query or addr.fragment:raise ValueError("only a loopback HTTP endpoint")
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     rows=cases(seed); result=[]
+    if checkpoint is not None:
+        result=checkpoint.begin(rows, dict(suite_sha256=fingerprint(rows),
+            base=base, model=model, backend=backend, seed=seed,
+            temperature=0, max_tokens=96, context=1024, protocol=1))
     # One independent request per case, no conversation/tools. Same generation cap.
-    for row in rows:
+    for row in rows[len(result):]:
         guard()
         messages=[{"role":"user","content":row["prompt"]}]
         if backend=="llama":
@@ -118,13 +125,19 @@ def run(base, model, backend, seed, guard=lambda:None):
         result.append(data)
         # Discard answer text; no prompts or answers in summary.
         data.pop("answer",None)
+        if checkpoint is not None:checkpoint.append(data)
         print(json.dumps({"case":row["id"],"correct":data["correct"],"completed":data["completed"],"total_ms":data["total_ms"]}),flush=True)
+    sessions=checkpoint.sessions() if checkpoint is not None else 1
+    if sessions>1:
+        # Keep timing in the local checkpoint, not in cross-session reports.
+        # Older comparators also see null row metrics and cannot pool them.
+        result=[dict(row,ttft_ms=None,total_ms=None,tokens_per_second=None) for row in result]
     by_domain={d:{"correct":sum(x["correct"] for x in result if x["domain"]==d),"total":sum(x["domain"]==d for x in result)} for d in sorted({x["domain"] for x in result})}
     complete=[x for x in result if x["completed"]]
     ttft=[x["ttft_ms"] for x in result if x["ttft_ms"] is not None]
-    total=[x["total_ms"] for x in complete]
+    total=[x["total_ms"] for x in complete if x["total_ms"] is not None]
     tps=[x["tokens_per_second"] for x in complete if x.get("tokens_per_second") is not None]
-    return dict(scope="synthetic exact-answer model-only loopback; not Morpheus E2E; no learning claim",suite_sha256=fingerprint(rows),model=model,backend=backend,seed=seed,correct=sum(x["correct"] for x in result),total=len(result),complete=len(complete),diagnostics={d:sum(x["diagnostic"]==d for x in result) for d in sorted({x["diagnostic"] for x in result})},by_domain=by_domain,ttft_samples=len(ttft),ttft_p50_ms=percentile(ttft,.5),ttft_p95_ms=percentile(ttft,.95),total_samples=len(total),total_p50_ms=percentile(total,.5),total_p95_ms=percentile(total,.95),tokens_per_second_median=round(statistics.median(tps),3) if tps else None,rows=result)
+    return dict(timing_comparable=sessions==1, sessions=sessions, scope="synthetic exact-answer model-only loopback; not Morpheus E2E; no learning claim",suite_sha256=fingerprint(rows),model=model,backend=backend,seed=seed,correct=sum(x["correct"] for x in result),total=len(result),complete=len(complete),diagnostics={d:sum(x["diagnostic"]==d for x in result) for d in sorted({x["diagnostic"] for x in result})},by_domain=by_domain,ttft_samples=len(ttft),ttft_p50_ms=percentile(ttft,.5),ttft_p95_ms=percentile(ttft,.95),total_samples=len(total),total_p50_ms=percentile(total,.5),total_p95_ms=percentile(total,.95),tokens_per_second_median=round(statistics.median(tps),3) if tps else None,rows=result)
 
 def selftest():
     rows=cases(101); assert len(rows)==24 and len({x["id"] for x in rows})==24
@@ -152,3 +165,4 @@ if __name__=="__main__":
     else:
         if None in (a.base,a.model,a.backend,a.seed):p.error("base, model, backend, seed required")
         print(json.dumps(run(a.base,a.model,a.backend,a.seed)))
+
