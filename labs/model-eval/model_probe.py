@@ -69,7 +69,7 @@ def parse_stream(lines, backend, clock=time.monotonic):
             if ttft is None:ttft=clock()
             chunks.append(content)
         if backend=="ollama" and done:break
-    return dict(answer="".join(chunks).strip(), first_content=ttft, finish=finish, completed=done and finish=="stop", tokens=tokens, tokens_per_second=tps)
+    return dict(answer="".join(chunks).strip(), first_content=ttft, finish=finish, terminal=done, completed=done and finish=="stop", tokens=tokens, tokens_per_second=tps)
 
 def classify(answer, expected, completed):
     if not completed:return "incomplete"
@@ -80,6 +80,14 @@ def classify(answer, expected, completed):
     values=re.findall(r"(?<![\w.])[+-]?\d+(?![\w.])",answer)
     if len(values)==1 and int(values[0])==int(expected):return "format_possible_match"
     return "non_exact_or_ambiguous"
+
+class ProbeInterrupted(RuntimeError):
+    """Transport outcome is uncertain; caller must stop and verify backend idle."""
+    def __init__(self, case_id, reason, elapsed_ms):
+        self.case_id = case_id
+        self.reason = reason
+        self.elapsed_ms = elapsed_ms
+        super().__init__(f"probe interrupted: {case_id}: {reason}")
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
@@ -96,7 +104,7 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
     if checkpoint is not None:
         result=checkpoint.begin(rows, dict(suite_sha256=fingerprint(rows),
             base=base, model=model, backend=backend, seed=seed,
-            temperature=0, max_tokens=96, context=1024, protocol=1))
+            temperature=0, max_tokens=96, context=1024, protocol=2))
     # One independent request per case, no conversation/tools. Same generation cap.
     for row in rows[len(result):]:
         guard()
@@ -112,15 +120,22 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
         try:
             with opener.open(request,timeout=30) as resp:
                 data=parse_stream(resp,backend)
-            total=(time.monotonic()-start)*1000
-            first=data.pop("first_content")
-            data["ttft_ms"]=round((first-start)*1000,3) if first is not None else None
-            data["total_ms"]=round(total,3)
-            # Exact answer AND complete stream, no extract-from-explanation.
-            data["diagnostic"]=classify(data["answer"],row["expected"],data["completed"])
-            data["correct"]=data["diagnostic"]=="exact"
-        except (OSError,ValueError,RuntimeError) as exc:
-            data=dict(error=type(exc).__name__,diagnostic="api_error",correct=False,completed=False,ttft_ms=None,total_ms=round((time.monotonic()-start)*1000,3))
+        except (OSError, ValueError, RuntimeError) as exc:
+            # Never score an ambiguous transport failure or dispatch another
+            # request. The caller must confirm recovery with the existing lease
+            # and backend idle checks; the durable prefix remains intact.
+            raise ProbeInterrupted(row["id"], type(exc).__name__,
+                                   round((time.monotonic()-start)*1000,3)) from None
+        total=(time.monotonic()-start)*1000
+        if not data.pop("terminal"):
+            raise ProbeInterrupted(row["id"], "MissingTerminal", round(total,3))
+        first=data.pop("first_content")
+        data["ttft_ms"]=round((first-start)*1000,3) if first is not None else None
+        data["total_ms"]=round(total,3)
+        # Exact answer AND complete stream, no extract-from-explanation.
+        # An explicit terminal length stop is a legitimate incomplete result.
+        data["diagnostic"]=classify(data["answer"],row["expected"],data["completed"])
+        data["correct"]=data["diagnostic"]=="exact"
         data.update(id=row["id"],domain=row["domain"])
         result.append(data)
         # Discard answer text; no prompts or answers in summary.
