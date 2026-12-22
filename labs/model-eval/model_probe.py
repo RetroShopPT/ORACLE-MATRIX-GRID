@@ -112,10 +112,10 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
         messages=[{"role":"user","content":row["prompt"]}]
         if backend=="llama":
             payload=dict(model=model,messages=messages,temperature=0,seed=seed,max_tokens=96,stream=True,stream_options={"include_usage":True})
-            endpoint="/v1/chat/completions"
+            endpoint=endpoint_for(backend)
         else:
             payload=dict(model=model,messages=messages,stream=True,options=dict(temperature=0,seed=seed,num_predict=96,num_ctx=1024))
-            endpoint="/api/chat"
+            endpoint=endpoint_for(backend)
         request=urllib.request.Request(base.rstrip("/")+endpoint,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
         start=time.monotonic()
         try:
@@ -153,7 +153,19 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
     ttft=[x["ttft_ms"] for x in result if x["ttft_ms"] is not None]
     total=[x["total_ms"] for x in complete if x["total_ms"] is not None]
     tps=[x["tokens_per_second"] for x in complete if x.get("tokens_per_second") is not None]
-    return dict(timing_comparable=sessions==1, sessions=sessions, scope="synthetic exact-answer model-only loopback; not Morpheus E2E; no learning claim",suite_sha256=fingerprint(rows),model=model,backend=backend,seed=seed,correct=sum(x["correct"] for x in result),total=len(result),complete=len(complete),diagnostics={d:sum(x["diagnostic"]==d for x in result) for d in sorted({x["diagnostic"] for x in result})},by_domain=by_domain,ttft_samples=len(ttft),ttft_p50_ms=percentile(ttft,.5),ttft_p95_ms=percentile(ttft,.95),total_samples=len(total),total_p50_ms=percentile(total,.5),total_p95_ms=percentile(total,.95),tokens_per_second_median=round(statistics.median(tps),3) if tps else None,rows=result)
+    report=dict(timing_comparable=sessions==1, sessions=sessions, scope="synthetic exact-answer model-only loopback; not Morpheus E2E; no learning claim",suite_sha256=fingerprint(rows),model=model,backend=backend,seed=seed,correct=sum(x["correct"] for x in result),total=len(result),complete=len(complete),diagnostics={d:sum(x["diagnostic"]==d for x in result) for d in sorted({x["diagnostic"] for x in result})},by_domain=by_domain,ttft_samples=len(ttft),ttft_p50_ms=percentile(ttft,.5),ttft_p95_ms=percentile(ttft,.95),total_samples=len(total),total_p50_ms=percentile(total,.5),total_p95_ms=percentile(total,.95),tokens_per_second_median=round(statistics.median(tps),3) if tps else None,rows=result)
+    if checkpoint is not None:
+        # The checkpoint already pins this identity and the exact route/settings.
+        # The caller is responsible for independently verifying engine/config and
+        # model digest under its lease. Do not infer identity from a model alias.
+        report["comparison_identity"]=dict(checkpoint.identity)
+        report["comparison_settings"]=dict(backend=backend,
+            route=base.rstrip("/")+endpoint_for(backend), seed=seed,
+            temperature=0, max_tokens=96, context=1024)
+    return report
+
+def endpoint_for(backend):
+    return "/v1/chat/completions" if backend=="llama" else "/api/chat"
 
 def selftest():
     rows=cases(101); assert len(rows)==24 and len({x["id"] for x in rows})==24
