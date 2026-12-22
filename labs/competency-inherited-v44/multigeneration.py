@@ -23,7 +23,7 @@ def read_pinned_report(path, expected):
     return row
 
 
-def verify_chain(runs, candidate, expected_sha, revision, previous, limit=32):
+def verify_chain(runs, candidate, expected_sha, revision, previous, limit=32, *, evaluation_scope="v44_m68k"):
     """Return child-first complete known ancestry anchored to the prior audit."""
     if type(limit) is not int or not 1 <= limit <= 32:
         raise ValueError("invalid ancestry depth limit")
@@ -36,7 +36,7 @@ def verify_chain(runs, candidate, expected_sha, revision, previous, limit=32):
             raise ValueError("cyclic lineage")
         seen.add(name)
         row = read_pinned_report(path / "report.json", expected)
-        precondition(row, revision)
+        precondition(row, revision, evaluation_scope)
         current_scope = tuple(row.get(k) for k in (
             "model", "curriculum_generation", "bank_sha256"))
         if any(v is None for v in current_scope) or (

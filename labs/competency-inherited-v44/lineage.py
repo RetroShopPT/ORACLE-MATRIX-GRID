@@ -34,8 +34,10 @@ def artifact_hashes(path):
         raise ValueError("invalid adapter directory")
     return {f:sha(p/f) for f in ARTIFACTS}
 
-def precondition(report,revision):
-    if not (report.get("evaluation_scope")=="v44_m68k"
+def precondition(report,revision,scope="v44_m68k"):
+    if scope not in ("v44_m68k", "v42_project_traces"):
+        raise ValueError("unsupported experiment scope")
+    if not (report.get("evaluation_scope")==scope
             and report.get("domain")=="m68k"
             and report.get("revision")==revision
             and report.get("accepted_experimental") is True
@@ -81,4 +83,5 @@ def verify(runs,child_name,expected_child_sha,revision,previous):
     return dict(parent=parent.name,child=child.name,parent_report_sha256=ph,
                 child_report_sha256=expected_child_sha,parent_artifacts=pmeta["artifacts"],
                 child_artifacts=lin["artifacts"],revision=revision,source="one fresh parent, one inherited child")
+
 

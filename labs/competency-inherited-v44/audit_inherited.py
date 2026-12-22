@@ -92,13 +92,13 @@ def prepare(root,here,child,expected,new_seed,prior_seeds):
     save(here/"evaluation-only.json",obj)
     print(json.dumps({k:v for k,v in obj.items() if k not in ("novel","regression","novel_cases","regression_cases")}),flush=True)
 
-def evaluate(root,here,child,expected,wait,*,verify_fn=verify):
+def evaluate(root,here,child,expected,wait,*,verify_fn=verify,previous_report=None,family_ids=tuple(range(10)),review_question=None,preload_check=None):
     from independent_eval44 import (REV,admission,priority,worker,gate,gpu,interactive_busy,Deferred,
                                      pad_rows,aggregate,flags)
     from oracle_routing_v1 import bridge
     frozen=read(here/"evaluation-only.json");line=frozen["lineage"]
     runs=root/"olie-specialist-c68k-arm64-v1/runs"
-    prev=read(root/"oracle-fusion/fusion20-eval44/result.json")
+    prev=read(previous_report or root/"oracle-fusion/fusion20-eval44/result.json")
     if verify_fn(runs,child,expected,REV,prev)!=line:raise ValueError("lineage changed since freeze")
     novel=frozen["novel"];regression=frozen["regression"]
     if frozen.get("admitted") is not False or digest(novel)!=frozen["novel_sha256"] or digest(regression)!=frozen["regression_sha256"]:
@@ -108,7 +108,7 @@ def evaluate(root,here,child,expected,wait,*,verify_fn=verify):
     evidence=dict(scope="parent vs inherited child, same frozen rows, model only",lineage=line,
                   novel_sha256=frozen["novel_sha256"],regression_sha256=frozen["regression_sha256"],
                   training=False,promoted=False,production_changed=False)
-    prior=bridge.ask(None,None,"/project RetroShopPT/ORACLE-MATRIX-GRID@c4c50e1c58af3ae3233a08b1ff601753e3463c3d Exact route native baseline deferred")
+    prior=bridge.ask(None,None,review_question or "/project RetroShopPT/ORACLE-MATRIX-GRID@c4c50e1c58af3ae3233a08b1ff601753e3463c3d Exact route native baseline deferred")
     evidence["oracle_prior"]=dict(status=prior["status"],route=prior["route"],weight_learning=False)
     rows=novel+regression;cases=frozen["novel_cases"]+frozen["regression_cases"]
     os.environ.update(HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1",HF_HUB_DISABLE_TELEMETRY="1")
@@ -116,6 +116,7 @@ def evaluate(root,here,child,expected,wait,*,verify_fn=verify):
         worker.guard()
         with admission(root,wait) as (info,began):
             evidence["admission"]=info
+            if preload_check is not None:preload_check(root)
             import torch
             from transformers import AutoModelForCausalLM,AutoTokenizer,BitsAndBytesConfig
             from peft import PeftModel,prepare_model_for_kbit_training
@@ -166,11 +167,12 @@ def evaluate(root,here,child,expected,wait,*,verify_fn=verify):
                     report=aggregate(group,a,b);x=flags(group,a)["semantic"];y=flags(group,b)["semantic"]
                     report["families"]={str(op):dict(total=sum(cases[i][0]==op for i in range(start,end)),
                         parent=sum(x[i-start] for i in range(start,end) if cases[i][0]==op),
-                        child=sum(y[i-start] for i in range(start,end) if cases[i][0]==op)) for op in range(10)}
+                        child=sum(y[i-start] for i in range(start,end) if cases[i][0]==op)) for op in family_ids}
                     return report
                 evidence.update(status="evaluated",novel=section(0,cut),regression=section(cut,len(rows)),
                     generation_seconds={k:round(sum(v),3) for k,v in seconds.items()},
                     batch_p50_seconds={k:round(statistics.median(v),3) for k,v in seconds.items()},
+                    batch_p95_seconds={k:round(sorted(v)[math.ceil(.95*len(v))-1],3) for k,v in seconds.items()},
                     batch_size=size,load_seconds=round(load_s,3),peak_bytes=torch.cuda.max_memory_allocated())
             finally:
                 if m is not None:del m
