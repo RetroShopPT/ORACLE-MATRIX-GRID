@@ -3,15 +3,23 @@ import copy
 import unittest
 
 from compare_reports import compare, compare_legacy, SCOPE
+from model_probe import cases, fingerprint
+
+TEST_SEED=1
+TEST_PIN=fingerprint(cases(TEST_SEED))
+
+def pinned_compare(before,after):
+    return compare(before,after,expected_suite_sha256=TEST_PIN)
 
 
 def fixture():
-    rows=[dict(id="a",domain="m68k",correct=True,completed=True,total_ms=2,ttft_ms=1),
-          dict(id="b",domain="arm64",correct=False,completed=True,total_ms=8,ttft_ms=3)]
-    before=dict(suite_sha256="a"*64, node="fixture-node", backend="ollama",
+    rows=[dict(id=row["id"],domain=row["domain"],correct=i==0,completed=True,
+               total_ms=2 if i==0 else 8,ttft_ms=1 if i==0 else 3)
+          for i,row in enumerate(cases(TEST_SEED))]
+    before=dict(suite_sha256=TEST_PIN, node="fixture-node", backend="ollama",
                 threads=2, context=1024, device="fixture", model="base",
                 seed=1, scope=SCOPE, sessions=1, timing_comparable=True,
-                total=2,correct=1,complete=2,rows=rows,
+                total=24,correct=1,complete=24,rows=rows,
                 comparison_identity=dict(node="fixture-node",engine_revision="engine-v1",
                     model_revision="b"*64,device="fixture",execution_config="fixed-fixture"),
                 comparison_settings=dict(backend="ollama",route="http://127.0.0.1:12345/api/chat",
@@ -20,7 +28,8 @@ def fixture():
     after["model"]="candidate"
     after["comparison_identity"]["model_revision"]="c"*64
     after["rows"][0]["correct"]=False
-    after["rows"][1].update(correct=True,total_ms=4,ttft_ms=2)
+    for row in after["rows"]:row.update(total_ms=4,ttft_ms=2)
+    after["rows"][1].update(correct=True)
     return before,after
 
 
@@ -45,11 +54,11 @@ def mismatches():
 class ComparisonContractTest(unittest.TestCase):
     def test_matched_pair(self):
         before,after=fixture()
-        r=compare(before,after)
+        r=pinned_compare(before,after)
         self.assertTrue(r["comparison_verified"])
         self.assertTrue(r["timing_comparable"])
         self.assertEqual((r["gains"],r["regressions"],r["accuracy_change_pp"]),(1,1,0))
-        self.assertEqual(r["paired_total"]["pairs"],2)
+        self.assertEqual(r["paired_total"]["pairs"],24)
         self.assertEqual(r["paired_total"]["baseline_p95_ms"],8)
         self.assertEqual(r["paired_total"]["candidate_p95_ms"],4)
 
@@ -58,12 +67,12 @@ class ComparisonContractTest(unittest.TestCase):
         for name,change in mismatches().items():
             with self.subTest(name=name):
                 bad=copy.deepcopy(after);change(bad)
-                with self.assertRaises(ValueError):compare(before,bad)
+                with self.assertRaises(ValueError):pinned_compare(before,bad)
 
     def test_resumed_accuracy_without_latency_even_with_stale_values(self):
         before,after=fixture()
         after.update(sessions=2,timing_comparable=False)
-        r=compare(before,after)
+        r=pinned_compare(before,after)
         self.assertTrue(r["comparison_verified"])
         self.assertEqual((r["gains"],r["regressions"]),(1,1))
         self.assertFalse(r["timing_comparable"])
@@ -73,7 +82,7 @@ class ComparisonContractTest(unittest.TestCase):
     def test_legacy_is_not_qualified(self):
         before,after=fixture()
         before.pop("comparison_identity");after.pop("comparison_settings")
-        with self.assertRaises(ValueError):compare(before,after)
+        with self.assertRaises(ValueError):pinned_compare(before,after)
         r=compare_legacy(before,after)
         self.assertFalse(r["comparison_verified"])
         self.assertFalse(r["timing_comparable"])
@@ -86,15 +95,15 @@ class ComparisonContractTest(unittest.TestCase):
                        lambda x:x["comparison_settings"].update(route="http://u:p@localhost/api/chat"),
                        lambda x:x["comparison_settings"].update(route="http://localhost/api/chat?x=1")):
             bad=copy.deepcopy(after);change(bad)
-            with self.assertRaises(ValueError):compare(before,bad)
+            with self.assertRaises(ValueError):pinned_compare(before,bad)
 
     def test_suite_and_case_match(self):
         before,after=fixture()
         for change in (lambda x:x.update(suite_sha256="d"*64),
-                       lambda x:x["rows"][0].update(id="b"),
-                       lambda x:x["rows"][0].update(domain="arm64")):
+                       lambda x:x["rows"][0].update(id=x["rows"][1]["id"]),
+                       lambda x:x["rows"][0].update(domain="unknown")):
             bad=copy.deepcopy(after);change(bad)
-            with self.assertRaises(ValueError):compare(before,bad)
+            with self.assertRaises(ValueError):pinned_compare(before,bad)
 
 
 if __name__=="__main__":

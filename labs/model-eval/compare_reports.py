@@ -5,6 +5,9 @@ import math
 import re
 from urllib.parse import urlparse
 from pathlib import Path
+from collections import Counter
+
+from model_probe import cases, fingerprint
 
 KEYS=("suite_sha256","node","backend","threads","context","device")
 def index(report):
@@ -97,7 +100,31 @@ def contract(report):
         raise ValueError("inconsistent session metadata")
     return ident,settings,timing
 
-def compare(before,after):
+
+def validate_coverage(report, expected_suite_sha256):
+    """Check all generated IDs/domains against an independently supplied pin.
+
+    Does not validate the engine, attest model responses, or qualify legacy
+    scores for ranking. Prompts/answers/seed stay local; return counts only.
+    An incomplete *response* is still a case; a missing case is not.
+    """
+    if (type(expected_suite_sha256) is not str or
+        not SHA256.fullmatch(expected_suite_sha256)):
+        raise ValueError("independent suite pin required")
+    if type(report.get("seed")) is not int:
+        raise ValueError("missing or invalid suite seed")
+    expected=cases(report["seed"])
+    if (report.get("suite_sha256")!=expected_suite_sha256 or
+        fingerprint(expected)!=expected_suite_sha256):
+        raise ValueError("report suite differs from independently pinned suite")
+    by_id={row["id"]:row["domain"] for row in expected}
+    actual=index(report)
+    if actual.keys()!=by_id.keys() or any(
+        actual[i]["domain"]!=domain for i,domain in by_id.items()):
+        raise ValueError("incomplete or substituted frozen case coverage")
+    return dict(cases=len(by_id),by_domain=dict(sorted(Counter(by_id.values()).items())))
+
+def compare(before,after,*,expected_suite_sha256=None):
     """Compare only complete reports with matching pinned route/configuration.
 
     Model identity may differ (that's the experiment); caller-declared
@@ -113,14 +140,18 @@ def compare(before,after):
     for k in SETTINGS_KEYS:
         if type(sa[k]) is not type(sb[k]) or sa[k]!=sb[k]:
             raise ValueError("unmatched setting: "+k)
-    return _compare(before,after,verified=True,timing=ta and tb)
+    coverage=validate_coverage(before,expected_suite_sha256)
+    validate_coverage(after,expected_suite_sha256)
+    return dict(_compare(before,after,verified=True,timing=ta and tb),
+                frozen_coverage_verified=True,coverage=coverage)
 
 def compare_legacy(before,after):
     """Explicit historical analysis only; never qualifies for model ranking."""
     for k in KEYS:
         if k not in before or k not in after or before[k]!=after[k]:
             raise ValueError("unmatched legacy scope: "+k)
-    return _compare(before,after,verified=False,timing=False)
+    return dict(_compare(before,after,verified=False,timing=False),
+                frozen_coverage_verified=False)
 
 def selftest():
     from copy import deepcopy
@@ -139,9 +170,13 @@ def selftest():
     print("8 comparator regression groups passed")
 
 if __name__=="__main__":
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument("baseline",nargs="?");p.add_argument("candidate",nargs="?");p.add_argument("--selftest",action="store_true");p.add_argument("--legacy-unverified",action="store_true");a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("baseline",nargs="?");p.add_argument("candidate",nargs="?");p.add_argument("--selftest",action="store_true");p.add_argument("--legacy-unverified",action="store_true");p.add_argument("--expected-suite-sha256");a=p.parse_args()
     if a.selftest:selftest()
     else:
         if not a.baseline or not a.candidate:p.error("two reports required")
-        fn=compare_legacy if a.legacy_unverified else compare
-        print(json.dumps(fn(json.loads(Path(a.baseline).read_text()),json.loads(Path(a.candidate).read_text())),sort_keys=True))
+        if not a.legacy_unverified and not a.expected_suite_sha256:
+            p.error("strict comparison requires --expected-suite-sha256 from independent audit")
+        before=json.loads(Path(a.baseline).read_text()); after=json.loads(Path(a.candidate).read_text())
+        result=compare_legacy(before,after) if a.legacy_unverified else compare(
+            before,after,expected_suite_sha256=a.expected_suite_sha256)
+        print(json.dumps(result,sort_keys=True))

@@ -74,7 +74,8 @@ class CheckpointTest(unittest.TestCase):
         self.assertTrue(all(r["total_ms"] is None and r["ttft_ms"] is None for r in report["rows"]))
         before=dict(report,rows=[dict(r,total_ms=2,ttft_ms=1) for r in report["rows"]])
         attrs=dict(node="test-node",backend="ollama",threads=2,context=1024,device="mock")
-        paired=compare(dict(before,**attrs),dict(report,**attrs))
+        paired=compare(dict(before,**attrs),dict(report,**attrs),
+                       expected_suite_sha256=probe.fingerprint(probe.cases(103)))
         self.assertEqual(paired["paired_total"]["pairs"],0)
         self.assertEqual(paired["paired_ttft"]["pairs"],0)
         self.assertEqual(paired["cases"],24)
