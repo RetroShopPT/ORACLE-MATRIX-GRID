@@ -10,6 +10,7 @@ import time
 import urllib.request
 from http.client import HTTPException
 from urllib.parse import urlparse
+import ollama_residency as gpu
 
 def cases(seed):
     r = random.Random(seed)
@@ -97,11 +98,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class ResidencyDeferred(RuntimeError):
     """No request was dispatched: observed residency violated the pinned mode."""
 
+class ResidencyUnverified(RuntimeError):
+    """A request completed, but its result cannot enter the verified checkpoint."""
+
+
 def run(base, model, backend, seed, guard=None, *, checkpoint=None,
-        keep_alive_s=None, observe_residency=None):
-    explicit = keep_alive_s is not None or observe_residency is not None
+        keep_alive_s=None, observe_residency=None, observe_processes=None):
+    strict = observe_processes is not None
+    if strict and (not callable(observe_processes) or observe_residency is not None):
+        raise ValueError("strict residency requires one process snapshot callback")
+    explicit = keep_alive_s is not None or observe_residency is not None or strict
     if explicit and (backend != "ollama" or checkpoint is None or
-            not callable(guard) or not callable(observe_residency) or
+            not callable(guard) or (not strict and not callable(observe_residency)) or
             type(keep_alive_s) is not int or not 1 <= keep_alive_s <= 60):
         raise ValueError("explicit bounded Ollama residency requires a checkpoint, live guard and observer")
     # Observer is caller-owned live telemetry under the same lease. This module
@@ -116,9 +124,9 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None,
     if checkpoint is not None:
         scope=dict(suite_sha256=fingerprint(rows),
             base=base, model=model, backend=backend, seed=seed,
-            temperature=0, max_tokens=96, context=1024, protocol=3 if explicit else 2)
+            temperature=0, max_tokens=96, context=1024, protocol=4 if strict else (3 if explicit else 2))
         if explicit:
-            scope.update(keep_alive_s=keep_alive_s, residency_contract="cold_then_resident")
+            scope.update(keep_alive_s=keep_alive_s, residency_contract=gpu.CONTRACT if strict else "cold_then_resident")
         result=checkpoint.begin(rows, scope)
     session_start=len(result)
     # One independent request per case, no conversation/tools. Same generation cap.
@@ -126,7 +134,14 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None,
         guard()
         observed=None
         if explicit:
-            observed=observe_residency()
+            if strict:
+                try:
+                    observed, _ = gpu.snapshot(observe_processes(), model,
+                        checkpoint.identity["model_revision"], 1024)
+                except (OSError, ValueError, RuntimeError, HTTPException):
+                    raise ResidencyDeferred("process snapshot not verified") from None
+            else:
+                observed=observe_residency()
             wanted="cold" if len(result)==session_start else "resident"
             if observed != wanted:
                 raise ResidencyDeferred("expected "+wanted+" before next request")
@@ -163,6 +178,18 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None,
         data.update(id=row["id"],domain=row["domain"])
         if explicit:
             data["resident_before"]=observed
+        if strict:
+            # Even the first and final requests need post-response evidence.
+            # Do not score a streamed answer if the residency sample is absent,
+            # ambiguous, CPU-offloaded, or from a different model/context.
+            try:
+                after, metrics = gpu.snapshot(observe_processes(), model,
+                    checkpoint.identity["model_revision"], 1024)
+                if after != "resident":
+                    raise ValueError("model not retained")
+            except (OSError, ValueError, RuntimeError, HTTPException):
+                raise ResidencyUnverified("post-response GPU residency unverified") from None
+            data.update(metrics, resident_after=after)
         result.append(data)
         # Discard answer text; no prompts or answers in summary.
         data.pop("answer",None)
@@ -189,7 +216,7 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None,
             temperature=0, max_tokens=96, context=1024)
         if explicit:
             report["comparison_settings"].update(
-                keep_alive_s=keep_alive_s, residency_contract="cold_then_resident")
+                keep_alive_s=keep_alive_s, residency_contract=gpu.CONTRACT if strict else "cold_then_resident")
     return report
 
 def endpoint_for(backend):

@@ -11,15 +11,16 @@ import re
 from pathlib import Path
 import sqlite3
 import uuid
+import ollama_residency as gpu
 
 IDENTITY = ("node", "engine_revision", "model_revision", "device", "execution_config")
 ALLOWED = frozenset(("id", "domain", "completed", "correct", "diagnostic",
-                     "finish", "tokens", "tokens_per_second", "ttft_ms", "total_ms", "error", "resident_before"))
+                     "finish", "tokens", "tokens_per_second", "ttft_ms", "total_ms", "error", "resident_before", "resident_after", *gpu.METRICS))
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
-def validate(row, expected):
+def validate(row, expected, residency=None):
     if (type(row) is not dict or set(row)-ALLOWED or
         row.get("id") != expected["id"] or row.get("domain") != expected["domain"] or
         type(row.get("completed")) is not bool or type(row.get("correct")) is not bool or
@@ -34,6 +35,12 @@ def validate(row, expected):
         raise ValueError("unknown finish status")
     if "resident_before" in row and row["resident_before"] not in ("cold","resident"):
         raise ValueError("invalid observed residency")
+    if residency == gpu.CONTRACT:
+        if row.get("resident_after") != "resident":
+            raise ValueError("post-response evidence missing")
+        gpu.validate_metrics(row, 1024)
+    elif any(k in row for k in ("resident_after", *gpu.METRICS)):
+        raise ValueError("unbound GPU residency evidence")
     error=row.get("error")
     if error is not None and (type(error) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}",error)):
         raise ValueError("invalid error class")
@@ -90,7 +97,7 @@ class ProbeCheckpoint:
         closed_sessions=set()
         for i,(ordinal,session,data) in enumerate(saved):
             if ordinal!=i or not session:raise ValueError("checkpoint is not a contiguous prefix")
-            row=validate(json.loads(data),expected[i])
+            row=validate(json.loads(data),expected[i],residency)
             if residency:
                 new=session!=prior_session
                 if new and session in closed_sessions:
@@ -110,7 +117,7 @@ class ProbeCheckpoint:
     def append(self,row):
         if self.session is None or self.next>=len(self.expected):
             raise ValueError("checkpoint not initialized or already complete")
-        row=validate(row,self.expected[self.next])
+        row=validate(row,self.expected[self.next],self.residency)
         if self.residency and row.get("resident_before")!=(
                 "cold" if self.next==self.session_start else "resident"):
             raise ValueError("invalid observed residency sequence")

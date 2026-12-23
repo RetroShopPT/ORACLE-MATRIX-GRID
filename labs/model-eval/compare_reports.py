@@ -6,6 +6,7 @@ import re
 from urllib.parse import urlparse
 from pathlib import Path
 from collections import Counter
+import ollama_residency as gpu
 
 from model_probe import cases, fingerprint
 
@@ -74,7 +75,7 @@ def contract(report):
     explicit="keep_alive_s" in settings
     if explicit and (settings.get("backend")!="ollama" or
             type(settings["keep_alive_s"]) is not int or not 1<=settings["keep_alive_s"]<=60 or
-            settings["residency_contract"]!="cold_then_resident"):
+            settings["residency_contract"] not in ("cold_then_resident",gpu.CONTRACT)):
         raise ValueError("invalid bounded residency contract")
     if (type(settings["seed"]) is not int or
         type(settings["temperature"]) is not int or settings["temperature"]!=0 or
@@ -113,8 +114,16 @@ def contract(report):
             any(x not in ("cold","resident") for x in observations) or
             observations.count("cold")!=sessions):
             raise ValueError("invalid observed residency coverage")
+        if settings["residency_contract"] == gpu.CONTRACT:
+            for row in report["rows"]:
+                if row.get("resident_after") != "resident":
+                    raise ValueError("post-response residency missing")
+                gpu.validate_metrics(row, settings["context"])
     elif any(x is not None for x in observations):
         raise ValueError("unbound residency observation")
+    if not explicit or settings["residency_contract"] != gpu.CONTRACT:
+        if any(k in row for row in report["rows"] for k in ("resident_after", *gpu.METRICS)):
+            raise ValueError("unbound GPU residency evidence")
     return ident,settings,timing
 
 
@@ -163,7 +172,8 @@ def compare(before,after,*,expected_suite_sha256=None):
     validate_coverage(after,expected_suite_sha256)
     return dict(_compare(before,after,verified=True,timing=ta and tb),
                 frozen_coverage_verified=True,coverage=coverage,
-                residency_contract_verified="keep_alive_s" in sa)
+                residency_contract_verified="keep_alive_s" in sa,
+                gpu_residency_samples_verified=sa.get("residency_contract")==gpu.CONTRACT)
 
 def compare_legacy(before,after):
     """Explicit historical analysis only; never qualifies for model ranking."""
