@@ -19,9 +19,18 @@ A referência é a verificação do hash exterior, **não** uma reprodução de 
 - 6/6 grupos de testes, incluindo 14 subcasos negativos, passaram (0,179 s numa execução).
 - 50 pares alternados, mesmo arquivo válido de 150 bytes: hash exterior P50/P95 0,0650/0,0986 ms; ensaio completo 0,8810/1,6472 ms. Repetição pelo script publicado: 0,0491/0,2417 ms versus 0,7087/2,2192 ms. O custo adicional corresponde a verificação e escrita/leitura de dados que a referência não faz. Não é ganho de latência nem medida end-to-end do GRID.
 
+## Reprodução Windows independente (23/12/2026)
+
+Mesmos três ficheiros Python do commit `c280719102f9212ca5d783c7faf63a04e652b75c`, byte a byte; Python 3.12.16 e SQLite 3.55.0. Ensaio descartável sob os leases existentes, sem instalação.
+
+- 6/6 grupos, 0,451 s. Os mesmos 14 casos negativos foram rejeitados (0/14 rejeitados por hash exterior isolado).
+- SQLite WAL: a cópia simples não preservou o estado lógico esperado; backup consistente recuperou 3/3 linhas, e a operação de retoma alterou 1 e depois 0 linhas.
+- Mesmo arquivo válido de 150 bytes, 50 pares alternados: P50/P95 do hash exterior 2,2580/3,7742 ms; ensaio completo 8,5596/9,6142 ms. Os percursos fazem trabalho diferente; não é uma aceleração nem latência do Morpheus. Não comparar as latências entre máquinas como ganho de GRID.
+- O ensaio não leu os backups reais, não executou serviços restaurados, não alterou a política do coordenador e não simulou um reinício físico.
+
 ## Referências técnicas
 - Python 3.12 tarfile: https://docs.python.org/3.12/library/tarfile.html
 - Python 3.12 sqlite3 backup: https://docs.python.org/3.12/library/sqlite3.html#sqlite3.Connection.backup
 
 ## Próximo gate
-Repetir no Windows em ambiente isolado, com lease e capacidade. Para um backup real, definir inventário independente, cobertura e limites adequados, classificação de conteúdo e destino descartável; verificar recuperação sem chaves/identidades duplicadas e sem iniciar serviços. Não foi restaurado nenhum backup privado, não houve reinício físico, instalação, promoção, treino, alteração de routing ou de política. Não alimentar a avaliação do NEO com estes casos de regressão.
+Reprodução sintética no Windows concluída. Validar também ARM64 nativo quando existir lease autorizado; para um backup real, definir inventário independente, cobertura e limites adequados, classificação de conteúdo e destino descartável; verificar recuperação sem chaves/identidades duplicadas e sem iniciar serviços. Não foi restaurado nenhum backup privado, não houve reinício físico, instalação, promoção, treino, alteração de routing ou de política. Não alimentar a avaliação do NEO com estes casos de regressão.
