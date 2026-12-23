@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 from pathlib import Path
 from collections import Counter
 import ollama_residency as gpu
+from probe_checkpoint import validate as validate_checkpoint_row
 
 from model_probe import cases, fingerprint
 
@@ -159,7 +160,9 @@ def contract(report):
             for row in report["rows"]:
                 if row.get("resident_after") != "resident":
                     raise ValueError("post-response residency missing")
-                gpu.validate_metrics(row, settings["context"])
+                # Reuse the same admitted-row contract as checkpoint resume.
+                # Independent frozen ID/domain coverage is checked below.
+                validate_checkpoint_row(row, row, gpu.CONTRACT, timing=timing)
     elif any(x is not None for x in observations):
         raise ValueError("unbound residency observation")
     if not explicit or settings["residency_contract"] != gpu.CONTRACT:

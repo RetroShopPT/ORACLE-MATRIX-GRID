@@ -20,7 +20,26 @@ ALLOWED = frozenset(("id", "domain", "completed", "correct", "diagnostic",
 def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
-def validate(row, expected, residency=None):
+def validate_protocol4_terminal(row, timing):
+    """Check internally consistent admitted evidence, not model attestation.
+
+    The probe only checkpoints terminal responses, never transport failures.
+    A resumed report redacts timing; its underlying checkpoint retains it.
+    """
+    finished = row.get("finish") == "stop"
+    if (row["completed"] != finished or
+            (row["diagnostic"] == "incomplete") == finished or
+            row["diagnostic"] == "api_error" or row.get("error") is not None):
+        raise ValueError("contradictory terminal response evidence")
+    if timing:
+        total, first = row.get("total_ms"), row.get("ttft_ms")
+        if total is None or (first is not None and first > total):
+            raise ValueError("missing or contradictory terminal timing")
+    elif any(row.get(k) is not None for k in ("ttft_ms", "total_ms", "tokens_per_second")):
+        raise ValueError("cross-session timing must remain redacted")
+
+
+def validate(row, expected, residency=None, *, timing=True):
     if (type(row) is not dict or set(row)-ALLOWED or
         row.get("id") != expected["id"] or row.get("domain") != expected["domain"] or
         type(row.get("completed")) is not bool or type(row.get("correct")) is not bool or
@@ -39,6 +58,7 @@ def validate(row, expected, residency=None):
         if row.get("resident_after") != "resident":
             raise ValueError("post-response evidence missing")
         gpu.validate_metrics(row, 1024)
+        validate_protocol4_terminal(row, timing)
     elif any(k in row for k in ("resident_after", *gpu.METRICS)):
         raise ValueError("unbound GPU residency evidence")
     error=row.get("error")
