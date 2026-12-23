@@ -54,15 +54,22 @@ def _invalid_constant(_):
     raise ValueError("non-JSON NDJSON constant")
 
 
-def _ollama_frame(raw):
+def _ollama_frame(raw, decoder):
     """Validate the native chat fields consumed by this text-only probe.
 
     Missing optional fields and unknown extensions remain compatible. An
     explicitly malformed field must not be coerced to empty text or silently
     ignored before a terminal stop. Does not attest the engine or its answer.
     """
-    obj = json.loads(raw, object_pairs_hook=_unique_json_object,
-                     parse_constant=_invalid_constant)
+    # Normal HTTP NDJSON object frames are UTF-8 bytes. Opening brace and
+    # non-NUL second byte exclude UTF-16/32 object prefixes and all BOMs.
+    # Preserve the stdlib's surrogatepass behavior and delegate unusual
+    # encodings/types to its original path; no shared decoder across streams.
+    if type(raw) is bytes and raw.startswith(b"{") and raw[1:2] != b"\0":
+        obj = decoder.decode(raw.decode("utf-8", "surrogatepass"))
+    else:
+        obj = json.loads(raw, object_pairs_hook=_unique_json_object,
+                         parse_constant=_invalid_constant)
     if type(obj) is not dict:
         raise ValueError("NDJSON frame must be an object")
     if "error" in obj:
@@ -88,6 +95,9 @@ def _ollama_frame(raw):
 
 def parse_stream(lines, backend, clock=time.monotonic):
     chunks=[]; ttft=None; finish=None; tokens=None; tps=None; done=False
+    decoder = (json.JSONDecoder(object_pairs_hook=_unique_json_object,
+                                parse_constant=_invalid_constant)
+               if backend == "ollama" else None)
     for raw in lines:
         raw=raw.strip()
         if not raw: continue
@@ -95,7 +105,7 @@ def parse_stream(lines, backend, clock=time.monotonic):
             if not raw.startswith(b"data:"): continue
             raw=raw[5:].strip()
             if raw==b"[DONE]": done=True; break
-        obj=_ollama_frame(raw) if backend=="ollama" else json.loads(raw)
+        obj=_ollama_frame(raw, decoder) if backend=="ollama" else json.loads(raw)
         if "error" in obj: raise RuntimeError("API error")
         if backend=="llama":
             choices=obj.get("choices",[])
