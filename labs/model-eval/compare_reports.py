@@ -55,6 +55,7 @@ def _compare(before,after,*,verified,timing=True):
 
 IDENTITY_KEYS=("node","engine_revision","model_revision","device","execution_config")
 SETTINGS_KEYS=("backend","route","seed","temperature","max_tokens","context")
+RESIDENCY_KEYS=("keep_alive_s","residency_contract")
 SHA256=re.compile(r"[0-9a-f]{64}")
 SCOPE="synthetic exact-answer model-only loopback; not Morpheus E2E; no learning claim"
 
@@ -67,8 +68,14 @@ def contract(report):
         raise ValueError("missing or malformed pinned identity")
     if not SHA256.fullmatch(ident["model_revision"]):
         raise ValueError("model digest not pinned")
-    if type(settings) is not dict or set(settings)!=set(SETTINGS_KEYS):
+    if type(settings) is not dict or set(settings) not in (
+            set(SETTINGS_KEYS),set(SETTINGS_KEYS+RESIDENCY_KEYS)):
         raise ValueError("missing or malformed run settings")
+    explicit="keep_alive_s" in settings
+    if explicit and (settings.get("backend")!="ollama" or
+            type(settings["keep_alive_s"]) is not int or not 1<=settings["keep_alive_s"]<=60 or
+            settings["residency_contract"]!="cold_then_resident"):
+        raise ValueError("invalid bounded residency contract")
     if (type(settings["seed"]) is not int or
         type(settings["temperature"]) is not int or settings["temperature"]!=0 or
         type(settings["max_tokens"]) is not int or settings["max_tokens"]!=96 or
@@ -98,6 +105,16 @@ def contract(report):
     if (type(report.get("total")) is not int or type(sessions) is not int or
         not 1<=sessions<=report["total"] or type(timing) is not bool or timing!=(sessions==1)):
         raise ValueError("inconsistent session metadata")
+    observations=[x.get("resident_before") for x in report.get("rows",[])]
+    if explicit:
+        if (type(report.get("seed")) is not int or
+            [x["id"] for x in report.get("rows",[])]!=[x["id"] for x in cases(report["seed"])] or
+            not observations or observations[0]!="cold" or
+            any(x not in ("cold","resident") for x in observations) or
+            observations.count("cold")!=sessions):
+            raise ValueError("invalid observed residency coverage")
+    elif any(x is not None for x in observations):
+        raise ValueError("unbound residency observation")
     return ident,settings,timing
 
 
@@ -137,13 +154,16 @@ def compare(before,after,*,expected_suite_sha256=None):
     for k in IDENTITY_KEYS:
         if k!="model_revision" and a[k]!=b[k]:
             raise ValueError("unmatched identity: "+k)
-    for k in SETTINGS_KEYS:
+    if set(sa)!=set(sb):
+        raise ValueError("unmatched residency protocol")
+    for k in sa:
         if type(sa[k]) is not type(sb[k]) or sa[k]!=sb[k]:
             raise ValueError("unmatched setting: "+k)
     coverage=validate_coverage(before,expected_suite_sha256)
     validate_coverage(after,expected_suite_sha256)
     return dict(_compare(before,after,verified=True,timing=ta and tb),
-                frozen_coverage_verified=True,coverage=coverage)
+                frozen_coverage_verified=True,coverage=coverage,
+                residency_contract_verified="keep_alive_s" in sa)
 
 def compare_legacy(before,after):
     """Explicit historical analysis only; never qualifies for model ranking."""

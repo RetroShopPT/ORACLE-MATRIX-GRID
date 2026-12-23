@@ -94,7 +94,18 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
-def run(base, model, backend, seed, guard=None, *, checkpoint=None):
+class ResidencyDeferred(RuntimeError):
+    """No request was dispatched: observed residency violated the pinned mode."""
+
+def run(base, model, backend, seed, guard=None, *, checkpoint=None,
+        keep_alive_s=None, observe_residency=None):
+    explicit = keep_alive_s is not None or observe_residency is not None
+    if explicit and (backend != "ollama" or checkpoint is None or
+            not callable(guard) or not callable(observe_residency) or
+            type(keep_alive_s) is not int or not 1 <= keep_alive_s <= 60):
+        raise ValueError("explicit bounded Ollama residency requires a checkpoint, live guard and observer")
+    # Observer is caller-owned live telemetry under the same lease. This module
+    # never acquires a lease, separately preloads/evicts a model, or bypasses a gate.
     if checkpoint is not None and not callable(guard):
         raise ValueError("checkpointed execution requires the caller's live resource guard")
     if guard is None:guard=lambda:None
@@ -103,12 +114,22 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
     opener=urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     rows=cases(seed); result=[]
     if checkpoint is not None:
-        result=checkpoint.begin(rows, dict(suite_sha256=fingerprint(rows),
+        scope=dict(suite_sha256=fingerprint(rows),
             base=base, model=model, backend=backend, seed=seed,
-            temperature=0, max_tokens=96, context=1024, protocol=2))
+            temperature=0, max_tokens=96, context=1024, protocol=3 if explicit else 2)
+        if explicit:
+            scope.update(keep_alive_s=keep_alive_s, residency_contract="cold_then_resident")
+        result=checkpoint.begin(rows, scope)
+    session_start=len(result)
     # One independent request per case, no conversation/tools. Same generation cap.
     for row in rows[len(result):]:
         guard()
+        observed=None
+        if explicit:
+            observed=observe_residency()
+            wanted="cold" if len(result)==session_start else "resident"
+            if observed != wanted:
+                raise ResidencyDeferred("expected "+wanted+" before next request")
         messages=[{"role":"user","content":row["prompt"]}]
         if backend=="llama":
             payload=dict(model=model,messages=messages,temperature=0,seed=seed,max_tokens=96,stream=True,stream_options={"include_usage":True})
@@ -116,6 +137,8 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
         else:
             payload=dict(model=model,messages=messages,stream=True,options=dict(temperature=0,seed=seed,num_predict=96,num_ctx=1024))
             endpoint=endpoint_for(backend)
+            if explicit:
+                payload["keep_alive"]=keep_alive_s
         request=urllib.request.Request(base.rstrip("/")+endpoint,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
         start=time.monotonic()
         try:
@@ -138,6 +161,8 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
         data["diagnostic"]=classify(data["answer"],row["expected"],data["completed"])
         data["correct"]=data["diagnostic"]=="exact"
         data.update(id=row["id"],domain=row["domain"])
+        if explicit:
+            data["resident_before"]=observed
         result.append(data)
         # Discard answer text; no prompts or answers in summary.
         data.pop("answer",None)
@@ -162,6 +187,9 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None):
         report["comparison_settings"]=dict(backend=backend,
             route=base.rstrip("/")+endpoint_for(backend), seed=seed,
             temperature=0, max_tokens=96, context=1024)
+        if explicit:
+            report["comparison_settings"].update(
+                keep_alive_s=keep_alive_s, residency_contract="cold_then_resident")
     return report
 
 def endpoint_for(backend):

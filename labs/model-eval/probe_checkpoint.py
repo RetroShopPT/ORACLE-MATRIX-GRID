@@ -14,7 +14,7 @@ import uuid
 
 IDENTITY = ("node", "engine_revision", "model_revision", "device", "execution_config")
 ALLOWED = frozenset(("id", "domain", "completed", "correct", "diagnostic",
-                     "finish", "tokens", "tokens_per_second", "ttft_ms", "total_ms", "error"))
+                     "finish", "tokens", "tokens_per_second", "ttft_ms", "total_ms", "error", "resident_before"))
 
 def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
@@ -32,6 +32,8 @@ def validate(row, expected):
             raise ValueError("invalid checkpoint metric")
     if row.get("finish") not in (None,"stop","length","tool_calls","content_filter","load","unload","function_call"):
         raise ValueError("unknown finish status")
+    if "resident_before" in row and row["resident_before"] not in ("cold","resident"):
+        raise ValueError("invalid observed residency")
     error=row.get("error")
     if error is not None and (type(error) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}",error)):
         raise ValueError("invalid error class")
@@ -80,20 +82,38 @@ class ProbeCheckpoint:
                 self.db.execute("INSERT INTO meta VALUES (1,?)",(scope,))
             elif old[0]!=scope:
                 raise ValueError("checkpoint execution identity/suite mismatch")
+        residency=json.loads(scope)["probe"].get("residency_contract")
         saved=list(self.db.execute("SELECT ordinal,session,row_json FROM cases ORDER BY ordinal"))
         if len(saved)>len(expected):raise ValueError("checkpoint too long")
         rows=[]
+        prior_session=None
+        closed_sessions=set()
         for i,(ordinal,session,data) in enumerate(saved):
             if ordinal!=i or not session:raise ValueError("checkpoint is not a contiguous prefix")
-            rows.append(validate(json.loads(data),expected[i]))
+            row=validate(json.loads(data),expected[i])
+            if residency:
+                new=session!=prior_session
+                if new and session in closed_sessions:
+                    raise ValueError("noncontiguous residency session")
+                if row.get("resident_before")!=("cold" if new else "resident"):
+                    raise ValueError("invalid persisted residency sequence")
+                if new and prior_session is not None:
+                    closed_sessions.add(prior_session)
+                prior_session=session
+            rows.append(row)
         self.expected=expected
         self.next=len(rows)
+        self.session_start=self.next
+        self.residency=residency
         self.session=uuid.uuid4().hex
         return rows
     def append(self,row):
         if self.session is None or self.next>=len(self.expected):
             raise ValueError("checkpoint not initialized or already complete")
         row=validate(row,self.expected[self.next])
+        if self.residency and row.get("resident_before")!=(
+                "cold" if self.next==self.session_start else "resident"):
+            raise ValueError("invalid observed residency sequence")
         with self.db:
             # PK rejects a competing stale writer. External lease is still
             # mandatory: no checkpoint can prevent duplicate model execution.
