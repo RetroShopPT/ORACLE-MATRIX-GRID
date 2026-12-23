@@ -136,7 +136,12 @@ def run_next(auto=False,allow_heavy=False,state=STATE):
             if not job: return {"status":"idle"}
             try: cwd,steps,timeout=commands(job,state)
             except ValueError as e: return {"status":"deferred","job":job["id"],"reason":str(e)}
-            with db: db.execute("UPDATE jobs SET status='running',started=? WHERE id=?",(now(),job["id"]))
+            # Planning can take time; cancellation uses a separate connection.
+            # Only the still-queued row can cross the execution boundary.
+            with db:
+                claimed=db.execute("UPDATE jobs SET status='running',started=? WHERE id=? AND status='queued'",(now(),job["id"])).rowcount
+            if claimed!=1:
+                return {"status":"deferred","job":job["id"],"reason":"Queued job changed before start"}
             out=[]; status="failed"
             try:
                 for i,args in enumerate(steps,1):
