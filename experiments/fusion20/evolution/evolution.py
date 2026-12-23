@@ -45,24 +45,20 @@ def save(path,data):
 
 def check_packs():
     from trace_tool import trace
+    from remediation import parse_pack,verify
     result={}
     for domain in ('arm64','m68k'):
         path=HERE/(domain+'-practice.json')
         if not path.exists():continue
         try:
-            pack=json.loads(path.read_bytes())
-            rows=pack['rows']
-            if not isinstance(rows,list) or any(not isinstance(r,dict) or not isinstance(r.get('prompt'),str) or 'answer' not in r for r in rows):raise ValueError('row shape')
-        except (ValueError,TypeError,KeyError,AttributeError):
-            result[domain]={'status':'review','reason':'invalid_pack'}
+            # Checking and repair share the same deterministic provenance gate.
+            pack=parse_pack(path.read_bytes())
+            expected=verify(pack,domain,practice,trace)
+        except (ValueError,TypeError,KeyError,AttributeError,OSError):
+            result[domain]={'status':'review','reason':'provenance_or_reference_mismatch'}
             continue
-        if (pack.get('practice_only') is not True or pack['domain']!=domain or len(rows)!=30
-                or len({r['prompt'] for r in rows})!=30):
-            result[domain]={'status':'review'}
-            continue
-        hits=sum(r['prompt'].startswith('W0=' if domain=='arm64' else 'D0=')
-                 and (trace(r['prompt']) or {}).get('answer')==r['answer']
-                 and isinstance(r['answer'],str) for r in rows)
+        hits=sum(type(row['answer']) is str and row['answer']==want['answer']
+                 for row,want in zip(pack['rows'],expected))
         result[domain]=dict(correct=hits,total=30,status='checked' if hits==30 else 'review')
     return result
 
