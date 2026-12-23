@@ -17,6 +17,9 @@ REASONS = frozenset({
 })
 
 
+PHASES = frozenset({"opening_response", "reading_stream", "finalizing_response", "missing_terminal"})
+
+
 def transport_failure_record(exc):
     """Preserve the reason and duration while withholding case ID and content."""
     if type(exc) is not ProbeInterrupted:
@@ -28,10 +31,13 @@ def transport_failure_record(exc):
     # beyond 24h are treated as unavailable instead of creating false precision.
     duration = (round(float(elapsed), 3) if type(elapsed) in (float, int)
                 and 0 <= elapsed <= 86400000 and math.isfinite(elapsed) else None)
+    phase = exc.phase
+    safe_phase = phase if type(phase) is str and phase in PHASES else None
     return {
         "status": "uncertain_backend",
         "error_class": "ProbeInterrupted",
         "transport_reason": safe_reason,
+        "transport_phase": safe_phase,
         "elapsed_ms": duration,
         "result_admitted": False,
         "recovery_required": True,

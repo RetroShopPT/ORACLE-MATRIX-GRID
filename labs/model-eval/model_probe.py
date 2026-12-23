@@ -85,10 +85,11 @@ def classify(answer, expected, completed):
 
 class ProbeInterrupted(RuntimeError):
     """Transport outcome is uncertain; caller must stop and verify backend idle."""
-    def __init__(self, case_id, reason, elapsed_ms):
+    def __init__(self, case_id, reason, elapsed_ms, phase=None):
         self.case_id = case_id
         self.reason = reason
         self.elapsed_ms = elapsed_ms
+        self.phase = phase
         super().__init__(f"probe interrupted: {case_id}: {reason}")
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -156,18 +157,23 @@ def run(base, model, backend, seed, guard=None, *, checkpoint=None,
                 payload["keep_alive"]=keep_alive_s
         request=urllib.request.Request(base.rstrip("/")+endpoint,data=json.dumps(payload).encode(),headers={"Content-Type":"application/json"})
         start=time.monotonic()
+        # The phase describes the local API boundary, not the backend cause.
+        # Opening a response can include connection setup and header wait.
+        phase="opening_response"
         try:
             with opener.open(request,timeout=30) as resp:
+                phase="reading_stream"
                 data=parse_stream(resp,backend)
+                phase="finalizing_response"
         except (OSError, ValueError, RuntimeError, HTTPException) as exc:
             # Never score an ambiguous transport failure or dispatch another
             # request. The caller must confirm recovery with the existing lease
             # and backend idle checks; the durable prefix remains intact.
             raise ProbeInterrupted(row["id"], type(exc).__name__,
-                                   round((time.monotonic()-start)*1000,3)) from None
+                                   round((time.monotonic()-start)*1000,3), phase=phase) from None
         total=(time.monotonic()-start)*1000
         if not data.pop("terminal"):
-            raise ProbeInterrupted(row["id"], "MissingTerminal", round(total,3))
+            raise ProbeInterrupted(row["id"], "MissingTerminal", round(total,3), phase="missing_terminal")
         first=data.pop("first_content")
         data["ttft_ms"]=round((first-start)*1000,3) if first is not None else None
         data["total_ms"]=round(total,3)
