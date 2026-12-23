@@ -24,7 +24,7 @@ def worker_params(node,server,ca,key,work,compiler=""):
 class Studio:
     def __init__(self,root):
         self.root=root;root.title("MATRIX GRID · Windows Studio");root.geometry("760x610");root.minsize(680,560)
-        style=ttk.Style(root);style.theme_use("clam");style.configure("TFrame",background="#1d222b");style.configure("TLabel",background="#1d222b",foreground="#ebeff6",font=("Segoe UI",10));style.configure("Title.TLabel",font=("Segoe UI",21,"bold"),foreground="#7dd3e7");style.configure("TButton",padding=7)
+        style=ttk.Style(root);style.theme_use("clam");style.configure("TFrame",background="#0b160f");style.configure("TLabel",background="#0b160f",foreground="#e4f6e9",font=("Segoe UI",10));style.configure("Title.TLabel",font=("Segoe UI",21,"bold"),foreground="#70f5a1");style.configure("TButton",padding=7,background="#12251a",foreground="#e4f6e9",bordercolor="#315841");style.map("TButton",background=[("active","#234331")])
         frame=ttk.Frame(root,padding=20);frame.pack(fill="both",expand=True)
         ttk.Label(frame,text="MATRIX GRID",style="Title.TLabel").pack(anchor="w")
         ttk.Label(frame,text="Windows Studio · Auditoria local e agente de testes").pack(anchor="w",pady=(0,12))

@@ -27,10 +27,10 @@ def gui(self_check=False):
     from tkinter import ttk,filedialog,messagebox
     import threading,queue
     root=tk.Tk();root.title('MATRIX GRID Studio — Ubuntu');root.geometry('1040x690');root.minsize(860,610)
-    bg='#14171d';rail='#20252e';panel='#292f3b';ink='#eef2fa';muted='#a3afbf';pink='#ff76ad';cyan='#57d7ef'
+    bg='#050a07';rail='#0b160f';panel='#12251a';ink='#e4f6e9';muted='#a6c5af';pink='#70f5a1';cyan='#a6e2b9'
     root.configure(bg=bg);root.columnconfigure(1,weight=1);root.rowconfigure(0,weight=1)
-    style=ttk.Style(root);style.theme_use('clam');style.configure('Studio.TButton',background=panel,foreground=ink,padding=10,bordercolor='#455369')
-    style.map('Studio.TButton',background=[('active','#404c60')])
+    style=ttk.Style(root);style.theme_use('clam');style.configure('Studio.TButton',background=panel,foreground=ink,padding=10,bordercolor='#315841')
+    style.map('Studio.TButton',background=[('active','#234331')])
     sidebar=tk.Frame(root,bg=rail,width=240);sidebar.grid(row=0,column=0,sticky='nsew');sidebar.grid_propagate(False)
     try:
         icon=tk.PhotoImage(file=str(Path(__file__).with_name('assets')/'oracle-icon-128.png')).subsample(2,2)

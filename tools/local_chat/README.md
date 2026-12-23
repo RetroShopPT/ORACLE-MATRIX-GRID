@@ -1,5 +1,7 @@
-# ORACLE Studio — Local Chat (experimental)
-A lightweight original Tk desktop front end for the existing ORACLE/OLIE Mac runtime. No additional model, dependency installation, external provider or network service. Session history stays in RAM; no chat transcript, tool execution, automatic model download or cloud fallback. The chat template is included as bounded user-prompt text (not a privileged system role in the current OLIE adapter).
+# MORPHEUS / ORACLE Studio — Local Chat (experimental)
+
+Matrix palette: original near-black and phosphor-green interface. NEO and NEBU are presentation names; legacy OLIE modules, model admission and local paths remain unchanged.
+A lightweight original Tk desktop front end for the existing ORACLE/NEO Mac runtime (legacy OLIE). No additional model, dependency installation, external provider or network service. Session history stays in RAM; no chat transcript, tool execution, automatic model download or cloud fallback. The chat template is included as bounded user-prompt text (not a privileged system role in the current OLIE adapter).
 
 ## Use
 From a fresh public checkout, run `python3 community_setup.py init --index-self` at the repository root, or select **Preparar RAG** in the chat GUI. This is explicit, offline setup and indexes only this checkout; no weights or runtime are installed. **Atualizar** refreshes selectors without downloading or indexing. It is safe to repeat initialization, but an unsafe or incomplete directory must be reviewed rather than overwritten.
@@ -22,4 +24,4 @@ Run `python3 -B tools/local_chat/install_launcher.py` from the checkout to insta
 No upstream code copied, cloned, installed or executed in this cycle. Avoid duplicating inference engines and weights; keep all requests behind existing ORACLE gates. Next: native Swift chat view with controlled streaming, project permissions, and independent quality tests; evaluate optional Nativ API on loopback only when permitted.
 
 ## Validation
-`python3 -B -m unittest -v test_oracle_chat` in this directory (mocked generation). `--probe`, `--rag-test` and `--self-check` exercise live OLIE discovery, retrieval and GUI construction. Inference is admitted only by the live resource guard; no neural generation is claimed for a fresh installation.
+`python3 -B -m unittest -v test_oracle_chat` in this directory (mocked generation). `--probe`, `--rag-test` and `--self-check` exercise live NEO discovery (legacy OLIE), retrieval and GUI construction. Inference is admitted only by the live resource guard; no neural generation is claimed for a fresh installation.

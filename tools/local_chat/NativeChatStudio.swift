@@ -31,12 +31,12 @@ enum Bridge {
 struct Message: Identifiable {
     let id=UUID(); let user:Bool; let title:String; let body:String
 }
-let canvas=Color(red:0.065,green:0.075,blue:0.115)
-let rail=Color(red:0.105,green:0.12,blue:0.17)
-let panel=Color(red:0.145,green:0.17,blue:0.23)
-let pink=Color(red:1,green:0.43,blue:0.68)
-let cyan=Color(red:0.31,green:0.85,blue:0.94)
-let muted=Color(red:0.68,green:0.73,blue:0.82)
+let canvas=Color(red:0.02,green:0.04,blue:0.027)
+let rail=Color(red:0.045,green:0.085,blue:0.058)
+let panel=Color(red:0.07,green:0.135,blue:0.09)
+let pink=Color(red:0.44,green:0.96,blue:0.63)
+let cyan=Color(red:0.65,green:0.88,blue:0.71)
+let muted=Color(red:0.65,green:0.77,blue:0.69)
 enum ComposerKeyAction {
     case send, newline, ignore, system
     static func resolve(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, marked: Bool, repeated: Bool) -> Self {
@@ -87,7 +87,7 @@ struct StudioComposer: NSViewRepresentable {
         let editor=StudioInputTextView(frame:NSRect(x:0,y:0,width:400,height:70))
         editor.isRichText=false;editor.allowsUndo=true;editor.drawsBackground=false
         editor.font=NSFont.systemFont(ofSize:15);editor.textColor=NSColor.white
-        editor.insertionPointColor=NSColor(red:0.31,green:0.85,blue:0.94,alpha:1)
+        editor.insertionPointColor=NSColor(red:0.44,green:0.96,blue:0.63,alpha:1)
         editor.textContainerInset=NSSize(width:8,height:8)
         editor.isVerticallyResizable=true;editor.isHorizontallyResizable=false
         editor.autoresizingMask=[.width]
@@ -196,9 +196,9 @@ struct StudioChat: View {
         VStack(alignment:.leading,spacing:16) {
             HStack(spacing:8) {
                 Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:53,height:53)
-                VStack(alignment:.leading,spacing:2) { Text("ORACLE").font(.system(size:26,weight:.black,design:.rounded)).foregroundStyle(pink);Text("CHAT STUDIO").font(.system(size:11,weight:.semibold,design:.monospaced)).foregroundStyle(cyan) }
+                VStack(alignment:.leading,spacing:2) { Text("ORACLE").font(.system(size:26,weight:.black,design:.monospaced)).foregroundStyle(pink);Text("MORPHEUS · CHAT").font(.system(size:11,weight:.semibold,design:.monospaced)).foregroundStyle(cyan) }
             }
-            LinearGradient(colors:[pink,.purple,cyan],startPoint:.leading,endPoint:.trailing).frame(height:3).clipShape(Capsule())
+            LinearGradient(colors:[pink,cyan,pink],startPoint:.leading,endPoint:.trailing).frame(height:3).clipShape(Capsule())
             Text("INTELIGÊNCIA LOCAL").font(.caption.weight(.semibold)).foregroundStyle(muted)
             ForEach(["Pesquisa RAG","Chat MLX"],id:\.self) { m in
                 Button { mode=m; choice=options.first ?? ""; prior=nil } label: {
@@ -246,7 +246,7 @@ struct StudioChat: View {
         guard !busy,!q.isEmpty,q.count<=limit,!choice.isEmpty else{return}
         let currentMode=mode
         let req=Request(action:"ask",mode:mode,choice:choice,question:q,prior:prior)
-        messages.append(Message(user:true,title:"TU",body:q));question="";busy=true;status="A consultar OLIE…"
+        messages.append(Message(user:true,title:"TU",body:q));question="";busy=true;status="A consultar NEO…"
         DispatchQueue.global(qos:.utility).async {
             let r=try? Bridge.run(req)
             DispatchQueue.main.async {
@@ -267,5 +267,5 @@ struct StudioChat: View {
             catch { print("FAIL: \(error)");exit(1) }
         }
     }
-    var body: some Scene { WindowGroup("ORACLE Chat Studio") { StudioChat() }.defaultSize(width:1240,height:820) }
+    var body: some Scene { WindowGroup("ORACLE · MORPHEUS") { StudioChat() }.defaultSize(width:1240,height:820) }
 }
