@@ -1,6 +1,6 @@
 # ORACLE Studio DS03 / MATRIX GRID Studio — experimental source candidate
 Proposed versions: ORACLE Studio 1.0.5 and MATRIX GRID Studio 0.1.0.
-The existing SwiftUI Studio palette and secure Keychain workflow are retained.
+The SwiftUI Studio adopts a high-contrast, near-black and green Matrix palette, with a matching light scheme and retained contrast handling. NEO names the intelligence view. The secure Keychain workflow, report schemas, state files and bundle identifiers are unchanged.
 The new shared native source introduces a Matrix Grid navigation view, storage
 headroom and a separate build gate display. The standalone GRID bundle uses
 identifier org.oraclegrid.community.matrixgrid.studio and starts in the GRID view.

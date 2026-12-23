@@ -77,7 +77,7 @@ func loadGrid() throws -> GridSnapshot {
 }
 let gridOnly = Bundle.main.bundleIdentifier == "org.oraclegrid.community.matrixgrid.studio" || CommandLine.arguments.contains("--grid")
 enum Section: String, CaseIterable, Identifiable {
-    case overview = "Overview", engines = "Engines", intelligence = "Intelligence", projects = "Projects", matrix = "Matrix Grid", remote = "Remote Desktop", security = "Security", settings = "Settings"
+    case overview = "Overview", engines = "Engines", intelligence = "NEO / Intelligence", projects = "Projects", matrix = "Matrix Grid", remote = "Remote Desktop", security = "Security", settings = "Settings"
     var id: String { rawValue }
     var icon: String {
         switch self {
@@ -94,13 +94,13 @@ enum Section: String, CaseIterable, Identifiable {
 }
 struct Palette {
     let dark: Bool, increased: Bool
-    var canvas: Color { rgb(dark ? 0x17191E : 0xEEF0F4) }
-    var surface: Color { rgb(dark ? 0x272C35 : 0xFFFFFF) }
-    var selected: Color { rgb(dark ? 0x3B2734 : 0xFFF0F5) }
-    var title: Color { rgb(dark ? 0xF3F5FA : 0x18202D) }
-    var quiet: Color { increased ? title : rgb(dark ? 0xBEC8D7 : 0x455063) }
-    var border: Color { rgb(dark ? 0x7C889A : 0x707A89) }
-    var accent: Color { rgb(dark ? 0xFF81B0 : 0xA70D46) }
+    var canvas: Color { rgb(dark ? 0x050A07 : 0xECF5EE) }
+    var surface: Color { rgb(dark ? 0x0E1B14 : 0xFFFFFF) }
+    var selected: Color { rgb(dark ? 0x183E29 : 0xDDF4E5) }
+    var title: Color { rgb(dark ? 0xE4F6E9 : 0x10271A) }
+    var quiet: Color { increased ? title : rgb(dark ? 0xA6C5AF : 0x395642) }
+    var border: Color { rgb(dark ? 0x60816A : 0x66816F) }
+    var accent: Color { rgb(dark ? 0x70F5A1 : 0x176C36) }
     var green: Color { rgb(dark ? 0x85D9A8 : 0x146B3A) }
     var amber: Color { rgb(dark ? 0xFFD284 : 0x8B5100) }
     func rgb(_ v: UInt32) -> Color { Color(red: Double(v >> 16 & 255)/255, green: Double(v >> 8 & 255)/255, blue: Double(v & 255)/255) }
@@ -126,7 +126,7 @@ struct StudioView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(section.rawValue).font(.system(size: 28, weight: .bold)).foregroundStyle(p.title)
                             .accessibilityAddTraits(.isHeader)
-                        Text(gridOnly ? "Distributed Compute Studio" : "ORACLE Control Center · DS03").font(.subheadline).foregroundStyle(p.quiet)
+                        Text(gridOnly ? "Distributed Compute Studio" : "ORACLE Control Center · Matrix").font(.subheadline).foregroundStyle(p.quiet)
                     }
                     Spacer()
                     Button(action: refresh) { Label("Refresh", systemImage: "arrow.clockwise") }
@@ -415,7 +415,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     var window: NSWindow?
     func applicationDidFinishLaunching(_ notification: Notification) {
         let w = NSWindow(contentViewController: NSHostingController(rootView: StudioView(data: try? loadSnapshot())))
-        w.title = gridOnly ? "MATRIX GRID — Studio" : "ORACLE Control Center — Studio DS03"
+        w.title = gridOnly ? "MATRIX GRID — Studio" : "ORACLE Control Center — Matrix Studio"
         w.setContentSize(NSSize(width: 1080, height: 740)); w.minSize = NSSize(width: 900, height: 620)
         w.center(); w.makeKeyAndOrderFront(nil); window = w
         NSApplication.shared.activate(ignoringOtherApps: true)

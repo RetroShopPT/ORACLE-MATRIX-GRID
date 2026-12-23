@@ -82,33 +82,33 @@ def gui(backend, self_check=False):
     root = tk.Tk()
     can_generate = getattr(backend,"supports_generation",True)
     model_mode = getattr(backend,"model_mode","Chat MLX")
-    root.title("ORACLE Chat Studio — Local Intelligence")
+    root.title("ORACLE · MORPHEUS — Local Intelligence")
     root.geometry("1240x820")
     root.minsize(960, 730)
-    bg, rail, panel, well = "#10131c", "#191d2b", "#252c3e", "#151a27"
-    ink, muted, accent, cyan = "#eef2fa", "#9aa7bc", "#ff76ad", "#57d7ef"
+    bg, rail, panel, well = "#050a07", "#0b160f", "#12251a", "#0a130d"
+    ink, muted, accent, cyan = "#e4f6e9", "#a6c5af", "#70f5a1", "#a6e2b9"
     root.configure(bg=bg)
     style=ttk.Style(root)
     style.theme_use("clam")
     style.configure("Studio.TButton",background=panel,foreground=ink,borderwidth=1,
-                    bordercolor="#3b4556",focuscolor=cyan,padding=(11,9),font=("Helvetica Neue",12))
-    style.map("Studio.TButton",background=[("active","#364355"),("disabled",rail)],foreground=[("disabled",muted)])
-    style.configure("Accent.TButton",background=accent,foreground="#1c1320",borderwidth=0,
+                    bordercolor="#315841",focuscolor=cyan,padding=(11,9),font=("Helvetica Neue",12))
+    style.map("Studio.TButton",background=[("active","#234331"),("disabled",rail)],foreground=[("disabled",muted)])
+    style.configure("Accent.TButton",background=accent,foreground="#082611",borderwidth=0,
                     focuscolor=cyan,padding=(16,10),font=("Helvetica Neue",13,"bold"))
-    style.map("Accent.TButton",background=[("active","#ffa2c7"),("disabled","#493344")],foreground=[("disabled",muted)])
+    style.map("Accent.TButton",background=[("active","#a3ffbd"),("disabled","#263e2d")],foreground=[("disabled",muted)])
     style.configure("Nav.TButton",background=rail,foreground=ink,borderwidth=0,
                     anchor="w",padding=(14,12),font=("Helvetica Neue",13,"bold"))
-    style.map("Nav.TButton",background=[("active","#333a4a"),("disabled",rail)])
-    style.configure("Selected.TButton",background="#403344",foreground=accent,
+    style.map("Nav.TButton",background=[("active","#1c3625"),("disabled",rail)])
+    style.configure("Selected.TButton",background="#183e29",foreground=accent,
                     borderwidth=1,bordercolor=accent,anchor="w",padding=(14,12),font=("Helvetica Neue",13,"bold"))
-    style.map("Selected.TButton",background=[("active","#51374d"),("disabled",rail)])
+    style.map("Selected.TButton",background=[("active","#235a35"),("disabled",rail)])
     style.configure("Studio.TCombobox",fieldbackground=panel,background=panel,
-                    foreground=ink,arrowcolor=cyan,bordercolor="#3b4556",padding=7)
+                    foreground=ink,arrowcolor=cyan,bordercolor="#315841",padding=7)
     style.map("Studio.TCombobox",fieldbackground=[("readonly",panel),("disabled",rail)],
               foreground=[("disabled",muted),("readonly",ink)])
     root.option_add("*TCombobox*Listbox.background",panel)
     root.option_add("*TCombobox*Listbox.foreground",ink)
-    root.option_add("*TCombobox*Listbox.selectBackground","#4c3a55")
+    root.option_add("*TCombobox*Listbox.selectBackground","#235a35")
     root.option_add("*TCombobox*Listbox.selectForeground",ink)
     root.grid_columnconfigure(1,weight=1);root.grid_rowconfigure(0,weight=1)
     sidebar=tk.Frame(root,bg=rail,width=246);sidebar.grid(row=0,column=0,sticky="nsew");sidebar.grid_propagate(False)
@@ -123,9 +123,9 @@ def gui(backend, self_check=False):
     except tk.TclError:pass
     text_brand=tk.Frame(brand,bg=rail);text_brand.pack(side="left")
     tk.Label(text_brand,text="ORACLE",fg=accent,bg=rail,font=("Helvetica Neue",21,"bold")).pack(anchor="w")
-    tk.Label(text_brand,text="C H A T  S T U D I O",fg=ink,bg=rail,font=("Menlo",9,"bold")).pack(anchor="w")
+    tk.Label(text_brand,text="M O R P H E U S",fg=ink,bg=rail,font=("Menlo",9,"bold")).pack(anchor="w")
     spectrum=tk.Frame(sidebar,bg=rail,height=3);spectrum.pack(fill="x",padx=17,pady=(0,16))
-    for color in ("#ff76ad","#d65cff","#786ef7","#57d7ef"):
+    for color in ("#70f5a1","#2d8d51","#398c57","#a6e2b9"):
         tk.Frame(spectrum,bg=color,height=3).pack(side="left",fill="x",expand=True)
     tk.Label(sidebar,text="INTELIGÊNCIA LOCAL",bg=rail,fg=muted,font=("Menlo",10,"bold")).pack(anchor="w",padx=20,pady=(0,8))
     mode=tk.StringVar(value="Pesquisa RAG");choice=tk.StringVar()
@@ -149,7 +149,7 @@ def gui(backend, self_check=False):
     if not can_generate: mlx_nav.configure(text="Geração — por validar",state="disabled")
     tk.Label(sidebar,text="RECURSOS DO HOST",bg=rail,fg=muted,font=("Menlo",10,"bold")).pack(anchor="w",padx=20,pady=(25,8))
     def metric(parent,label,var,color=ink):
-        box=tk.Frame(parent,bg=well,highlightbackground="#394253",highlightthickness=1)
+        box=tk.Frame(parent,bg=well,highlightbackground="#315841",highlightthickness=1)
         box.pack(fill="x",padx=14,pady=4)
         tk.Label(box,text=label,bg=well,fg=muted,font=("Menlo",10)).pack(anchor="w",padx=12,pady=(10,1))
         tk.Label(box,textvariable=var,bg=well,fg=color,font=("Helvetica Neue",16,"bold"),wraplength=180,justify="left").pack(anchor="w",padx=12,pady=(0,10))
@@ -165,7 +165,7 @@ def gui(backend, self_check=False):
     tk.Label(header,textvariable=title,bg=bg,fg=ink,font=("Helvetica Neue",27,"bold")).grid(row=0,column=0,sticky="w")
     tk.Label(header,text="●  OFFLINE",bg=bg,fg=cyan,font=("Menlo",11,"bold")).grid(row=0,column=1,sticky="e")
     tk.Label(header,textvariable=subtitle,bg=bg,fg=muted,font=("Helvetica Neue",12),justify="left",wraplength=640).grid(row=1,column=0,columnspan=2,sticky="w",pady=(4,0))
-    tools=tk.Frame(body,bg=panel,highlightbackground="#394253",highlightthickness=1);tools.grid(row=1,column=0,sticky="ew",pady=(0,13));tools.grid_columnconfigure(1,weight=1)
+    tools=tk.Frame(body,bg=panel,highlightbackground="#315841",highlightthickness=1);tools.grid(row=1,column=0,sticky="ew",pady=(0,13));tools.grid_columnconfigure(1,weight=1)
     tk.Label(tools,textvariable=selector_label,bg=panel,fg=cyan,font=("Menlo",10,"bold")).grid(row=0,column=0,sticky="w",padx=(12,8),pady=12)
     choices=ttk.Combobox(tools,textvariable=choice,state="readonly",width=24,style="Studio.TCombobox")
     choices.grid(row=0,column=1,sticky="ew",pady=10)
@@ -181,22 +181,22 @@ def gui(backend, self_check=False):
     q1=ttk.Button(quick,text="Como funciona o GRID?",style="Studio.TButton",command=lambda:prefill("MATRIX GRID worker"))
     q2=ttk.Button(quick,text="Proteção de recursos",style="Studio.TButton",command=lambda:prefill("resource gate storage"))
     q1.pack(side="left",padx=(0,7));q2.pack(side="left")
-    chat=tk.Frame(body,bg=well,highlightbackground="#394253",highlightthickness=1)
+    chat=tk.Frame(body,bg=well,highlightbackground="#315841",highlightthickness=1)
     chat.grid(row=3,column=0,sticky="nsew",pady=(0,12));chat.grid_rowconfigure(0,weight=1);chat.grid_columnconfigure(0,weight=1)
     transcript=tk.Text(chat,bg=well,fg=ink,wrap="word",relief="flat",padx=20,pady=18,state="disabled",
-                       font=("Helvetica Neue",13),spacing1=3,spacing3=5,selectbackground="#4a3c53")
+                       font=("Helvetica Neue",13),spacing1=3,spacing3=5,selectbackground="#215235")
     transcript.grid(row=0,column=0,sticky="nsew")
     scroll=ttk.Scrollbar(chat,orient="vertical",command=transcript.yview);scroll.grid(row=0,column=1,sticky="ns")
     transcript.configure(yscrollcommand=scroll.set)
     transcript.tag_configure("oracle",foreground=accent,font=("Menlo",11,"bold"),spacing1=10,spacing3=6)
     transcript.tag_configure("user",foreground=cyan,font=("Menlo",11,"bold"),spacing1=10,spacing3=6)
     transcript.tag_configure("body",foreground=ink,lmargin1=3,lmargin2=3,rmargin=15,spacing3=4)
-    transcript.tag_configure("userbody",foreground=ink,background="#29334a",lmargin1=16,lmargin2=16,rmargin=24,spacing3=8)
+    transcript.tag_configure("userbody",foreground=ink,background="#183425",lmargin1=16,lmargin2=16,rmargin=24,spacing3=8)
     def append(label,msg):
         transcript.configure(state="normal");transcript.insert("end",label+"\n","user" if label=="TU" else "oracle")
         transcript.insert("end",msg+"\n\n","userbody" if label=="TU" else "body");transcript.see("end");transcript.configure(state="disabled")
-    append("ORACLE","Bem-vindo ao ORACLE Studio. Consulta o índice técnico com Pesquisa RAG. "+("Escolhe "+model_mode+" para geração local. " if can_generate else "Geração ainda não validada. ")+"A conversa fica apenas nesta sessão.")
-    composer=tk.Frame(body,bg=panel,highlightbackground="#495368",highlightthickness=1)
+    append("ORACLE","Bem-vindo ao MORPHEUS · ORACLE Studio. Consulta o índice técnico com Pesquisa RAG. "+("Escolhe "+model_mode+" para geração local. " if can_generate else "Geração ainda não validada. ")+"A conversa fica apenas nesta sessão.")
+    composer=tk.Frame(body,bg=panel,highlightbackground="#426a4d",highlightthickness=1)
     composer.grid(row=4,column=0,sticky="ew");composer.grid_columnconfigure(0,weight=1)
     entry=tk.Text(composer,height=3,bg=panel,fg=ink,insertbackground=cyan,wrap="word",padx=13,pady=12,relief="flat",font=("Helvetica Neue",13))
     entry.grid(row=0,column=0,sticky="ew",padx=(4,0),pady=4)
@@ -246,7 +246,7 @@ def gui(backend, self_check=False):
             choices["values"]=();choice.set("");status.set("Estado local requer revisão")
         rag=mode.get()=="Pesquisa RAG"
         title.set("Pesquisa RAG" if rag else model_mode)
-        subtitle.set("Consulta a memória técnica local com referências verificáveis." if rag else getattr(backend,"generation_subtitle","Geração local experimental através do OLIE e Apple Silicon."))
+        subtitle.set("Consulta a memória técnica local com referências verificáveis." if rag else getattr(backend,"generation_subtitle","Geração local experimental através do NEO e Apple Silicon."))
         selector_label.set("PROJETO" if rag else "MODELO")
         rag_nav.configure(style="Selected.TButton" if rag else "Nav.TButton")
         mlx_nav.configure(style="Nav.TButton" if rag else "Selected.TButton")
@@ -261,7 +261,7 @@ def gui(backend, self_check=False):
         limit=350 if m=="Pesquisa RAG" else 700
         if len(q)>limit:status.set(f"Máximo {limit} caracteres");return
         entry.delete("1.0","end");append("TU",q)
-        set_busy(True);status.set("A consultar OLIE…")
+        set_busy(True);status.set("A consultar NEO…")
         def task():
             try:result=backend.ask(m,c,q,previous)
             except Exception as exc:result="Pedido não concluído: "+str(exc)[:300]

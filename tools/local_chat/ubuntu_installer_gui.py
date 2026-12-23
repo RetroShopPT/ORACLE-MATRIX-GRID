@@ -6,10 +6,10 @@ PAYLOAD=Path(__file__).resolve().parent/"payload"
 def main():
     if os.geteuid()==0:raise SystemExit("Abre o instalador como utilizador normal.")
     root=tk.Tk();root.title("ORACLE Setup Studio");root.geometry("850x600");root.minsize(760,560)
-    bg="#10131c";panel="#252c3e";ink="#eef2fa";pink="#ff76ad";cyan="#57d7ef";muted="#a5b3cc"
+    bg="#050a07";panel="#12251a";ink="#e4f6e9";pink="#70f5a1";cyan="#a6e2b9";muted="#a6c5af"
     root.configure(bg=bg);style=ttk.Style(root);style.theme_use("clam")
     style.configure("Studio.TButton",background=panel,foreground=ink,padding=12);style.configure("Accent.TButton",background=pink,foreground=bg,padding=14,font=("Sans",12,"bold"))
-    style.map("Accent.TButton",background=[("active","#ffa5ce"),("disabled","#4d4053")])
+    style.map("Accent.TButton",background=[("active","#a3ffbd"),("disabled","#263e2d")])
     body=tk.Frame(root,bg=bg,padx=30,pady=24);body.pack(fill="both",expand=True)
     top=tk.Frame(body,bg=bg);top.pack(fill="x")
     try:
