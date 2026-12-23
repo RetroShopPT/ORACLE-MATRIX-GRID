@@ -40,6 +40,52 @@ def fingerprint(rows):
 def percentile(vals, p):
     return round(sorted(vals)[max(0,math.ceil(p*len(vals))-1)],3) if vals else None
 
+def _unique_json_object(pairs):
+    """Reject ambiguous wire data; never echo field names or values."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate NDJSON field")
+        obj[key] = value
+    return obj
+
+
+def _invalid_constant(_):
+    raise ValueError("non-JSON NDJSON constant")
+
+
+def _ollama_frame(raw):
+    """Validate the native chat fields consumed by this text-only probe.
+
+    Missing optional fields and unknown extensions remain compatible. An
+    explicitly malformed field must not be coerced to empty text or silently
+    ignored before a terminal stop. Does not attest the engine or its answer.
+    """
+    obj = json.loads(raw, object_pairs_hook=_unique_json_object,
+                     parse_constant=_invalid_constant)
+    if type(obj) is not dict:
+        raise ValueError("NDJSON frame must be an object")
+    if "error" in obj:
+        raise RuntimeError("API error")
+    message = obj.get("message", {})
+    if type(message) is not dict:
+        raise ValueError("invalid NDJSON message")
+    for key in ("content", "thinking"):
+        if key in message and type(message[key]) is not str:
+            raise ValueError("invalid NDJSON text")
+    if "done" in obj and type(obj["done"]) is not bool:
+        raise ValueError("invalid NDJSON done flag")
+    if "done_reason" in obj:
+        reason = obj["done_reason"]
+        if type(reason) is not str or (reason and obj.get("done") is not True):
+            raise ValueError("invalid NDJSON finish reason")
+    for key in ("eval_count", "eval_duration"):
+        if key in obj and (type(obj[key]) is not int or
+                           not 0 <= obj[key] <= 2**63 - 1):
+            raise ValueError("invalid NDJSON evaluation metric")
+    return obj
+
+
 def parse_stream(lines, backend, clock=time.monotonic):
     chunks=[]; ttft=None; finish=None; tokens=None; tps=None; done=False
     for raw in lines:
@@ -49,7 +95,7 @@ def parse_stream(lines, backend, clock=time.monotonic):
             if not raw.startswith(b"data:"): continue
             raw=raw[5:].strip()
             if raw==b"[DONE]": done=True; break
-        obj=json.loads(raw)
+        obj=_ollama_frame(raw) if backend=="ollama" else json.loads(raw)
         if "error" in obj: raise RuntimeError("API error")
         if backend=="llama":
             choices=obj.get("choices",[])
