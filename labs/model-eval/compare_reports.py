@@ -42,6 +42,46 @@ def latency(a,b,key):
                 candidate_p95_ms=quantile([x[1] for x in pairs],.95),
                 p50_change_pct=round(100*(p50b/p50a-1),2) if p50a and p50b is not None else None)
 
+# Historical "complete" means terminal stop, not necessarily a visible answer.
+# Keep the original metric and protocol unchanged; audit visible completion
+# using only already-redacted diagnostics, never thinking or answer text.
+def visible_status(row):
+    diagnostic = row.get("diagnostic")
+    if not row["completed"]:
+        return "non_stop"
+    if row["correct"]:
+        return "visible_stop" if diagnostic == "exact" else "unknown"
+    if diagnostic == "empty":
+        return "empty_stop"
+    if diagnostic in ("format_numeric_match", "wrong_integer",
+                      "format_possible_match", "non_exact_or_ambiguous"):
+        return "visible_stop"
+    return "unknown"
+
+
+def visible_coverage(a, b, timing):
+    keys = ("visible_stop", "empty_stop", "non_stop", "unknown")
+    def counts(rows):
+        totals = dict.fromkeys(keys, 0)
+        by_domain = {}
+        for row in rows.values():
+            status = visible_status(row)
+            totals[status] += 1
+            by_domain.setdefault(row["domain"], dict.fromkeys(keys, 0))[status] += 1
+        return dict(totals, by_domain=dict(sorted(by_domain.items())))
+    before, after = counts(a), counts(b)
+    # Unknown historical diagnostics must not be interpreted as either
+    # delivered or missing answers; suppress a misleading full-set delta.
+    delta = (after["visible_stop"] - before["visible_stop"]
+             if not (before["unknown"] or after["unknown"]) else None)
+    pairs = [i for i in a if timing and visible_status(a[i]) == "visible_stop"
+             and visible_status(b[i]) == "visible_stop"]
+    left, right = ({i: a[i] for i in pairs}, {i: b[i] for i in pairs})
+    return dict(baseline=before, candidate=after, visible_stop_delta=delta,
+                paired_visible_total=latency(left,right,"total_ms"),
+                paired_visible_ttft=latency(left,right,"ttft_ms"))
+
+
 def _compare(before,after,*,verified,timing=True):
     a,b=index(before),index(after)
     if a.keys()!=b.keys() or any(a[i]["domain"]!=b[i]["domain"] for i in a):
@@ -51,7 +91,8 @@ def _compare(before,after,*,verified,timing=True):
     return dict(comparison_verified=verified,timing_comparable=timing,suite_sha256=before["suite_sha256"],cases=len(a),baseline_correct=before["correct"],candidate_correct=after["correct"],baseline_complete=before["complete"],candidate_complete=after["complete"],gains=gains,regressions=regressions,
                 accuracy_change_pp=round(100*(gains-regressions)/len(a),2),
                 paired_total=latency(a,b,"total_ms") if timing else latency({},{},"total_ms"),
-                paired_ttft=latency(a,b,"ttft_ms") if timing else latency({},{},"ttft_ms"))
+                paired_ttft=latency(a,b,"ttft_ms") if timing else latency({},{},"ttft_ms"),
+                final_answer_coverage=visible_coverage(a,b,timing))
 
 
 IDENTITY_KEYS=("node","engine_revision","model_revision","device","execution_config")
