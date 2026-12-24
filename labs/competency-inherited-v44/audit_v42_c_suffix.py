@@ -43,14 +43,14 @@ def overlap(source, target):
                 native_projected_hits=sum(k in projected for k in target_native))
 
 
-def verified_batch(report, raw, rows):
+def verified_batch(report, raw, rows, *, domain="c"):
     if hashlib.sha256(raw).hexdigest() != report["bank_sha256"]:
         raise ValueError("unverified bank")
     shard = report.get("continuous_shard")
     if type(shard) is not int or shard < 0:
         raise ValueError("invalid shard")
     batch = rows[100*shard:100*(shard+1)]
-    if len(batch) != 100 or any(r.get("domain") != "c" for r in batch):
+    if len(batch) != 100 or any(r.get("domain") != domain for r in batch):
         raise ValueError("unexpected batch domain or size")
     split = {s: [r for r in batch if r.get("split") == s] for s in SPLITS}
     if any(len(split[s]) != count for s, count in SPLITS.items()):
@@ -65,8 +65,8 @@ def verified_batch(report, raw, rows):
     return split
 
 
-def audit(runs, bank, candidate, expected, revision, limit=32):
-    """Return only aggregates. Unknown ancestry always remains unqualified."""
+def _audit(runs, bank, candidate, expected, revision, limit, *, domain, compare, projection_scope):
+    """Shared bounded diagnostic; public entry points select a fixed domain."""
     if type(limit) is not int or not 1 <= limit <= 32:
         raise ValueError("invalid ancestry depth limit")
     bank = Path(bank)
@@ -83,7 +83,7 @@ def audit(runs, bank, candidate, expected, revision, limit=32):
         seen.add(name)
         path = verified_dir(runs, name)
         row = read_pinned_report(path / "report.json", expected)
-        if not (row.get("evaluation_scope") == "v42_project_traces" and row.get("domain") == "c"
+        if not (row.get("evaluation_scope") == "v42_project_traces" and row.get("domain") == domain
                 and row.get("revision") == revision and row.get("accepted_experimental") is True
                 and row.get("adapter_saved") is True and row.get("promoted") is False
                 and row.get("practice_replay_ids") == []):
@@ -99,7 +99,7 @@ def audit(runs, bank, candidate, expected, revision, limit=32):
         artifacts = artifact_hashes(path)
         if parent_artifacts is not None and artifacts != parent_artifacts:
             raise ValueError("parent artifact mismatch")
-        batches.append(verified_batch(row, raw, rows))
+        batches.append(verified_batch(row, raw, rows, domain=domain))
         chain.append((name, expected))
         lin = row.get("lineage")
         inherited = row.get("prior_experimental")
@@ -133,17 +133,22 @@ def audit(runs, bank, candidate, expected, revision, limit=32):
     metrics = {}
     for split in ("validation", "test"):
         target = batches[0][split]
-        metrics["current_train_to_"+split] = overlap(batches[0]["train"],target)
-        metrics["known_prior_train_to_"+split] = overlap(prior_train,target)
-        metrics["known_all_train_to_"+split] = overlap(all_train,target)
+        metrics["current_train_to_"+split] = compare(batches[0]["train"],target)
+        metrics["known_prior_train_to_"+split] = compare(prior_train,target)
+        metrics["known_all_train_to_"+split] = compare(all_train,target)
     if sha(bank) != scope[2] or any(sha(verified_dir(runs, n)/"report.json") != pin for n,pin in chain):
         raise ValueError("source changed during audit")
     return dict(status=boundary, known_reports=len(chain), verified_parent_links=len(chain)-1,
                 known_rows=len(all_ids), known_train=len(all_train), known_validation=10*len(chain),
                 known_test=10*len(chain), known_prior_train=len(prior_train),
-                metrics=metrics, native_projection_scope="C uint32 XOR right shift low byte only",
+                metrics=metrics, native_projection_scope=projection_scope,
                 anchored_independent_evaluation=False, evaluation_admitted=False,
                 model_evaluated=False, training=False, promoted=False)
+
+def audit(runs, bank, candidate, expected, revision, limit=32):
+    """Return only C aggregates. Unknown ancestry always remains unqualified."""
+    return _audit(runs, bank, candidate, expected, revision, limit, domain="c",
+                  compare=overlap, projection_scope="C uint32 XOR right shift low byte only")
 
 
 if __name__ == "__main__":
