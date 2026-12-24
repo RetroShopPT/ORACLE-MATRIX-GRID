@@ -1,0 +1,39 @@
+{
+  "synthetic_only": true,
+  "python": "3.12.16",
+  "machine": "x86_64",
+  "upstream_sha256": "6273999dbfc8c02d32f274f19711aba4186eb65a9f8cd506a784adb362d538a8",
+  "fixture_sha256": "209396c44d3dbfbc270e6ecd750bf871935694ca74d1c857261a33df77ddbf70",
+  "rounds": 200,
+  "cases": 37,
+  "valid": 7,
+  "baseline": {
+    "correct": 23,
+    "total": 37,
+    "mismatches": [
+      "forged_confidence",
+      "underreported_confidence",
+      "bool_confidence",
+      "extra_answer_field",
+      "wrong_model",
+      "extra_envelope",
+      "bool_input_tokens",
+      "invalid_output_tokens",
+      "duplicate_confidence",
+      "duplicate_choice",
+      "duplicate_probability",
+      "duplicate_model",
+      "utf16_envelope",
+      "oversized"
+    ],
+    "p50_batch_amortized_us": 14.184,
+    "p95_batch_amortized_us": 80.135
+  },
+  "candidate": {
+    "correct": 37,
+    "total": 37,
+    "mismatches": [],
+    "p50_batch_amortized_us": 14.919,
+    "p95_batch_amortized_us": 78.238
+  }
+}
