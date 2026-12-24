@@ -79,3 +79,36 @@ python -B bench_report_json_ingress.py --baseline /path/to/previous/compare_repo
 O baseline dos dois benchmarks é o comparador **já estrito** da revisão
 indicada. As dependências restantes são idênticas. O benchmark não usa
 relatórios reais ou dados de treino/avaliação privados.
+
+## Retoma nativa Windows — 24 de dezembro, 08h UTC
+
+Em staging isolado, com lease existente adquirido e gates de pausa,
+prioridade interativa e recursos verificados entre invocações, foram
+novamente conferidos **34/34 blobs da referência estrita**
+`a0219f3e7c268fa72707aa374ecc8a5e5f4e5825` e **36/36 blobs do candidato**
+`32a3f3d39c214a9293cfae43480d1a902cd6a3b1`. Não foi repetida a suite
+integral interrompida. Os grupos direcionados `test_shared_coverage_manifest`,
+`test_frozen_coverage`, `test_report_json_ingress` e
+`test_comparison_contract` passaram **18/18** em 10,538 s (unittest).
+
+O mesmo benchmark de leitura, JSON estrito e comparação in-process,
+com as duas fixtures sintéticas e ordenação alternada, produziu 600
+saídas idênticas em 300 pares; as contagens de regeneração/fingerprint
+foram 2/2 na referência e 1/1 no candidato.
+
+| Métrica | Referência (µs) | Candidato (µs) | Variação |
+|---|---:|---:|---:|
+| P50 | 1693,50 | 1438,35 | -15,07% |
+| P95 | 1859,70 | 1560,10 | -16,11% |
+
+Delta emparelhado P50 -238,55 µs e P95 -158,20 µs. A execução do
+benchmark demorou 1,358 s; a sessão isolada (verificações, staging e
+ensaios) 13,481 s. A segunda aquisição destinada ao benchmark CLI foi
+recusada pelo lock existente; zero pares CLI foram realizados no Windows.
+O ganho é do comparador em processo residente, não do caminho CLI,
+TTFT ou latência fim-a-fim do Morpheus. A suite integral permanece
+validada apenas no ambiente independente anterior (127/127 grupos).
+Nenhum treino, alteração de pesos, instalação, alteração de política ou
+promoção resultou deste ensaio. Retomar CLI apenas numa janela elegível;
+seguir o backlog de hipóteses independentes e não repetir o lote nativo
+já concluído.
