@@ -11,6 +11,25 @@ from probe_checkpoint import validate as validate_checkpoint_row
 
 from model_probe import cases, fingerprint
 
+def _unique_report_object(pairs):
+    """Reject duplicate decoded names before scope or score validation."""
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("ambiguous report JSON field")
+    return obj
+
+
+def _invalid_report_constant(_):
+    raise ValueError("non-JSON report constant")
+
+
+def load_report(path):
+    """Decode a UTF-8 report without silently discarding conflicting evidence."""
+    return json.loads(Path(path).read_text(encoding="utf-8"),
+                      object_pairs_hook=_unique_report_object,
+                      parse_constant=_invalid_report_constant)
+
+
 KEYS=("suite_sha256","node","backend","threads","context","device")
 def index(report):
     rows=report["rows"]
@@ -250,7 +269,10 @@ if __name__=="__main__":
         if not a.baseline or not a.candidate:p.error("two reports required")
         if not a.legacy_unverified and not a.expected_suite_sha256:
             p.error("strict comparison requires --expected-suite-sha256 from independent audit")
-        before=json.loads(Path(a.baseline).read_text()); after=json.loads(Path(a.candidate).read_text())
+        try:
+            before=load_report(a.baseline); after=load_report(a.candidate)
+        except (OSError, ValueError):
+            p.error("invalid report JSON or unreadable report")
         result=compare_legacy(before,after) if a.legacy_unverified else compare(
             before,after,expected_suite_sha256=a.expected_suite_sha256)
         print(json.dumps(result,sort_keys=True))
