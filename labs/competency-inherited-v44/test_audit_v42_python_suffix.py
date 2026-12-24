@@ -64,6 +64,21 @@ class PythonSuffixTests(unittest.TestCase):
                   "semantic_independence_verified","model_evaluated","training","promoted"):
             self.assertIs(a[k],False)
 
+    def test_explicit_fresh_root_is_not_independent_anchor(self):
+        f=self.f
+        def change(i, report):
+            report["domain"]="python"
+            if i==0:
+                report["prior_experimental"]=False
+                report["lineage"]=dict(schema=1, mode="fresh", parent=None,
+                    artifacts=cfixture.artifact_hashes(f.runs/f.names[i]))
+        f.rebuild(change)
+        a=self.call()
+        self.assertEqual(a["status"],"explicit_fresh_unanchored")
+        self.assertFalse(a["anchored_independent_evaluation"])
+        self.assertFalse(a["evaluation_admitted"])
+        self.assertFalse(a["semantic_independence_verified"])
+
     def test_parent_tamper(self):
         p=self.f.runs/self.f.names[0]/"adapter"/"adapter_model.safetensors"
         p.write_bytes(b"synthetic tamper")

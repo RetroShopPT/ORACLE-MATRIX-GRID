@@ -40,12 +40,13 @@ Python 3.12.16, Linux x86_64, ambiente isolado:
     python -B -m unittest -q test_audit_v42_c_suffix test_audit_v42_python_suffix
     python -B bench_python_suffix.py --baseline /path/to/pinned/audit_v42_c_suffix.py
 
-- 11/11 grupos de regressão C, mais 6/6 Python (17/17).
+- 11/11 grupos de regressão C, mais 7/7 Python (18/18).
 - Fixture de três lotes, 300 linhas, 240 de treino; duas ligações parentais
   comprovadas e raiz legacy_unknown. A referência recusa Python, a candidata
   diagnostica um hit textual no teste e um hit projetado não textual na
   validação, ambos com treino ancestral; 8/10 validação e 10/10 teste sem
-  projeção reconhecida. Nenhum resultado é admitido.
+  projeção reconhecida. Nenhum resultado é admitido. Um controlo adicional com raiz fresh explícita
+  conserva o estado explicit_fresh_unanchored e também recusa admissão.
 - 11 439 estados de rings, capacidades 2..32, verificados por travessia
   independente de posições (não a fórmula de subtração modular). Confirmada
   equivalência quando os índices são acrescidos de múltiplos da capacidade;
