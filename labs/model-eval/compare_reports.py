@@ -11,6 +11,25 @@ from probe_checkpoint import validate as validate_checkpoint_row
 
 from model_probe import cases, fingerprint
 
+def _unique_report_object(pairs):
+    """Reject duplicate decoded names before scope or score validation."""
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise ValueError("ambiguous report JSON field")
+    return obj
+
+
+def _invalid_report_constant(_):
+    raise ValueError("non-JSON report constant")
+
+
+def load_report(path):
+    """Decode a UTF-8 report without silently discarding conflicting evidence."""
+    return json.loads(Path(path).read_text(encoding="utf-8"),
+                      object_pairs_hook=_unique_report_object,
+                      parse_constant=_invalid_report_constant)
+
+
 KEYS=("suite_sha256","node","backend","threads","context","device")
 def index(report):
     rows=report["rows"]
@@ -171,6 +190,33 @@ def contract(report):
     return ident,settings,timing
 
 
+def _frozen_manifest(seed, expected_suite_sha256):
+    """Regenerate and independently pin one suite for this comparison only."""
+    if (type(expected_suite_sha256) is not str or
+            not SHA256.fullmatch(expected_suite_sha256)):
+        raise ValueError("independent suite pin required")
+    if type(seed) is not int:
+        raise ValueError("missing or invalid suite seed")
+    expected = cases(seed)
+    if fingerprint(expected) != expected_suite_sha256:
+        raise ValueError("report suite differs from independently pinned suite")
+    return {row["id"]: row["domain"] for row in expected}
+
+
+def _validate_against_manifest(report, seed, expected_suite_sha256, by_id):
+    # Both reports are checked against the pinned seed, hash and domain map,
+    # even when one suite regeneration is shared. No cross-call cache.
+    if type(report.get("seed")) is not int or report["seed"] != seed:
+        raise ValueError("missing or invalid suite seed")
+    if report.get("suite_sha256") != expected_suite_sha256:
+        raise ValueError("report suite differs from independently pinned suite")
+    actual=index(report)
+    if actual.keys()!=by_id.keys() or any(
+        actual[i]["domain"]!=domain for i,domain in by_id.items()):
+        raise ValueError("incomplete or substituted frozen case coverage")
+    return dict(cases=len(by_id),by_domain=dict(sorted(Counter(by_id.values()).items())))
+
+
 def validate_coverage(report, expected_suite_sha256):
     """Check all generated IDs/domains against an independently supplied pin.
 
@@ -178,21 +224,10 @@ def validate_coverage(report, expected_suite_sha256):
     scores for ranking. Prompts/answers/seed stay local; return counts only.
     An incomplete *response* is still a case; a missing case is not.
     """
-    if (type(expected_suite_sha256) is not str or
-        not SHA256.fullmatch(expected_suite_sha256)):
-        raise ValueError("independent suite pin required")
-    if type(report.get("seed")) is not int:
-        raise ValueError("missing or invalid suite seed")
-    expected=cases(report["seed"])
-    if (report.get("suite_sha256")!=expected_suite_sha256 or
-        fingerprint(expected)!=expected_suite_sha256):
-        raise ValueError("report suite differs from independently pinned suite")
-    by_id={row["id"]:row["domain"] for row in expected}
-    actual=index(report)
-    if actual.keys()!=by_id.keys() or any(
-        actual[i]["domain"]!=domain for i,domain in by_id.items()):
-        raise ValueError("incomplete or substituted frozen case coverage")
-    return dict(cases=len(by_id),by_domain=dict(sorted(Counter(by_id.values()).items())))
+    seed=report.get("seed")
+    return _validate_against_manifest(report, seed, expected_suite_sha256,
+                                     _frozen_manifest(seed, expected_suite_sha256))
+
 
 def compare(before,after,*,expected_suite_sha256=None):
     """Compare only complete reports with matching pinned route/configuration.
@@ -212,8 +247,10 @@ def compare(before,after,*,expected_suite_sha256=None):
     for k in sa:
         if type(sa[k]) is not type(sb[k]) or sa[k]!=sb[k]:
             raise ValueError("unmatched setting: "+k)
-    coverage=validate_coverage(before,expected_suite_sha256)
-    validate_coverage(after,expected_suite_sha256)
+    seed=before.get("seed")
+    manifest=_frozen_manifest(seed,expected_suite_sha256)
+    coverage=_validate_against_manifest(before,seed,expected_suite_sha256,manifest)
+    _validate_against_manifest(after,seed,expected_suite_sha256,manifest)
     return dict(_compare(before,after,verified=True,timing=ta and tb),
                 frozen_coverage_verified=True,coverage=coverage,
                 residency_contract_verified="keep_alive_s" in sa,
@@ -250,7 +287,10 @@ if __name__=="__main__":
         if not a.baseline or not a.candidate:p.error("two reports required")
         if not a.legacy_unverified and not a.expected_suite_sha256:
             p.error("strict comparison requires --expected-suite-sha256 from independent audit")
-        before=json.loads(Path(a.baseline).read_text()); after=json.loads(Path(a.candidate).read_text())
+        try:
+            before=load_report(a.baseline); after=load_report(a.candidate)
+        except (OSError, ValueError):
+            p.error("invalid report JSON or unreadable report")
         result=compare_legacy(before,after) if a.legacy_unverified else compare(
             before,after,expected_suite_sha256=a.expected_suite_sha256)
         print(json.dumps(result,sort_keys=True))
