@@ -85,8 +85,15 @@ def identify(runs, run, expected_sha, scope, limit=32):
             split=row.get("batch_split_sha256")
             if not isinstance(split,dict) or set(split)!=set(SPLITS) or any(not isinstance(v,str) or not HEX.fullmatch(v) for v in split.values()) or len(set(split.values()))!=3:
                 raise ValueError("invalid_split_fingerprints")
-            if (row.get("train")!=80 or row.get("train_shards")!=[shard]
-                or row.get("train_presentations")!=80 or row.get("epochs")!=1):
+            # JSON booleans and floating-point values compare equal to some ints
+            # in Python. Provenance counts and shard identifiers must be integers.
+            train, presentations, epochs = row.get("train"), row.get("train_presentations"), row.get("epochs")
+            train_shards = row.get("train_shards")
+            if (type(train) is not int or train != 80
+                or type(presentations) is not int or presentations != 80
+                or type(epochs) is not int or epochs != 1
+                or type(train_shards) is not list or len(train_shards) != 1
+                or type(train_shards[0]) is not int or train_shards[0] != shard):
                 raise ValueError("unsupported_training_scope")
             a=p/"adapter"
             if a.is_symlink() or not a.is_dir() or a.resolve().parent!=p.resolve():
