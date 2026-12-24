@@ -1,0 +1,30 @@
+--- a/src/llama.cpp/tools/server/sensenova-decision-infer.cpp
++++ b/src/llama.cpp/tools/server/sensenova-decision-infer.cpp
+@@ -569,7 +569,7 @@
+ 
+ static void print_usage(std::ostream & os) {
+     os << "Usage: sensenova-decision-infer MODEL.gguf [MMPROJ.gguf] < request.json\n"
+-       << "       sensenova-decision-infer MODEL.gguf --worker\n"
++       << "       sensenova-decision-infer MODEL.gguf [MMPROJ.gguf] --worker\n"
+        << "       sensenova-decision-infer --help\n\n"
+        << "Input: Structured JSON (optional model: SenseNova-Decision) with inline PNG/JPEG assets, or native media JSON.\n\n"
+        << "Multiple images share the context budget for each question.\n\n"
+@@ -586,12 +586,15 @@
+             return 0;
+         }
+     }
+-    if (argc != 2 && argc != 3) {
++    const bool worker = argc >= 3 && std::string(argv[argc - 1]) == "--worker";
++    if (argc < 2 || argc > 4 || (argc == 4 && !worker) ||
++        std::string(argv[1]).empty() || std::string(argv[1]) == "--worker" ||
++        (argc == 4 && std::string(argv[2]) == "--worker") ||
++        (argc >= 3 && std::string(argv[2]).empty())) {
+         print_usage(std::cerr);
+         return 2;
+     }
+-    const bool worker = argc == 3 && std::string(argv[2]) == "--worker";
+-    const char * vision_path = argc == 3 && !worker ? argv[2] : argv[1];
++    const char * vision_path = (argc == 4 || (argc == 3 && !worker)) ? argv[2] : argv[1];
+     common_log_set_verbosity_thold(LOG_LEVEL_ERROR);
+     llama_log_set(common_log_default_callback, nullptr);
+     mtmd_helper_log_set(common_log_default_callback, nullptr);
