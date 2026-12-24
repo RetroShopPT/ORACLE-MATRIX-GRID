@@ -21,6 +21,16 @@ def digest(value):
     return hashlib.sha256(value).hexdigest()
 
 
+def unique_members(pairs):
+    """Reject repeated decoded names in each object, before schema checks."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_json_member")
+        result[key] = value
+    return result
+
+
 def checked_file(path, parent):
     if path.is_symlink() or not path.is_file() or path.resolve().parent != parent.resolve():
         raise ValueError("invalid_file")
@@ -69,7 +79,7 @@ def identify(runs, run, expected_sha, scope, limit=32):
             raw=read_report(p/"report.json",p)
             if digest(raw)!=expected_sha:
                 raise ValueError("report_pin_mismatch")
-            row=json.loads(raw)
+            row=json.loads(raw, object_pairs_hook=unique_members)
             if not isinstance(row,dict):
                 raise ValueError("invalid_report")
             if any(type(row.get(k)) is not type(scope[k]) or row.get(k)!=scope[k] for k in IDENTITY):
