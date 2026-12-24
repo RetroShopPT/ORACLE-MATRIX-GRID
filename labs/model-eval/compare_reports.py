@@ -190,6 +190,33 @@ def contract(report):
     return ident,settings,timing
 
 
+def _frozen_manifest(seed, expected_suite_sha256):
+    """Regenerate and independently pin one suite for this comparison only."""
+    if (type(expected_suite_sha256) is not str or
+            not SHA256.fullmatch(expected_suite_sha256)):
+        raise ValueError("independent suite pin required")
+    if type(seed) is not int:
+        raise ValueError("missing or invalid suite seed")
+    expected = cases(seed)
+    if fingerprint(expected) != expected_suite_sha256:
+        raise ValueError("report suite differs from independently pinned suite")
+    return {row["id"]: row["domain"] for row in expected}
+
+
+def _validate_against_manifest(report, seed, expected_suite_sha256, by_id):
+    # Both reports are checked against the pinned seed, hash and domain map,
+    # even when one suite regeneration is shared. No cross-call cache.
+    if type(report.get("seed")) is not int or report["seed"] != seed:
+        raise ValueError("missing or invalid suite seed")
+    if report.get("suite_sha256") != expected_suite_sha256:
+        raise ValueError("report suite differs from independently pinned suite")
+    actual=index(report)
+    if actual.keys()!=by_id.keys() or any(
+        actual[i]["domain"]!=domain for i,domain in by_id.items()):
+        raise ValueError("incomplete or substituted frozen case coverage")
+    return dict(cases=len(by_id),by_domain=dict(sorted(Counter(by_id.values()).items())))
+
+
 def validate_coverage(report, expected_suite_sha256):
     """Check all generated IDs/domains against an independently supplied pin.
 
@@ -197,21 +224,10 @@ def validate_coverage(report, expected_suite_sha256):
     scores for ranking. Prompts/answers/seed stay local; return counts only.
     An incomplete *response* is still a case; a missing case is not.
     """
-    if (type(expected_suite_sha256) is not str or
-        not SHA256.fullmatch(expected_suite_sha256)):
-        raise ValueError("independent suite pin required")
-    if type(report.get("seed")) is not int:
-        raise ValueError("missing or invalid suite seed")
-    expected=cases(report["seed"])
-    if (report.get("suite_sha256")!=expected_suite_sha256 or
-        fingerprint(expected)!=expected_suite_sha256):
-        raise ValueError("report suite differs from independently pinned suite")
-    by_id={row["id"]:row["domain"] for row in expected}
-    actual=index(report)
-    if actual.keys()!=by_id.keys() or any(
-        actual[i]["domain"]!=domain for i,domain in by_id.items()):
-        raise ValueError("incomplete or substituted frozen case coverage")
-    return dict(cases=len(by_id),by_domain=dict(sorted(Counter(by_id.values()).items())))
+    seed=report.get("seed")
+    return _validate_against_manifest(report, seed, expected_suite_sha256,
+                                     _frozen_manifest(seed, expected_suite_sha256))
+
 
 def compare(before,after,*,expected_suite_sha256=None):
     """Compare only complete reports with matching pinned route/configuration.
@@ -231,8 +247,10 @@ def compare(before,after,*,expected_suite_sha256=None):
     for k in sa:
         if type(sa[k]) is not type(sb[k]) or sa[k]!=sb[k]:
             raise ValueError("unmatched setting: "+k)
-    coverage=validate_coverage(before,expected_suite_sha256)
-    validate_coverage(after,expected_suite_sha256)
+    seed=before.get("seed")
+    manifest=_frozen_manifest(seed,expected_suite_sha256)
+    coverage=_validate_against_manifest(before,seed,expected_suite_sha256,manifest)
+    _validate_against_manifest(after,seed,expected_suite_sha256,manifest)
     return dict(_compare(before,after,verified=True,timing=ta and tb),
                 frozen_coverage_verified=True,coverage=coverage,
                 residency_contract_verified="keep_alive_s" in sa,
