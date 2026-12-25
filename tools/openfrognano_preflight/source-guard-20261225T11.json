@@ -1,0 +1,223 @@
+{
+  "schema": 1,
+  "baseline_head": "3ee5147fa94dc1ab0497e4d036082dd06e64ab36",
+  "candidate_source_sha256": "af7ae519ee7ad6b425550dfb8216d16cded54e0ea582a802801b1c98ac076c70",
+  "windows": {
+    "bytes_per_case": 1572864,
+    "files": 12,
+    "platform": "win32",
+    "python": "3.12.16",
+    "rounds": [
+      {
+        "mutation": {
+          "accepted_corrupt": 16,
+          "cases": 16,
+          "correct": 0,
+          "errors": {},
+          "p50_ms": 221.993,
+          "p95_ms": 238.2467
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 234.3542,
+          "p95_ms": 312.6153
+        },
+        "variant": "baseline"
+      },
+      {
+        "mutation": {
+          "accepted_corrupt": 0,
+          "cases": 16,
+          "correct": 16,
+          "errors": {
+            "PermissionError:None": 16
+          },
+          "p50_ms": 206.07735000000002,
+          "p95_ms": 216.3041
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 225.7055,
+          "p95_ms": 232.1586
+        },
+        "variant": "candidate"
+      },
+      {
+        "mutation": {
+          "accepted_corrupt": 0,
+          "cases": 16,
+          "correct": 16,
+          "errors": {
+            "PermissionError:None": 16
+          },
+          "p50_ms": 205.4185,
+          "p95_ms": 239.2583
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 222.65955,
+          "p95_ms": 229.6055
+        },
+        "variant": "candidate"
+      },
+      {
+        "mutation": {
+          "accepted_corrupt": 16,
+          "cases": 16,
+          "correct": 0,
+          "errors": {},
+          "p50_ms": 225.137,
+          "p95_ms": 270.7449
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 219.83275,
+          "p95_ms": 240.2905
+        },
+        "variant": "baseline"
+      }
+    ],
+    "trial_order": [
+      "baseline",
+      "candidate",
+      "candidate",
+      "baseline"
+    ]
+  },
+  "independent_linux": {
+    "bytes_per_case": 1572864,
+    "files": 12,
+    "platform": "linux",
+    "python": "3.12.16",
+    "rounds": [
+      {
+        "mutation": {
+          "accepted_corrupt": 0,
+          "cases": 16,
+          "correct": 16,
+          "errors": {
+            "ValueError:snapshot_changed": 16
+          },
+          "p50_ms": 15.9153485,
+          "p95_ms": 29.332801
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 12.115316,
+          "p95_ms": 26.899477
+        },
+        "variant": "baseline"
+      },
+      {
+        "mutation": {
+          "accepted_corrupt": 0,
+          "cases": 16,
+          "correct": 16,
+          "errors": {
+            "ValueError:snapshot_changed": 16
+          },
+          "p50_ms": 9.918893,
+          "p95_ms": 17.322365
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 8.911354,
+          "p95_ms": 14.587658
+        },
+        "variant": "candidate"
+      },
+      {
+        "mutation": {
+          "accepted_corrupt": 0,
+          "cases": 16,
+          "correct": 16,
+          "errors": {
+            "ValueError:snapshot_changed": 16
+          },
+          "p50_ms": 10.276437,
+          "p95_ms": 15.670116
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 8.9021045,
+          "p95_ms": 16.288027
+        },
+        "variant": "candidate"
+      },
+      {
+        "mutation": {
+          "accepted_corrupt": 0,
+          "cases": 16,
+          "correct": 16,
+          "errors": {
+            "ValueError:snapshot_changed": 16
+          },
+          "p50_ms": 7.951389,
+          "p95_ms": 14.406254
+        },
+        "valid": {
+          "accepted_corrupt": 0,
+          "cases": 12,
+          "correct": 12,
+          "errors": {},
+          "p50_ms": 7.960694,
+          "p95_ms": 11.905407
+        },
+        "variant": "baseline"
+      }
+    ],
+    "trial_order": [
+      "baseline",
+      "candidate",
+      "candidate",
+      "baseline"
+    ]
+  },
+  "tests": {
+    "initial_windows": {
+      "total": 78,
+      "failed": 1
+    },
+    "candidate_first": {
+      "total": 76,
+      "errors": 1
+    },
+    "final_staging_windows": {
+      "passed": 76,
+      "seconds": 1.161
+    },
+    "final_installed_windows": {
+      "passed": 76,
+      "seconds": 1.23
+    },
+    "independent": {
+      "total": 72,
+      "skipped_native_windows": 3,
+      "passed": 69
+    }
+  },
+  "production_changed": false,
+  "artifact_downloaded": false,
+  "model_evaluated": false
+}

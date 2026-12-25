@@ -1,0 +1,216 @@
+{
+  "all_selected_spans_accounted_for": true,
+  "conversion_executed": false,
+  "installation_approved": false,
+  "matrix_independent": {
+    "baseline_correct": 91,
+    "baseline_false_accept": 130,
+    "baseline_false_accept_families": {
+      "alias": 13,
+      "duplicate": 13,
+      "empty_path": 13,
+      "header_bytes": 13,
+      "inferred_shape": 13,
+      "initial_gap": 13,
+      "internal_gap": 13,
+      "metadata_type": 13,
+      "overlap": 13,
+      "tail": 13
+    },
+    "baseline_seconds": 0.04336,
+    "candidate_correct": 221,
+    "candidate_false_accept": 0,
+    "candidate_seconds": 0.017351,
+    "cases": 221,
+    "numpy_version": "2.3.5",
+    "scope": "synthetic NumPy mapping+opaque byte views, not torch or actual model",
+    "valid": 52,
+    "valid_bytes_sha256": "6b71ef07f235bc36988c0f7f952d1c71ee0e241c377e69ebc766ff291a9692bd",
+    "valid_tensor_byte_checks": 104
+  },
+  "scope": "Byte-addressable local numpy -> tensor view(dtype) source spans; not generated bindings, wheel ABI, all conversion paths or runtime equivalence.",
+  "source_acquisition": "GitHub connector, full blob identities verified independently; Windows raw HTTPS HTTP 429; no retry",
+  "source_bytes": 517558,
+  "source_pins": {
+    "format_readme": {
+      "commit": "079781fd0dc455ba0fe851e2b4507c33d0c0d407",
+      "git_blob_sha1": "63b6b220d1ab64b6292ba21dc0804179715c0453",
+      "path": "README.md",
+      "repo": "safetensors/safetensors"
+    },
+    "llama_base": {
+      "commit": "7b923e60af99239b876f33c192b736623ab573cf",
+      "git_blob_sha1": "fd644cb37cdfffffba74c431cd554170bbc2daa7",
+      "path": "conversion/base.py",
+      "repo": "ggml-org/llama.cpp"
+    },
+    "llama_utility": {
+      "commit": "7b923e60af99239b876f33c192b736623ab573cf",
+      "git_blob_sha1": "154351d8ed63c50f8a66cc0bb9152ec020414077",
+      "path": "gguf-py/gguf/utility.py",
+      "repo": "ggml-org/llama.cpp"
+    },
+    "new_binding": {
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "git_blob_sha1": "685a7d4037bf40287d805c85e0b96f1ba1750893",
+      "path": "torch/csrc/autograd/python_torch_functions_manual.cpp",
+      "repo": "pytorch/pytorch"
+    },
+    "new_conversions": {
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "git_blob_sha1": "94db4611ca93b1921671de6e8d37f86aecb971e8",
+      "path": "aten/src/ATen/native/TensorConversions.cpp",
+      "repo": "pytorch/pytorch"
+    },
+    "new_exception": {
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "git_blob_sha1": "b82d79fab5d4934099ff44d0c0a015a691c928e6",
+      "path": "torch/csrc/Exceptions.h",
+      "repo": "pytorch/pytorch"
+    },
+    "new_numpy": {
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "git_blob_sha1": "6478b26b5bb542c72f004966b1bab5680ea92cbf",
+      "path": "torch/csrc/utils/tensor_numpy.cpp",
+      "repo": "pytorch/pytorch"
+    },
+    "new_range": {
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "git_blob_sha1": "0d1bf4423877cd14d74a841ef374160110d17095",
+      "path": "torch/headeronly/util/irange.h",
+      "repo": "pytorch/pytorch"
+    },
+    "new_range_forward": {
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "git_blob_sha1": "c9dd7e574e120f00519c821c12f0e32cb6c6ecea",
+      "path": "c10/util/irange.h",
+      "repo": "pytorch/pytorch"
+    },
+    "old_binding": {
+      "commit": "70d99e998b4955e0049d13a98d77ae1b14db1f45",
+      "git_blob_sha1": "79739b6e459d2c4b837066e4f0aaea7b27058de0",
+      "path": "torch/csrc/autograd/python_torch_functions_manual.cpp",
+      "repo": "pytorch/pytorch"
+    },
+    "old_conversions": {
+      "commit": "70d99e998b4955e0049d13a98d77ae1b14db1f45",
+      "git_blob_sha1": "909381ce5ed30c6582a7b37bd79a116be2d7f0ec",
+      "path": "aten/src/ATen/native/TensorConversions.cpp",
+      "repo": "pytorch/pytorch"
+    },
+    "old_numpy": {
+      "commit": "70d99e998b4955e0049d13a98d77ae1b14db1f45",
+      "git_blob_sha1": "1813d623af5e9c01e8ac6dc8fde8b70ad8e0eef3",
+      "path": "torch/csrc/utils/tensor_numpy.cpp",
+      "repo": "pytorch/pytorch"
+    }
+  },
+  "spans": {
+    "aten_to_numpy_dtype": {
+      "baseline_sha256": "5040d195140433719b13e55298d3c9fcc40cebc8612a9145d6d3b3813f813a2a",
+      "candidate_sha256": "5040d195140433719b13e55298d3c9fcc40cebc8612a9145d6d3b3813f813a2a",
+      "declared_substitutions": 0,
+      "identical_raw": true,
+      "matches_after_declared_substitutions": true
+    },
+    "downsize": {
+      "baseline_sha256": "327fc2f3af716f2cada7944d71d05e846115447fd1e1c20d2790bf216e9ef10f",
+      "candidate_sha256": "01b1b235d045625940cc4099b03ec886faae91f60a4a95187d9cce3a8d719cb9",
+      "declared_substitutions": 1,
+      "identical_raw": false,
+      "matches_after_declared_substitutions": true
+    },
+    "from_numpy": {
+      "baseline_sha256": "52e8fd1fb2c01b9e9ddc0de64ddba7b115d5b253827469ee5ba98a732dd4cef8",
+      "candidate_sha256": "e130ab68483e6122f3766d51064c5e7ca0b21d3e35cde95d3bfe8c36934086bb",
+      "declared_substitutions": 1,
+      "identical_raw": false,
+      "matches_after_declared_substitutions": true
+    },
+    "from_numpy_binding": {
+      "baseline_sha256": "a8ed7ad9d4b77db5a31cc23e52caab8116270b44c2ecb5b21a1dbc7302a95042",
+      "candidate_sha256": "0da5b90016c2eef9264d6d87fbe1dc41dffece4214a0c64e3eeeb4b51a3eeb07",
+      "declared_substitutions": 1,
+      "identical_raw": false,
+      "matches_after_declared_substitutions": true
+    },
+    "numpy_to_aten_dtype": {
+      "baseline_sha256": "4ae7e175c983df5ae260e7754a776c322be3a4e033aac687c275ecb18a23f9a5",
+      "candidate_sha256": "a3bdb33d7ce6bc78c2b10abe8e5224ae51d6e32248f22dc1522fa5abfd319920",
+      "declared_substitutions": 1,
+      "identical_raw": false,
+      "matches_after_declared_substitutions": true
+    },
+    "to_numpy": {
+      "baseline_sha256": "ab9045a5c8a46a82c53204e8c189fe69682bebb0b9a1c2e06c9364092aafdd3e",
+      "candidate_sha256": "229a95b9ef2ff3b218f1b1328542a06cdb2a929a6d3fc08f262092dfa843a7b0",
+      "declared_substitutions": 1,
+      "identical_raw": false,
+      "matches_after_declared_substitutions": true
+    },
+    "upsize": {
+      "baseline_sha256": "5005aa662f5790a9eaad1517c08886d3b5fd88be05f49c49c408bacc39a3f264",
+      "candidate_sha256": "3738dac204f707489ff183069e31e6434b026fe56a77d24aea95ef6cf29e9d70",
+      "declared_substitutions": 1,
+      "identical_raw": false,
+      "matches_after_declared_substitutions": true
+    },
+    "view_dtype": {
+      "baseline_sha256": "864e9d52e7f9ce04cdecb8e8e30a2d85d6d155d426e996998f093db5024b6baa",
+      "candidate_sha256": "864e9d52e7f9ce04cdecb8e8e30a2d85d6d155d426e996998f093db5024b6baa",
+      "declared_substitutions": 0,
+      "identical_raw": true,
+      "matches_after_declared_substitutions": true
+    }
+  },
+  "static_seconds_independent": 0.010662,
+  "torch_imported": false,
+  "wheel_downloaded": false,
+  "matrix_windows": {
+    "baseline_correct": 91,
+    "baseline_false_accept": 130,
+    "baseline_false_accept_families": {
+      "alias": 13,
+      "duplicate": 13,
+      "empty_path": 13,
+      "header_bytes": 13,
+      "inferred_shape": 13,
+      "initial_gap": 13,
+      "internal_gap": 13,
+      "metadata_type": 13,
+      "overlap": 13,
+      "tail": 13
+    },
+    "baseline_seconds": 0.6659,
+    "candidate_correct": 221,
+    "candidate_false_accept": 0,
+    "candidate_seconds": 0.085874,
+    "cases": 221,
+    "numpy_version": "2.5.5",
+    "scope": "synthetic NumPy mapping+opaque byte views, not torch or actual model",
+    "valid": 52,
+    "valid_bytes_sha256": "6b71ef07f235bc36988c0f7f952d1c71ee0e241c377e69ebc766ff291a9692bd",
+    "valid_tensor_byte_checks": 104
+  },
+  "regressions": {
+    "windows": {
+      "tests": 10,
+      "passed": 10,
+      "seconds": 2.256
+    },
+    "independent": {
+      "tests": 10,
+      "passed": 10,
+      "seconds": 0.234
+    },
+    "previous_independent": {
+      "passed": 81,
+      "skipped_native_windows": 3,
+      "seconds": 0.185
+    },
+    "previous_tokenizer_independent": {
+      "passed": 11,
+      "seconds": 0.035
+    }
+  }
+}

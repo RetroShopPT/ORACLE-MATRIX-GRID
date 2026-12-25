@@ -1,0 +1,167 @@
+{
+  "schema": 1,
+  "scope": "source declaration and metadata contract, not artifact clearance",
+  "prior_manifest_sha256": "ceda992642b0efc5a26f5275f3f1a0d29e0831e3c2ecf921362a11e2e11ca444",
+  "alternative_report_sha256": "3847385529a4ee45dc3ddc84b287a0e815e0d7b077d91850ae103c32d41ad88e",
+  "alias": {
+    "metadata_repo": "fredrik-johansson/mpmath",
+    "canonical_repo": "mpmath/mpmath",
+    "metadata_repo_id": "2934512",
+    "canonical_repo_id": "2934512",
+    "canonical_for_both": "mpmath/mpmath",
+    "commit": "b5c04506ef0cd4a1f1213f8389ee21c9c3551582"
+  },
+  "pins": [
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "filename": "mpmath-1.3.0-py3-none-any.whl",
+      "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+      "metadata_sha256": "44b66ea444b9c0d19ae94815d356bf047ae6b680c19268b5c265687cd6a81406"
+    },
+    {
+      "name": "numpy",
+      "version": "2.2.6",
+      "filename": "numpy-2.2.6-cp312-cp312-win_amd64.whl",
+      "sha256": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2",
+      "metadata_sha256": "229f3544b02805e0f6a12030e155d8a45fd3a4100b3291574175e6a76f20e1e1"
+    },
+    {
+      "name": "regex",
+      "version": "2026.12.23",
+      "filename": "regex-2026.12.23-cp312-cp312-win_amd64.whl",
+      "sha256": "e9ec1bc6e7321f303a6230d53cf82cc384addd89f23ddcba55833a58c52dadc6",
+      "metadata_sha256": "a1dc851f6502f77b571d0a669b33a2f5baf9e8c178f4afbf659c9dccfd1ebd10"
+    },
+    {
+      "name": "torch",
+      "version": "2.16.0+cpu",
+      "filename": "torch-2.16.0+cpu-cp312-cp312-win_amd64.whl",
+      "sha256": "3ad05a0f6755d26f741ef6433f69e3ce22a7ccb8e2a8a9ec96d1900fa0c49be8",
+      "metadata_sha256": "596084458d0793a750ab542d0564ae2f1bb6852bba02872b1958ffed34ad6467"
+    }
+  ],
+  "sources": [
+    {
+      "name": "numpy-bundled",
+      "repo": "numpy/numpy",
+      "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+      "path": "LICENSES_bundled.txt",
+      "blob": "b3d8aa8bed06eb259663551a13223bd851771b26",
+      "sha256": "7fe52683ce840a3103e9cc82fe92252b2c533061ca4f9b8d6f3d4d835f7c32f9",
+      "bytes": 974
+    },
+    {
+      "name": "numpy-win",
+      "repo": "numpy/numpy",
+      "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+      "path": "tools/wheels/LICENSE_win32.txt",
+      "blob": "a2ccce66fbe58d631cbbebbfb7f2d5406ef16920",
+      "sha256": "ae1a2397fe278af63c029218138beae3844bcd0b9e31019cdbc3386ead311348",
+      "bytes": 44238
+    },
+    {
+      "name": "numpy-pyproject",
+      "repo": "numpy/numpy",
+      "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+      "path": "pyproject.toml",
+      "blob": "c4d3e99cd77eb33ac3a471c304185139eab76de3",
+      "sha256": "bfe4ab19bba56d88acbb421f9a827b3adedc01e0fa74fcda66314e1828a9bab5",
+      "bytes": 7291
+    },
+    {
+      "name": "regex-setup",
+      "repo": "mrabarnett/mrab-regex",
+      "commit": "686575a6041c341912b619b2e00689c877768c00",
+      "path": "setup.py",
+      "blob": "98b4b199918a2e97b9676e225f7a5cc718d17492",
+      "sha256": "b84eb50db68c0391d5f84f92b0346b7da90bc6fa57f444a08145fdf203a6d710",
+      "bytes": 390
+    },
+    {
+      "name": "regex-pyproject",
+      "repo": "mrabarnett/mrab-regex",
+      "commit": "686575a6041c341912b619b2e00689c877768c00",
+      "path": "pyproject.toml",
+      "blob": "3fbebe4e6f083b8027229d4044c38ac47732f21d",
+      "sha256": "b58a3d3a2ecf976e5b51919ddac1940889c42dd3a7fa7fb44546ab974f7ce6eb",
+      "bytes": 1237
+    },
+    {
+      "name": "torch-pyproject",
+      "repo": "pytorch/pytorch",
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "path": "pyproject.toml",
+      "blob": "31c8b33a17b17d06038f2afa089912485bd634de",
+      "sha256": "f407b43017453316b4d40bbb5626296a2e228e5fe369089349de28393215b80d",
+      "bytes": 30781
+    },
+    {
+      "name": "torch-gitmodules",
+      "repo": "pytorch/pytorch",
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "path": ".gitmodules",
+      "blob": "bc1bdef9baad7afedf9834f9c1e9bb445bec2d4b",
+      "sha256": "b0b22577a64974114e0788387708c119771d7258d22a98ef9d072a8672560d73",
+      "bytes": 4369
+    },
+    {
+      "name": "numpy-before-build",
+      "repo": "numpy/numpy",
+      "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+      "path": "tools/wheels/cibw_before_build.sh",
+      "blob": "e2f464d32a2af0ab8705ffd08ec7a52ef18d2a0d",
+      "sha256": "be6843283804a34e1b7fcaf4d99a060c757e823cc856a927d566f18bd3a02baa",
+      "bytes": 2670
+    },
+    {
+      "name": "numpy-repair",
+      "repo": "numpy/numpy",
+      "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+      "path": "tools/wheels/repair_windows.sh",
+      "blob": "79b3f90f1af691ef313edc8db7c28e7dae578e85",
+      "sha256": "2ae3c241bc619f3189d05a992e6459204b3b7bfe32d384babfe7ac3914954e71",
+      "bytes": 862
+    },
+    {
+      "name": "mpmath",
+      "repo": "mpmath/mpmath",
+      "tag": "1.3.0",
+      "commit": "b5c04506ef0cd4a1f1213f8389ee21c9c3551582",
+      "path": "LICENSE",
+      "blob": "9ecdc7586d08805bc984539f6672476e86e538b6",
+      "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7",
+      "bytes": 1537
+    },
+    {
+      "name": "numpy",
+      "repo": "numpy/numpy",
+      "tag": "v2.2.6",
+      "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+      "path": "LICENSE.txt",
+      "blob": "6ccec6824b651e67dc921c8a1bdb7e8ea3f0ae74",
+      "sha256": "01fb016849aa427edb1bbbbd55f91c26ca6cadb32a5b20e7f000655dd05b0760",
+      "bytes": 1543
+    },
+    {
+      "name": "regex",
+      "repo": "mrabarnett/mrab-regex",
+      "tag": "2026.12.23",
+      "commit": "686575a6041c341912b619b2e00689c877768c00",
+      "path": "LICENSE.txt",
+      "blob": "99c19cf844141395a87c34325da3a537f1e95815",
+      "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d",
+      "bytes": 11584
+    },
+    {
+      "name": "torch",
+      "repo": "pytorch/pytorch",
+      "tag": "v2.16.0",
+      "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+      "path": "LICENSE",
+      "blob": "c23172f7aff0254e4f0f163fb2e6e355cbaec5f4",
+      "sha256": "bd018feef8825e88181c84eb7e3aa4eafb8f08a20d9fd6ef948569610c4a3e43",
+      "bytes": 3464
+    }
+  ]
+}

@@ -1,0 +1,444 @@
+{
+  "schema": 1,
+  "alternative_report_sha256": "3847385529a4ee45dc3ddc84b287a0e815e0d7b077d91850ae103c32d41ad88e",
+  "scope": "source declaration evidence only; no artifact clearance",
+  "rows": [
+    {
+      "pin": {
+        "name": "colorama",
+        "version": "0.4.6",
+        "filename": "colorama-0.4.6-py2.py3-none-any.whl",
+        "sha256": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6",
+        "metadata_sha256": "7baed29eb50c3b29bdb33ff84e3177bf1bc05784f7685ecdcaa4471c7dd810cc"
+      },
+      "metadata_sha256_observed": "7baed29eb50c3b29bdb33ff84e3177bf1bc05784f7685ecdcaa4471c7dd810cc",
+      "metadata_fields": [
+        "Name: colorama",
+        "Version: 0.4.6",
+        "Project-URL: Homepage, https://github.com/tartley/colorama",
+        "License-File: LICENSE.txt",
+        "Classifier: License :: OSI Approved :: BSD License"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "BSD-3-Clause",
+      "status": "source_declaration_matched",
+      "reason": "BSD classifier, three conditions",
+      "source_files": [
+        {
+          "name": "colorama",
+          "repo": "tartley/colorama",
+          "tag": "0.4.6",
+          "commit": "3de9f013df4b470069d03d250224062e8cf15c49",
+          "path": "LICENSE.txt",
+          "blob": "3105888ec149d10cad51c11d332779e94b548661",
+          "sha256": "cac35c02686e5d04a5a7140bfb3b36e73aed496656e891102e428886d7930318",
+          "bytes": 1491
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "jinja2",
+        "version": "3.1.6",
+        "filename": "jinja2-3.1.6-py3-none-any.whl",
+        "sha256": "85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67",
+        "metadata_sha256": "68c5548fb67c4132a13898d9b31ec50c6bea2abdd915d921f214355c3a6499c8"
+      },
+      "metadata_sha256_observed": "68c5548fb67c4132a13898d9b31ec50c6bea2abdd915d921f214355c3a6499c8",
+      "metadata_fields": [
+        "Name: Jinja2",
+        "Version: 3.1.6",
+        "Classifier: License :: OSI Approved :: BSD License",
+        "License-File: LICENSE.txt",
+        "Project-URL: Changes, https://jinja.palletsprojects.com/changes/",
+        "Project-URL: Chat, https://discord.gg/pallets",
+        "Project-URL: Documentation, https://jinja.palletsprojects.com/",
+        "Project-URL: Donate, https://palletsprojects.com/donate",
+        "Project-URL: Source, https://github.com/pallets/jinja/"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "BSD-3-Clause",
+      "status": "source_declaration_matched",
+      "reason": "BSD classifier, three conditions",
+      "source_files": [
+        {
+          "name": "jinja2",
+          "repo": "pallets/jinja",
+          "tag": "3.1.6",
+          "commit": "15206881c006c79667fe5154fe80c01c65410679",
+          "path": "LICENSE.txt",
+          "blob": "c37cae49ec77ad6ebb25568c1605f1fee5313cfb",
+          "sha256": "3b49dcee4105eb37bac10faf1be260408fe85d252b8e9df2e0979fc1e094437b",
+          "bytes": 1475
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "mpmath",
+        "version": "1.3.0",
+        "filename": "mpmath-1.3.0-py3-none-any.whl",
+        "sha256": "a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c",
+        "metadata_sha256": "44b66ea444b9c0d19ae94815d356bf047ae6b680c19268b5c265687cd6a81406"
+      },
+      "metadata_sha256_observed": "44b66ea444b9c0d19ae94815d356bf047ae6b680c19268b5c265687cd6a81406",
+      "metadata_fields": [
+        "Name: mpmath",
+        "Version: 1.3.0",
+        "Home-page: http://mpmath.org/",
+        "License: BSD",
+        "Project-URL: Source, https://github.com/fredrik-johansson/mpmath",
+        "Project-URL: Tracker, https://github.com/fredrik-johansson/mpmath/issues",
+        "Project-URL: Documentation, http://mpmath.org/doc/current/",
+        "Classifier: License :: OSI Approved :: BSD License",
+        "License-File: LICENSE"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "BSD-3-Clause",
+      "status": "source_link_unconfirmed",
+      "reason": "old repository URL did not resolve through connector; current repository tag verified",
+      "source_files": [
+        {
+          "name": "mpmath",
+          "repo": "mpmath/mpmath",
+          "tag": "1.3.0",
+          "commit": "b5c04506ef0cd4a1f1213f8389ee21c9c3551582",
+          "path": "LICENSE",
+          "blob": "9ecdc7586d08805bc984539f6672476e86e538b6",
+          "sha256": "c26cae81da4508e5e249985777a33821f183223ebb74d7f8cfbf90fe7eef2fb7",
+          "bytes": 1537
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "numpy",
+        "version": "2.2.6",
+        "filename": "numpy-2.2.6-cp312-cp312-win_amd64.whl",
+        "sha256": "c1f9540be57940698ed329904db803cf7a402f3fc200bfe599334c9bd84a40b2",
+        "metadata_sha256": "229f3544b02805e0f6a12030e155d8a45fd3a4100b3291574175e6a76f20e1e1"
+      },
+      "metadata_sha256_observed": "229f3544b02805e0f6a12030e155d8a45fd3a4100b3291574175e6a76f20e1e1",
+      "metadata_fields": [
+        "Name: numpy",
+        "Version: 2.2.6",
+        "License: Copyright (c) 2005-2024, NumPy Developers.",
+        "Classifier: License :: OSI Approved :: BSD License",
+        "Project-URL: homepage, https://numpy.org",
+        "Project-URL: documentation, https://numpy.org/doc/",
+        "Project-URL: source, https://github.com/numpy/numpy",
+        "Project-URL: download, https://pypi.org/project/numpy/#files",
+        "Project-URL: tracker, https://github.com/numpy/numpy/issues",
+        "Project-URL: release notes, https://numpy.org/doc/stable/release"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "BSD-3-Clause",
+      "status": "native_bundle_review_required",
+      "reason": "root license only; wheel's bundled components need review",
+      "source_files": [
+        {
+          "name": "numpy",
+          "repo": "numpy/numpy",
+          "tag": "v2.2.6",
+          "commit": "2b686f659642080e2fc708719385de6e8be0955f",
+          "path": "LICENSE.txt",
+          "blob": "6ccec6824b651e67dc921c8a1bdb7e8ea3f0ae74",
+          "sha256": "01fb016849aa427edb1bbbbd55f91c26ca6cadb32a5b20e7f000655dd05b0760",
+          "bytes": 1543
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "packaging",
+        "version": "26.4",
+        "filename": "packaging-26.4-py3-none-any.whl",
+        "sha256": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2",
+        "metadata_sha256": "f2fe7a3440ed0e67f703ec9cf0275c9f9b27be0eae3844258606caa7b0c56d62"
+      },
+      "metadata_sha256_observed": "f2fe7a3440ed0e67f703ec9cf0275c9f9b27be0eae3844258606caa7b0c56d62",
+      "metadata_fields": [
+        "Name: packaging",
+        "Version: 26.4",
+        "License-Expression: Apache-2.0 OR BSD-2-Clause",
+        "License-File: LICENSE",
+        "License-File: LICENSE.APACHE",
+        "License-File: LICENSE.BSD",
+        "Project-URL: Documentation, https://packaging.pypa.io/",
+        "Project-URL: Source, https://github.com/pypa/packaging"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "Apache-2.0 OR BSD-2-Clause",
+      "status": "source_declaration_matched",
+      "reason": "either license explicitly offered; both texts verified",
+      "source_files": [
+        {
+          "name": "packaging",
+          "repo": "pypa/packaging",
+          "tag": "26.4",
+          "commit": "19a13d0652ab358ac6be3f069a7fb2f1b304ac73",
+          "path": "LICENSE",
+          "blob": "6f62d44e4ef733c0e713afcd2371fed7f2b3de67",
+          "sha256": "cad1ef5bd340d73e074ba614d26f7deaca5c7940c3d8c34852e65c4909686c48",
+          "bytes": 197
+        },
+        {
+          "name": "packaging-apache",
+          "repo": "pypa/packaging",
+          "tag": "26.4",
+          "commit": "19a13d0652ab358ac6be3f069a7fb2f1b304ac73",
+          "path": "LICENSE.APACHE",
+          "blob": "f433b1a53f5b830a205fd2df78e2b34974656c7b",
+          "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594",
+          "bytes": 10174
+        },
+        {
+          "name": "packaging-bsd",
+          "repo": "pypa/packaging",
+          "tag": "26.4",
+          "commit": "19a13d0652ab358ac6be3f069a7fb2f1b304ac73",
+          "path": "LICENSE.BSD",
+          "blob": "42ce7b75c92fb01a3f6ed17eea363f756b7da582",
+          "sha256": "b70e7e9b742f1cc6f948b34c16aa39ffece94196364bc88ff0d2180f0028fac5",
+          "bytes": 1344
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "regex",
+        "version": "2026.12.23",
+        "filename": "regex-2026.12.23-cp312-cp312-win_amd64.whl",
+        "sha256": "e9ec1bc6e7321f303a6230d53cf82cc384addd89f23ddcba55833a58c52dadc6",
+        "metadata_sha256": "a1dc851f6502f77b571d0a669b33a2f5baf9e8c178f4afbf659c9dccfd1ebd10"
+      },
+      "metadata_sha256_observed": "a1dc851f6502f77b571d0a669b33a2f5baf9e8c178f4afbf659c9dccfd1ebd10",
+      "metadata_fields": [
+        "Name: regex",
+        "Version: 2026.12.23",
+        "License-Expression: Apache-2.0 AND CNRI-Python",
+        "Project-URL: Homepage, https://github.com/mrabarnett/mrab-regex",
+        "License-File: LICENSE.txt"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "Apache-2.0 AND CNRI-Python",
+      "status": "native_bundle_review_required",
+      "reason": "both obligations, native wheel inventory required",
+      "source_files": [
+        {
+          "name": "regex",
+          "repo": "mrabarnett/mrab-regex",
+          "tag": "2026.12.23",
+          "commit": "686575a6041c341912b619b2e00689c877768c00",
+          "path": "LICENSE.txt",
+          "blob": "99c19cf844141395a87c34325da3a537f1e95815",
+          "sha256": "bff55ef4cdcc8c14ce259f8e8ab60e264418440d6335f4dc138273fbd506144d",
+          "bytes": 11584
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "sympy",
+        "version": "1.14.0",
+        "filename": "sympy-1.14.0-py3-none-any.whl",
+        "sha256": "e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5",
+        "metadata_sha256": "b756c2fbfd5be05ac5bdb0ebca61f55618f30f633ed92d88a5687429313a7595"
+      },
+      "metadata_sha256_observed": "b756c2fbfd5be05ac5bdb0ebca61f55618f30f633ed92d88a5687429313a7595",
+      "metadata_fields": [
+        "Name: sympy",
+        "Version: 1.14.0",
+        "Home-page: https://sympy.org",
+        "License: BSD",
+        "Project-URL: Source, https://github.com/sympy/sympy",
+        "Classifier: License :: OSI Approved :: BSD License",
+        "License-File: LICENSE",
+        "License-File: AUTHORS"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "BSD-3-Clause",
+      "status": "source_declaration_matched",
+      "reason": "root license plus other attribution notices; retain them",
+      "source_files": [
+        {
+          "name": "sympy",
+          "repo": "sympy/sympy",
+          "tag": "sympy-1.14.0",
+          "commit": "16fa855354eb7bcabd3fe10993841e03b1382692",
+          "path": "LICENSE",
+          "blob": "0744f229d697ca3ed1b1b257bfdb70e3eecf0b9e",
+          "sha256": "07a5e9819f727b4986ad2829c7a29a6320d42575f720eb24d71b7fef573a0286",
+          "bytes": 7885
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "torch",
+        "version": "2.16.0+cpu",
+        "filename": "torch-2.16.0+cpu-cp312-cp312-win_amd64.whl",
+        "sha256": "3ad05a0f6755d26f741ef6433f69e3ce22a7ccb8e2a8a9ec96d1900fa0c49be8",
+        "metadata_sha256": "596084458d0793a750ab542d0564ae2f1bb6852bba02872b1958ffed34ad6467"
+      },
+      "metadata_sha256_observed": "596084458d0793a750ab542d0564ae2f1bb6852bba02872b1958ffed34ad6467",
+      "metadata_fields": [
+        "Name: torch",
+        "Version: 2.16.0+cpu",
+        "License-Expression: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib",
+        "License-File: LICENSE",
+        "License-File: third_party/aiter/3rdparty/composable_kernel/LICENSE",
+        "License-File: third_party/aiter/LICENSE",
+        "License-File: third_party/composable_kernel/LICENSE",
+        "License-File: third_party/concurrentqueue/moodycamel/LICENSE.md",
+        "License-File: third_party/cpp-httplib/LICENSE",
+        "License-File: third_party/cpuinfo/deps/clog/LICENSE",
+        "License-File: third_party/cpuinfo/LICENSE",
+        "License-File: third_party/cudnn_frontend/LICENSE-MIT.txt",
+        "License-File: third_party/cudnn_frontend/LICENSE.txt",
+        "License-File: third_party/cudnn_frontend/python/cudnn/moe_ep/_megamoe_backend/cutedsl_src/LICENSE.Apache-2.0",
+        "License-File: third_party/cutlass/LICENSE.txt",
+        "License-File: third_party/dynolog_headers/LICENSE",
+        "License-File: third_party/fbgemm/external/asmjit/LICENSE.md",
+        "License-File: third_party/fbgemm/external/composable_kernel/LICENSE",
+        "License-File: third_party/fbgemm/external/cpuinfo/deps/clog/LICENSE",
+        "License-File: third_party/fbgemm/external/cpuinfo/LICENSE",
+        "License-File: third_party/fbgemm/external/cutlass/LICENSE.txt",
+        "License-File: third_party/fbgemm/LICENSE",
+        "License-File: third_party/flash-attention/csrc/composable_kernel/LICENSE",
+        "License-File: third_party/flash-attention/csrc/cutlass/LICENSE.txt",
+        "License-File: third_party/flash-attention/flash_attn/cute/LICENSE",
+        "License-File: third_party/flash-attention/LICENSE",
+        "License-File: third_party/flash-attention/third_party/aiter/3rdparty/composable_kernel/LICENSE",
+        "License-File: third_party/flash-attention/third_party/aiter/LICENSE",
+        "License-File: third_party/flatbuffers/LICENSE",
+        "License-File: third_party/fmt/LICENSE",
+        "License-File: third_party/FP16/LICENSE",
+        "License-File: third_party/FXdiv/LICENSE",
+        "License-File: third_party/gemmlowp/gemmlowp/LICENSE",
+        "License-File: third_party/gloo/gloo/transport/uv/LICENSE.uvw",
+        "License-File: third_party/gloo/LICENSE",
+        "License-File: third_party/ideep/LICENSE",
+        "License-File: third_party/ideep/mkl-dnn/LICENSE",
+        "License-File: third_party/ideep/mkl-dnn/third_party/ittnotify/LICENSE.BSD",
+        "License-File: third_party/ideep/mkl-dnn/third_party/opencl/LICENSE",
+        "License-File: third_party/llvm-openmp/LICENSE.txt",
+        "License-File: third_party/mimalloc/LICENSE",
+        "License-File: third_party/miniz-3.0.2/LICENSE",
+        "License-File: third_party/mslk/external/composable_kernel/LICENSE",
+        "License-File: third_party/mslk/external/cutlass/LICENSE.txt",
+        "License-File: third_party/mslk/LICENSE",
+        "License-File: third_party/mslk/mslk/attention/flash_attn/LICENSE",
+        "License-File: third_party/nccl_ep/LICENSE.txt",
+        "License-File: third_party/nccl_ep/ThirdPartyNotices.txt",
+        "License-File: third_party/nlohmann/LICENSE.MIT",
+        "License-File: third_party/NVTX/LICENSE.txt",
+        "License-File: third_party/onnx/LICENSE",
+        "License-File: third_party/perfetto/LICENSE",
+        "License-File: third_party/pocketfft/LICENSE.md",
+        "License-File: third_party/protobuf/LICENSE",
+        "License-File: third_party/psimd/LICENSE",
+        "License-File: third_party/pthreadpool/LICENSE",
+        "License-File: third_party/pybind11/LICENSE",
+        "License-File: third_party/sleef/LICENSE.txt",
+        "License-File: third_party/tensorpipe/LICENSE.txt",
+        "License-File: third_party/tensorpipe/third_party/libnop/LICENSE",
+        "License-File: third_party/tensorpipe/third_party/libuv/LICENSE",
+        "License-File: third_party/tensorpipe/third_party/libuv/LICENSE-extra",
+        "License-File: third_party/VulkanMemoryAllocator/LICENSE.txt",
+        "License-File: third_party/XNNPACK/LICENSE",
+        "License-File: torch/csrc/profiler/kineto/LICENSE",
+        "Project-URL: Homepage, https://pytorch.org",
+        "Project-URL: Repository, https://github.com/pytorch/pytorch",
+        "Project-URL: Documentation, https://pytorch.org/docs",
+        "Project-URL: Issue Tracker, https://github.com/pytorch/pytorch/issues",
+        "Project-URL: Forum, https://discuss.pytorch.org"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "BSD-3-Clause (root); multiple wheel terms",
+      "status": "native_bundle_review_required",
+      "reason": "CPU wheel declares compound expression and multiple third-party notices",
+      "source_files": [
+        {
+          "name": "torch",
+          "repo": "pytorch/pytorch",
+          "tag": "v2.16.0",
+          "commit": "27e20e8715c941909a0fabc8d9efb408936a04b1",
+          "path": "LICENSE",
+          "blob": "c23172f7aff0254e4f0f163fb2e6e355cbaec5f4",
+          "sha256": "bd018feef8825e88181c84eb7e3aa4eafb8f08a20d9fd6ef948569610c4a3e43",
+          "bytes": 3464
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "tqdm",
+        "version": "4.70.2",
+        "filename": "tqdm-4.70.2-py3-none-any.whl",
+        "sha256": "5420da0446299e28e4ffacbf567e78f76c304202c830ce2d8333284137ec592e",
+        "metadata_sha256": "b58a0f7908a7d7f3237756aca5f737864fc0ec4751ccc7dc81093853a01e6994"
+      },
+      "metadata_sha256_observed": "b58a0f7908a7d7f3237756aca5f737864fc0ec4751ccc7dc81093853a01e6994",
+      "metadata_fields": [
+        "Name: tqdm",
+        "Version: 4.70.2",
+        "License: MPL-2.0 AND MIT",
+        "Project-URL: homepage, https://tqdm.github.io",
+        "Project-URL: repository, https://github.com/tqdm/tqdm",
+        "Project-URL: changelog, https://tqdm.github.io/releases",
+        "Project-URL: wiki, https://github.com/tqdm/tqdm/wiki",
+        "License-File: LICENCE"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "MPL-2.0 AND MIT",
+      "status": "source_declaration_matched",
+      "reason": "file-level obligations, not alternative choice",
+      "source_files": [
+        {
+          "name": "tqdm",
+          "repo": "tqdm/tqdm",
+          "tag": "v4.70.2",
+          "commit": "1b236dc6329020f6bb9671ea30dc7951bb05cbe4",
+          "path": "LICENCE",
+          "blob": "194caf554f8f10ba4cac8a81b631a61d0d81f60d",
+          "sha256": "fcff87c3a47ce8028a8512aa182d4fcf0ad1c90544ee75cf9b343684cac194de",
+          "bytes": 1985
+        }
+      ]
+    },
+    {
+      "pin": {
+        "name": "transformers",
+        "version": "5.27.1",
+        "filename": "transformers-5.27.1-py3-none-any.whl",
+        "sha256": "fa82934c056b7cbec8f5db14b2a9ed6ea80ca9e61594f35e434ce208ed5f3ca8",
+        "metadata_sha256": "e8b6227af10bd335828e57c2cc0078686823328ab2b28d41593761cb43611cb2"
+      },
+      "metadata_sha256_observed": "e8b6227af10bd335828e57c2cc0078686823328ab2b28d41593761cb43611cb2",
+      "metadata_fields": [
+        "Name: transformers",
+        "Version: 5.27.1",
+        "Home-page: https://github.com/huggingface/transformers",
+        "License: Apache 2.0 License",
+        "License-File: LICENSE"
+      ],
+      "baseline": "blocked_license_review",
+      "reviewed_license": "Apache-2.0",
+      "status": "source_declaration_matched",
+      "reason": "legacy spelling matched to exact source",
+      "source_files": [
+        {
+          "name": "transformers",
+          "repo": "huggingface/transformers",
+          "tag": "v5.27.1",
+          "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+          "path": "LICENSE",
+          "blob": "68b7d66c97d66c58de883ed0c451af2b3183e6f3",
+          "sha256": "77fd4710def9ec3c0f6225800e0235f15a425abd4a8b03559127fcd782612049",
+          "bytes": 11418
+        }
+      ]
+    }
+  ]
+}
