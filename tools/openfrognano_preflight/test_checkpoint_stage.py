@@ -101,6 +101,34 @@ class CheckpointTests(unittest.TestCase):
             run_checkpoint(p, lambda: True, self.pins)
         self.assertTrue((cache/"unknown").is_dir())
 
+    def test_small_entries_first_keep_original_plan_index(self):
+        p = self.profile("size_order")
+        # Use the production ordering with a tiny threshold for the fixture.
+        # The first archive member is largest; complete the smaller members
+        # before the gate closes on the large one.
+        original = zipfile.ZipFile.open
+        allowed = True
+        def opener(self, name, *args, **kwargs):
+            nonlocal allowed
+            filename = name.filename if isinstance(name, zipfile.ZipInfo) else name
+            if filename == "bin/a.dll":
+                allowed = False
+            return original(self, name, *args, **kwargs)
+        stats = {}
+        with patch("checkpoint_stage.SMALL_ENTRY_LIMIT", 3072), patch.object(
+                zipfile.ZipFile, "open", opener):
+            with self.assertRaises(Deferred):
+                run_checkpoint(p, lambda: allowed, self.pins, stats)
+        self.assertEqual(stats["new_entries"], 2)
+        self.assertEqual(stats["new_bytes"], 3072)
+        cache = p/("runtime-checkpoints-"+fingerprint(self.pins))
+        self.assertEqual({q.name for q in cache.iterdir()}, {"00001", "00002"})
+        # Resume without the ordering override: plan indices must stay stable.
+        result = run_checkpoint(p, lambda: True, self.pins)
+        self.assertEqual(result["reused_entries"], 2)
+        self.assertEqual(result["new_entries"], 1)
+        self.assertEqual((p/"runtime-b13368/bin/a.dll").read_bytes(), b"a"*4096)
+
     def test_existing_owner_and_final_preserved(self):
         p = self.profile("owner")
         lock = p/"runtime-stage.lock"
