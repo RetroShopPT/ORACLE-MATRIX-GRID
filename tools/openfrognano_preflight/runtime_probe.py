@@ -60,9 +60,21 @@ def inventory(profile, allowed, pins=PINS):
             "archive_bytes": sum(pin.size for pin in pins)}
 
 
-def version_ok(output, revision=13368):
-    rows = re.findall(r"(?m)^\s*version:\s*(\d+)\s*(?:\([^\r\n]*\))?\s*$", output)
-    return rows == [str(revision)]
+# Immutable release tag b13368 resolves to this upstream commit.
+# The pinned Windows CLI reports the nine-character lowercase abbreviation.
+PINNED_BUILD = 13368
+PINNED_VERSION = "1.2.0-dev"
+PINNED_COMMIT = "7b923e60af99239b876f33c192b736623ab573cf"
+
+
+def version_ok(output, revision=PINNED_BUILD):
+    """Fail closed on any version/commit other than the pinned runtime."""
+    if revision != PINNED_BUILD or not isinstance(output, str) or len(output) > 32768:
+        return False
+    rows = [line.strip(" \t") for line in output.splitlines()
+            if line.lstrip(" \t").casefold().startswith("version:")]
+    expected = f"version: {PINNED_VERSION} (build {PINNED_BUILD}, commit {PINNED_COMMIT[:9]})"
+    return rows == [expected]
 
 
 _DEVICE = re.compile(r"\s*CUDA0: (?:NVIDIA )?Quadro RTX 4000 \((\d+) MiB, (\d+) MiB free\)\s*")
