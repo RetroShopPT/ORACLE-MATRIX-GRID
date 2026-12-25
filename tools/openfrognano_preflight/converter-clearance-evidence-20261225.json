@@ -1,0 +1,957 @@
+{
+  "date": "2026-12-25",
+  "scope": "public candidate package metadata only",
+  "lock_sha256": "ff79346001bfd2976dfb81632278c207e34e63661b5c725dae18406374d4712a",
+  "osv_response_sha256": "71e2577aa8675c7318b16237ddcc821189db8ea307c393743cb3ec91e9cf79c1",
+  "advisory_query_count": 29,
+  "metadata_bytes": 447260,
+  "metadata_requests": 28,
+  "elapsed_seconds": 1.687999999965541,
+  "rows": [
+    {
+      "name": "certifi",
+      "version": "2026.11.20",
+      "advisory_query_versions": [
+        "2026.11.20"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "charset-normalizer",
+      "version": "3.5.3",
+      "advisory_query_versions": [
+        "3.5.3"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "colorama",
+      "version": "0.4.6",
+      "advisory_query_versions": [
+        "0.4.6"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "review_required",
+      "license_expression": null,
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "filelock",
+      "version": "4.7.0",
+      "advisory_query_versions": [
+        "4.7.0"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "MIT",
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "fsspec",
+      "version": "2026.9.0",
+      "advisory_query_versions": [
+        "2026.9.0"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "BSD-3-Clause",
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "gguf",
+      "version": "0.19.0",
+      "advisory_query_versions": [
+        "0.19.0"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "huggingface-hub",
+      "version": "0.36.2",
+      "advisory_query_versions": [
+        "0.36.2"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "idna",
+      "version": "3.22",
+      "advisory_query_versions": [
+        "3.22"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "BSD-3-Clause",
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "jinja2",
+      "version": "3.1.6",
+      "advisory_query_versions": [
+        "3.1.6"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "review_required",
+      "license_expression": null,
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "markupsafe",
+      "version": "3.0.4",
+      "advisory_query_versions": [
+        "3.0.4"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "BSD-3-Clause",
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0",
+      "advisory_query_versions": [
+        "1.3.0"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "review_required",
+      "license_expression": null,
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "networkx",
+      "version": "3.7",
+      "advisory_query_versions": [
+        "3.7"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "BSD-3-Clause",
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "numpy",
+      "version": "2.2.6",
+      "advisory_query_versions": [
+        "2.2.6"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "review_required",
+      "license_expression": null,
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4",
+      "advisory_query_versions": [
+        "26.4"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "expression_review_required",
+      "license_expression": "Apache-2.0 OR BSD-2-Clause",
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "protobuf",
+      "version": "4.25.9",
+      "advisory_query_versions": [
+        "4.25.9"
+      ],
+      "advisory_ids": [
+        "GHSA-7gcm-g887-7qv7",
+        "PYSEC-2026-1805"
+      ],
+      "metadata_valid": true,
+      "license_status": "review_required",
+      "license_expression": null,
+      "decision": "blocked_advisory_review"
+    },
+    {
+      "name": "pyyaml",
+      "version": "6.0.5",
+      "advisory_query_versions": [
+        "6.0.5"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "regex",
+      "version": "2026.12.23",
+      "advisory_query_versions": [
+        "2026.12.23"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "expression_review_required",
+      "license_expression": "Apache-2.0 AND CNRI-Python",
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "requests",
+      "version": "2.34.2",
+      "advisory_query_versions": [
+        "2.34.2"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "safetensors",
+      "version": "0.8.0",
+      "advisory_query_versions": [
+        "0.8.0"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "sentencepiece",
+      "version": "0.2.3",
+      "advisory_query_versions": [
+        "0.2.3"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "Apache-2.0",
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "setuptools",
+      "version": "81.0.0",
+      "advisory_query_versions": [
+        "81.0.0"
+      ],
+      "advisory_ids": [
+        "GHSA-h35f-9h28-mq5c",
+        "GHSA-xmj3-9gf7-h52w",
+        "PYSEC-2026-3447"
+      ],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "MIT",
+      "decision": "blocked_advisory_review"
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0",
+      "advisory_query_versions": [
+        "1.14.0"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "review_required",
+      "license_expression": null,
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "tokenizers",
+      "version": "0.22.2",
+      "advisory_query_versions": [
+        "0.22.2"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "torch",
+      "version": "2.11.0+cpu",
+      "advisory_query_versions": [
+        "2.11.0+cpu",
+        "2.11.0"
+      ],
+      "advisory_ids": [
+        "GHSA-rrmf-rvhw-rf47"
+      ],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "blocked_advisory_review"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.2",
+      "advisory_query_versions": [
+        "4.70.2"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "review_required",
+      "license_expression": null,
+      "decision": "blocked_license_review"
+    },
+    {
+      "name": "transformers",
+      "version": "4.57.6",
+      "advisory_query_versions": [
+        "4.57.6"
+      ],
+      "advisory_ids": [
+        "GHSA-29pf-2h5f-8g72",
+        "GHSA-69w3-r845-3855",
+        "GHSA-fgcw-684q-jj6r",
+        "GHSA-p9cj-vqc4-6qf6",
+        "GHSA-x9r9-c232-4q39",
+        "GHSA-xrqw-3rrv-vx5w",
+        "PYSEC-2025-217",
+        "PYSEC-2026-2288",
+        "PYSEC-2026-2289",
+        "PYSEC-2026-2290",
+        "PYSEC-2026-3929",
+        "PYSEC-2026-4174"
+      ],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": null,
+      "decision": "blocked_advisory_review"
+    },
+    {
+      "name": "typing-extensions",
+      "version": "4.16.0",
+      "advisory_query_versions": [
+        "4.16.0"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "PSF-2.0",
+      "decision": "eligible_for_artifact_verification"
+    },
+    {
+      "name": "urllib3",
+      "version": "2.8.1",
+      "advisory_query_versions": [
+        "2.8.1"
+      ],
+      "advisory_ids": [],
+      "metadata_valid": true,
+      "license_status": "recognized_declaration",
+      "license_expression": "MIT",
+      "decision": "eligible_for_artifact_verification"
+    }
+  ],
+  "advisories": [
+    {
+      "id": "GHSA-29pf-2h5f-8g72",
+      "aliases": [
+        "CVE-2026-4372",
+        "PYSEC-2026-2289"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.3.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "038394dda41a2055e6aebaa949ba932ea4a5013ef81beaad3dd743669c3f3d57"
+    },
+    {
+      "id": "GHSA-69w3-r845-3855",
+      "aliases": [
+        "CVE-2026-1839",
+        "PYSEC-2026-2288"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.0.0rc3"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "ed6083a8bc48d1a248306fce300fb2d6afee57e9e0c411dffe54779354623288"
+    },
+    {
+      "id": "GHSA-7gcm-g887-7qv7",
+      "aliases": [
+        "CVE-2026-0994",
+        "PYSEC-2026-1805"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "protobuf",
+            "purl": "pkg:pypi/protobuf"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "6.30.0rc1"
+                },
+                {
+                  "fixed": "6.33.5"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        },
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "protobuf",
+            "purl": "pkg:pypi/protobuf"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.29.6"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "5a790a80b5afc5738edfc9943fe44930969a2b3be0e59ddd206120d0ff6d054f"
+    },
+    {
+      "id": "GHSA-fgcw-684q-jj6r",
+      "aliases": [
+        "CVE-2026-5241",
+        "PYSEC-2026-2290"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.5.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "f0db25159c602e83e93223f14c9020f939a31e7d77a085780c75e8ba802e4dc3"
+    },
+    {
+      "id": "GHSA-h35f-9h28-mq5c",
+      "aliases": [
+        "BIT-setuptools-2026-59890",
+        "CVE-2026-59890",
+        "PYSEC-2026-3447"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "setuptools",
+            "purl": "pkg:pypi/setuptools"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "83.0.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "dfc41c8f70520dcc90052b75f2bbb6120f98167dbda905c89aa04d20a1d7ee7a"
+    },
+    {
+      "id": "GHSA-p9cj-vqc4-6qf6",
+      "aliases": [
+        "CVE-2026-145808"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.25.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "fb05063574a3c5d9614d4123df46657de8fad66f25814bff0d6d6d42e589d60f"
+    },
+    {
+      "id": "GHSA-rrmf-rvhw-rf47",
+      "aliases": [
+        "BIT-pytorch-2025-3000",
+        "CVE-2025-3000",
+        "PYSEC-2025-194"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "torch",
+            "purl": "pkg:pypi/torch"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "2.13.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "2130dee6549758cbb46135cf20a34526e845d4fad60c2be5d03b6725e890256e"
+    },
+    {
+      "id": "GHSA-x9r9-c232-4q39",
+      "aliases": [
+        "CVE-2026-80047",
+        "PYSEC-2026-4174"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "4.49.0"
+                },
+                {
+                  "last_affected": "5.8.1"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "2b2c0c807dd48676d2221c0bd53605d4b671eac2530e9d5dbabf10c06b7cf541"
+    },
+    {
+      "id": "GHSA-xmj3-9gf7-h52w",
+      "aliases": [],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "setuptools",
+            "purl": "pkg:pypi/setuptools"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "38.2.2"
+                },
+                {
+                  "fixed": "84.1.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "92eb6079a8df98cc6586377d253b85ede2108f7617adfc86c0d2be12524c4e56"
+    },
+    {
+      "id": "GHSA-xrqw-3rrv-vx5w",
+      "aliases": [
+        "CVE-2026-9856",
+        "PYSEC-2026-3929"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.10.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "69d4bde72ec283c28e68b63c8beaec2b26e5f66f2d92266642fe5e0121bd58d5"
+    },
+    {
+      "id": "PYSEC-2025-217",
+      "aliases": [
+        "CVE-2025-14929"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "last_affected": "5.0.0-rc0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "3adf5df151de0a18f3feadfd2650ba305d3f237118ed1b132f2e842257b1e49d"
+    },
+    {
+      "id": "PYSEC-2026-1805",
+      "aliases": [
+        "CVE-2026-0994",
+        "GHSA-7gcm-g887-7qv7"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "protobuf",
+            "purl": "pkg:pypi/protobuf"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.29.6"
+                },
+                {
+                  "introduced": "6.30.0rc1"
+                },
+                {
+                  "fixed": "6.33.5"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "c571b5f7c7790dc10f9d5dfeb008b428e63e68cf105c49ddcbd9a123d4e26bd2"
+    },
+    {
+      "id": "PYSEC-2026-2288",
+      "aliases": [
+        "CVE-2026-1839",
+        "GHSA-69w3-r845-3855"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.0.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "0bd5fbb352408d200b6c825b238bebc01f9343eb5248b26d1b1f586f18304d0f"
+    },
+    {
+      "id": "PYSEC-2026-2289",
+      "aliases": [
+        "CVE-2026-4372",
+        "GHSA-29pf-2h5f-8g72"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.3.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "eae41fcaa0e12808b9c66dd26291e5f09b6d87fbfb92f5741cc79d5afeef5c0c"
+    },
+    {
+      "id": "PYSEC-2026-2290",
+      "aliases": [
+        "CVE-2026-5241",
+        "GHSA-fgcw-684q-jj6r"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "last_affected": "5.2.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "4f31cb8878a67adbdbac2e70b5820ec7e77e39847ba89069dd050f40e28ce260"
+    },
+    {
+      "id": "PYSEC-2026-3447",
+      "aliases": [
+        "BIT-setuptools-2026-59890",
+        "CVE-2026-59890",
+        "GHSA-h35f-9h28-mq5c"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "setuptools",
+            "purl": "pkg:pypi/setuptools"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "83.0.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "e1c11dec8038932a21d576c16fe50d09e3a87540c114f6d280576a7027d3e055"
+    },
+    {
+      "id": "PYSEC-2026-3929",
+      "aliases": [
+        "CVE-2026-9856",
+        "GHSA-xrqw-3rrv-vx5w"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "0"
+                },
+                {
+                  "fixed": "5.10.0"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "f26041b6f2fa23a42b5fe0c07f5275fc50c17259af4579a1af845736bd6197bb"
+    },
+    {
+      "id": "PYSEC-2026-4174",
+      "aliases": [
+        "CVE-2026-80047",
+        "GHSA-x9r9-c232-4q39"
+      ],
+      "withdrawn": null,
+      "affected": [
+        {
+          "package": {
+            "ecosystem": "PyPI",
+            "name": "transformers",
+            "purl": "pkg:pypi/transformers"
+          },
+          "ranges": [
+            {
+              "events": [
+                {
+                  "introduced": "4.49.0"
+                },
+                {
+                  "last_affected": "5.8.1"
+                }
+              ],
+              "type": "ECOSYSTEM"
+            }
+          ]
+        }
+      ],
+      "sha256": "8ed3a78f944a7c1319923a47c7be3ad8f437617b49b8147fcbfafed817ed8f80"
+    }
+  ],
+  "wheel_downloaded": false,
+  "installed": false
+}
