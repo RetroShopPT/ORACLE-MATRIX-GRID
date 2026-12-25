@@ -73,3 +73,14 @@ that resources remain free during all execution. The worker's resource checks
 still apply. Next: review the candidate against real isolated transport/recovery
 and an identified useful allowlisted task; any active gate or operational
 policy change requires explicit operator approval and a documented rollback.
+
+## Separate unchanged eligible path
+
+`python -B bench_normal_claim.py baseline.py candidate.py` alternates order over
+six independent-host paired batches of 900 eligible flows each (identical
+normal path, no recovery steps). Medians 1.524 s and 1.386 s respectively;
+individual baseline samples 1.310–2.201 s and candidate 1.132–1.895 s.
+Substantial run-to-run variance overlaps; no reliable normal latency gain or
+regression is established. This is CPU-only in-memory protocol timing, not
+Windows transport or Morpheus performance. Quality/lease correctness is the
+reason to consider the candidate, not these noisy timings.
