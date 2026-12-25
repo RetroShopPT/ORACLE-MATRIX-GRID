@@ -4,6 +4,8 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+import source_bytes
 from source_bytes import verify_set, verify_official, inspect_metadata, same_open_identity
 
 DATA = {"small.json": b'{"a":1}', "model.safetensors": b"0123456789"}
@@ -32,8 +34,6 @@ class SourceBytesTest(unittest.TestCase):
                 ticks = [0]
                 def allowed():
                     ticks[0] += 1
-                    if case == "change_after_file" and ticks[0] == 6:
-                        (root/"model.safetensors").write_bytes(b"0123456788")
                     return case != "gate_before" and not (case == "gate_during" and ticks[0] > 4)
                 if case == "same_size_git": (root/"small.json").write_bytes(b'{"a":2}')
                 if case == "same_size_sha": (root/"model.safetensors").write_bytes(b"0123456788")
@@ -48,11 +48,70 @@ class SourceBytesTest(unittest.TestCase):
                 if case == "hardlink": os.link(root/"small.json", Path(tmp)/"outside")
                 expected = case == "valid"
                 old += baseline(root,pins) == expected
-                try: verify_set(root,pins,allowed); result=True
+                real_verify=source_bytes.verify_file
+                def mutate_after_file(*args):
+                    count=real_verify(*args)
+                    if case == "change_after_file" and args[1]=="model.safetensors":
+                        (root/"model.safetensors").write_bytes(b"0123456788")
+                    return count
+                try:
+                    with patch("source_bytes.verify_file",side_effect=mutate_after_file):
+                        verify_set(root,pins,allowed)
+                    result=True
                 except (ValueError,OSError): result=False
                 self.assertEqual(result,expected)
                 new += result == expected; total += 1
         print(f"source snapshot: baseline={old}/{total} candidate={new}/{total}")
+    @unittest.skipUnless(os.name=="nt","native Windows sharing test")
+    def test_native_guard_denies_rewrite_and_rename(self):
+        from source_bytes import source_guard
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); setup(root)
+            path=root/"model.safetensors"
+            with source_guard(root,PINS,lambda:True):
+                self.assertEqual(path.read_bytes(),DATA[path.name])
+                with self.assertRaises(OSError): path.write_bytes(b"0123456788")
+                with self.assertRaises(OSError): path.rename(root/"other")
+                with self.assertRaises(OSError): path.unlink()
+                with self.assertRaises(OSError): root.rename(root.with_name(root.name+"-other"))
+            path.write_bytes(b"0123456788")
+            self.assertEqual(path.read_bytes(),b"0123456788")
+
+    @unittest.skipUnless(os.name=="nt","native Windows sharing test")
+    def test_existing_writer_and_partial_acquisition_release(self):
+        from source_bytes import source_guard
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); setup(root)
+            # Sorted model first, small second: failing second must unwind first.
+            with (root/"small.json").open("r+b"):
+                with self.assertRaises(OSError):
+                    with source_guard(root,PINS,lambda:True): self.fail("writer admitted")
+                (root/"model.safetensors").write_bytes(DATA["model.safetensors"])
+            with source_guard(root,PINS,lambda:True):
+                self.assertEqual((root/"small.json").read_bytes(),DATA["small.json"])
+
+    @unittest.skipUnless(os.name=="nt","native Windows sharing test")
+    def test_same_size_and_restored_mtime_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); setup(root)
+            path=root/"model.safetensors"; original=path.stat()
+            actual=source_bytes.verify_file
+            def change(*args):
+                result=actual(*args)
+                if args[1]==path.name:
+                    path.write_bytes(b"0123456788")
+                    os.utime(path,ns=(original.st_atime_ns,original.st_mtime_ns))
+                return result
+            with patch("source_bytes.verify_file",side_effect=change):
+                with self.assertRaises(OSError):
+                    verify_set(root,PINS,lambda:True)
+            self.assertEqual(path.read_bytes(),DATA[path.name])
+
+    def test_guard_rejects_traversal_before_open(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                verify_set(Path(tmp),{"../outside":PINS["small.json"]},lambda:True)
+
     def test_cross_api_windows_ctime(self):
         from types import SimpleNamespace
         value = dict(st_dev=1, st_ino=2, st_size=3, st_mtime_ns=4, st_ctime_ns=5,
