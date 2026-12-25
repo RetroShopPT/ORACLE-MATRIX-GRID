@@ -1,0 +1,13 @@
+# OpenFrogNano: metadata-only converter dependency lock — 25 Dec 2026
+
+Scope: Windows AMD64 CPython 3.12.16; official llama.cpp commit `7b923e60af99239b876f33c192b736623ab573cf`. The two upstream converter requirement files and gguf-py project metadata were read at that commit. Chosen roots further pin NumPy 2.2.6, GGUF 0.19.0 (the source tree also carries gguf-py), and CPU-only torch 2.11.0+cpu. These are experimental choices, not a change to the stable environment.
+
+* Actual metadata-only run: 28 wheel identities with SHA-256 and separately SHA-256-bound PEP 658 METADATA, 56 requests / 21,806,611 bytes / 9.953 s. No wheel bodies or model weights downloaded.
+* Independent pip-vendored packaging verification on Windows: 28/28 compatible wheel tags, 42 active root/dependency constraint checks, 852 marker decisions compared to actual environment, 0 mismatches; no missing or orphan packages. This validates declared dependencies only, not import/runtime behavior.
+* Controlled six-case fixture (same names and sizes): simplified name+size comparator 1/6 correct, strict wheel/metadata hash and identity check 6/6. 64/64 regression groups Windows (1.048 s), 60/60 independent Python (0.073 s). This is validation accuracy, not model accuracy or inference latency.
+
+Torch comes only from the official CPU index, exact wheel and SHA; every other wheel comes from PyPI, not a mixed index. Resolver is intentionally bounded (8 versions/package, 180 branches, 150 requests and 80 MiB metadata), excludes yanked/pre-release builds and rejects absent metadata digests, direct transitive URLs and incompatible wheel/Python tags. It is not a general package solver. Exact wheel choice among same-version builds, index changes, optional imports and compatibility still need staged verification.
+
+Reproduce with `python converter_lock.py > converter-lock-metadata-20261225T09.json` using the stated target, then `python verify_converter_lock_20261225T09.py` against the published compact wheel pins (UTF-8). The verifier is deliberately independent of the resolver's constraint traversal. Mutable upstream indexes may select newer versions; use the immutable published wheel pins, not a new unreviewed resolution. Before any install, verify actual downloaded wheel SHA-256 and embedded METADATA against the pins, review licenses/advisories, use an isolated venv, offline exact hash-locked install, pip check, imports, and synthetic conversion/quantization. Gates and resource ownership must be acquired first. No model evaluation, corpus admission, inferred learning, production change or promotion.
+
+Local lock SHA-256 (compact UTF-8 bytes): `ff79346001bfd2976dfb81632278c207e34e63661b5c725dae18406374d4712a`.
