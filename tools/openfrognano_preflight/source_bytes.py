@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import stat
+from contextlib import contextmanager, ExitStack
 
 from source_lineage import PINS, REVISIONS
 
@@ -40,10 +41,14 @@ def same_open_identity(path_stat, handle_stat, windows=None):
         a, b = a[:4] + a[5:], b[:4] + b[5:]
     return a == b
 
+def valid_name(name):
+    return (isinstance(name, str) and bool(name) and Path(name).name == name
+            and "/" not in name and "\\" not in name and ":" not in name
+            and name not in {".", ".."})
+
 def verify_file(root, name, pin, allowed):
     require(allowed(), "gate")
-    require(name and Path(name).name == name and "/" not in name and "\\" not in name and ":" not in name
-            and name not in {".", ".."}, "filename")
+    require(valid_name(name), "filename")
     size, alg, expected = pin
     require(type(size) is int and size >= 0 and alg in {"sha256", "git-blob-sha1"}, "pin")
     root = Path(root)
@@ -73,8 +78,72 @@ def verify_file(root, name, pin, allowed):
     require(total == size and h.hexdigest() == expected, "digest")
     return total
 
+@contextmanager
+def windows_read_guard(path, directory=False):
+    """Keep a Win32 handle denying WRITE and DELETE sharing until exit.
+
+    No privileges, global locks, or service changes. Windows rejects an
+    incompatible existing open or writable mapping. Not a post-close seal.
+    """
+    import ctypes
+    from ctypes import wintypes
+    require(os.name == "nt", "windows_guard_unavailable")
+    k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    create = k32.CreateFileW
+    create.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       wintypes.LPVOID, wintypes.DWORD, wintypes.DWORD,
+                       wintypes.HANDLE]
+    create.restype = wintypes.HANDLE
+    close = k32.CloseHandle
+    close.argtypes = [wintypes.HANDLE]
+    close.restype = wintypes.BOOL
+    GENERIC_READ, FILE_READ_ATTRIBUTES = 0x80000000, 0x80
+    FILE_SHARE_READ, FILE_SHARE_WRITE, OPEN_EXISTING = 1, 2, 3
+    OPEN_REPARSE_POINT, BACKUP_SEMANTICS = 0x00200000, 0x02000000
+    plain_stat(path, directory=directory)
+    # Directory metadata may be written by unrelated legitimate processes;
+    # only deny deletion/rename here. Every input file denies both.
+    access = FILE_READ_ATTRIBUTES if directory else GENERIC_READ
+    sharing = FILE_SHARE_READ | (FILE_SHARE_WRITE if directory else 0)
+    flags = OPEN_REPARSE_POINT | (BACKUP_SEMANTICS if directory else 0)
+    handle = create(str(path.absolute()), access, sharing, None, OPEN_EXISTING, flags, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        # Keep the existing reparse/type/nlink policy, even for a raced open.
+        plain_stat(path, directory=directory)
+        yield
+    finally:
+        if not close(handle):
+            raise ctypes.WinError(ctypes.get_last_error())
+
+@contextmanager
+def source_guard(root, pins, allowed):
+    """On Windows, hold all declared inputs for the complete verification.
+
+    Other platforms retain the previous stat/hash verification and need
+    cooperative external writer exclusion. No guarantee after context exit.
+    """
+    root = Path(root)
+    require(all(valid_name(n) for n in pins), "filename")
+    require(allowed(), "gate")
+    with ExitStack() as stack:
+        if os.name == "nt":
+            stack.enter_context(windows_read_guard(root, directory=True))
+            require(set(p.name for p in root.iterdir()) == set(pins), "snapshot_members")
+            for name in sorted(pins):
+                require(allowed(), "gate")
+                stack.enter_context(windows_read_guard(root / name))
+        require(allowed(), "gate")
+        yield
+
 def verify_set(root, pins, allowed):
-    """Exact flat directory; inputs are not treated as executable content."""
+    """Exact flat directory; keep Windows deny-write handles through the scan."""
+    with source_guard(root, pins, allowed):
+        return _verify_set(root, pins, allowed)
+
+def _verify_set(root, pins, allowed):
+    """Existing streaming digest and metadata checks, under the source guard."""
     require(allowed(), "gate")
     root = Path(root)
     before = plain_stat(root, directory=True)
