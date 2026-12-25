@@ -1,0 +1,316 @@
+{
+  "baseline": {
+    "calls": {
+      "added_tokens_decoder": {
+        "body_sha256": "f8c7071947aa486be3d7d13d6a497095f7c3090f485cc2f9c7450de4f03b144f",
+        "owner": "PreTrainedTokenizerFast",
+        "shape_ok": true
+      },
+      "config_dict": {
+        "body_sha256": "5882146c572beec19e3fde9e58711bf89a1d6aeb3fc9fcfd95797bda4c70b7aa",
+        "owner": "PretrainedConfig",
+        "shape_ok": true
+      },
+      "config_load": {
+        "body_sha256": "ef6cf85aa3fcd5beec37c764ae7471719985ef6e49bd25e87631996599774dbf",
+        "owner": "AutoConfig",
+        "shape_ok": true
+      },
+      "decode": {
+        "body_sha256": "849e5b7280369da401eb82a89c67692a7b424296001bab4ed7eaf8d379144144",
+        "owner": "PreTrainedTokenizerBase",
+        "shape_ok": true
+      },
+      "encode_default": {
+        "add_special_tokens_default": true,
+        "body_sha256": "71a4fd3cef6840c839ee282790dbab1d9d79ba85282558eb9c1beeb86b66daf2",
+        "owner": "PreTrainedTokenizerBase",
+        "shape_ok": true
+      },
+      "encode_no_special": {
+        "body_sha256": "71a4fd3cef6840c839ee282790dbab1d9d79ba85282558eb9c1beeb86b66daf2",
+        "owner": "PreTrainedTokenizerBase",
+        "shape_ok": true
+      },
+      "get_added_vocab": {
+        "body_sha256": "cb64bca8fb972c7a4855eb035d6c53dd51d2229614226003976adde77bbaa7e7",
+        "owner": "PreTrainedTokenizerFast",
+        "shape_ok": true
+      },
+      "get_vocab": {
+        "body_sha256": "d3a37d7060129811272929afc228c957b189b110aa32b8fec54913c6a8a392b1",
+        "owner": "PreTrainedTokenizerFast",
+        "shape_ok": true
+      },
+      "tokenizer_load": {
+        "body_sha256": "c61e94d7df3ff34b97c72c918337dab228e2807a281a648c687feb871a8b361d",
+        "owner": "AutoTokenizer",
+        "shape_ok": true
+      },
+      "vocab": {
+        "body_sha256": "c602b7c312d9bfea470a5485dd5f17bc1021f36e2d5405783b2c3916c0044994",
+        "owner": "PreTrainedTokenizerFast",
+        "shape_ok": true
+      }
+    },
+    "config_class_for_shape": "PretrainedConfig",
+    "config_registered": false,
+    "tokenizer_class": "Qwen2TokenizerFast",
+    "tokenizer_mro": [
+      "Qwen2TokenizerFast",
+      "PreTrainedTokenizerFast",
+      "PreTrainedTokenizerBase",
+      "SpecialTokensMixin",
+      "PushToHubMixin"
+    ]
+  },
+  "candidate": {
+    "calls": {
+      "added_tokens_decoder": {
+        "body_sha256": "f8c7071947aa486be3d7d13d6a497095f7c3090f485cc2f9c7450de4f03b144f",
+        "owner": "TokenizersBackend",
+        "shape_ok": true
+      },
+      "config_dict": {
+        "body_sha256": "f679d15d227d8407a7d516fa4162b5cb7d4157a53f1e5b4e6066abfcc358b54c",
+        "owner": "PreTrainedConfig",
+        "shape_ok": true
+      },
+      "config_load": {
+        "body_sha256": "60a6a101d0226a5893580fda8282b07c93fc4c28955c99666af6fa4c589f94cc",
+        "owner": "AutoConfig",
+        "shape_ok": true
+      },
+      "decode": {
+        "body_sha256": "f0e8ab92e72040c85a7044f6bd8a1482f78a91f2405a2859035eb6263273c2bf",
+        "owner": "PreTrainedTokenizerBase",
+        "shape_ok": true
+      },
+      "encode_default": {
+        "add_special_tokens_default": true,
+        "body_sha256": "a22c9e4ea97becb8fe6f73d64bf649a28fb36b10d884f2cf6e8bc6f1113eb60a",
+        "owner": "PreTrainedTokenizerBase",
+        "shape_ok": true
+      },
+      "encode_no_special": {
+        "body_sha256": "a22c9e4ea97becb8fe6f73d64bf649a28fb36b10d884f2cf6e8bc6f1113eb60a",
+        "owner": "PreTrainedTokenizerBase",
+        "shape_ok": true
+      },
+      "get_added_vocab": {
+        "body_sha256": "cb64bca8fb972c7a4855eb035d6c53dd51d2229614226003976adde77bbaa7e7",
+        "owner": "TokenizersBackend",
+        "shape_ok": true
+      },
+      "get_vocab": {
+        "body_sha256": "d3a37d7060129811272929afc228c957b189b110aa32b8fec54913c6a8a392b1",
+        "owner": "TokenizersBackend",
+        "shape_ok": true
+      },
+      "tokenizer_load": {
+        "body_sha256": "64912b24ba75f637b7c4681b09503abd1889859335f5a215fcd4a9d1c5645f1f",
+        "owner": "AutoTokenizer",
+        "shape_ok": true
+      },
+      "vocab": {
+        "body_sha256": "c602b7c312d9bfea470a5485dd5f17bc1021f36e2d5405783b2c3916c0044994",
+        "owner": "TokenizersBackend",
+        "shape_ok": true
+      }
+    },
+    "config_class_for_shape": "Qwen3_5Config",
+    "config_registered": true,
+    "tokenizer_class": "Qwen3_5Tokenizer",
+    "tokenizer_mro": [
+      "Qwen3_5Tokenizer",
+      "TokenizersBackend",
+      "PreTrainedTokenizerBase",
+      "PushToHubMixin"
+    ]
+  },
+  "comparison": {
+    "all_shapes_proven": true,
+    "changed_method_bodies": [
+      "config_dict",
+      "config_load",
+      "decode",
+      "encode_default",
+      "encode_no_special",
+      "tokenizer_load"
+    ],
+    "naive_available": true,
+    "reasons": [
+      "tokenizer_class_changed",
+      "config_registered_changed",
+      "method_body_changed"
+    ],
+    "requires_runtime_review": true,
+    "static_equivalence_claim_allowed": false
+  },
+  "conversion_executed": false,
+  "converter": {
+    "class": "Qwen3_5TextModel",
+    "config_fallback_present": true,
+    "mro": [
+      "Qwen3_5TextModel",
+      "_Qwen35MRopeMixin",
+      "_LinearAttentionVReorderBase",
+      "Qwen3NextModel",
+      "_QwenMtpMixin",
+      "Qwen2MoeModel",
+      "TextModel",
+      "ModelBase"
+    ],
+    "owners": {
+      "_set_vocab_gpt2": "TextModel",
+      "get_vocab_base": "TextModel",
+      "get_vocab_base_pre": "TextModel",
+      "load_hparams": "ModelBase",
+      "set_vocab": "TextModel"
+    }
+  },
+  "fetch_seconds": 5.06787,
+  "installation_approved": false,
+  "metadata": {
+    "architecture": "Qwen3_5ForConditionalGeneration",
+    "auto_map": false,
+    "declared_tokenizer": "Qwen2Tokenizer",
+    "model_type": "qwen3_5",
+    "vocab_size": 248320
+  },
+  "metadata_files": 2,
+  "metadata_pins": {
+    "config.json": "02fc3eac773194d1c84debd73c90e5245f27e462",
+    "tokenizer_config.json": "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1"
+  },
+  "model_evaluated": false,
+  "model_revision": "6d2660ad59487fbbef8dcf4d04ddcfb427e0f2af",
+  "scope": "Qwen3_5TextModel text tokenizer/config source contract; no wheel, torch, protobuf, mmproj or runtime proof",
+  "source_bytes": 1232082,
+  "source_files": 16,
+  "source_pins": {
+    "llama_base": {
+      "commit": "7b923e60af99239b876f33c192b736623ab573cf",
+      "git_blob_sha1": "fd644cb37cdfffffba74c431cd554170bbc2daa7",
+      "path": "conversion/base.py",
+      "repo": "ggml-org/llama.cpp"
+    },
+    "llama_qwen": {
+      "commit": "7b923e60af99239b876f33c192b736623ab573cf",
+      "git_blob_sha1": "c48f43a367678cb990e460678498001c69e2418c",
+      "path": "conversion/qwen.py",
+      "repo": "ggml-org/llama.cpp"
+    },
+    "new_auto": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "1041b941fc3ad96aaa1802acab4f2178a60a7337",
+      "path": "src/transformers/models/auto/tokenization_auto.py",
+      "repo": "huggingface/transformers"
+    },
+    "new_backend": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "fc2b02f78309baffbc9588bef333d0b50676fbfc",
+      "path": "src/transformers/tokenization_utils_tokenizers.py",
+      "repo": "huggingface/transformers"
+    },
+    "new_base": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "f8f203643cf0881bf709cc6e6a39dde575e535ed",
+      "path": "src/transformers/tokenization_utils_base.py",
+      "repo": "huggingface/transformers"
+    },
+    "new_config": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "5bf4951a7d59e475dc68897ccba7fc2881491129",
+      "path": "src/transformers/models/qwen3_5/configuration_qwen3_5.py",
+      "repo": "huggingface/transformers"
+    },
+    "new_config_auto": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "328c5d789a780cf977c296d5d643fa8116649a27",
+      "path": "src/transformers/models/auto/configuration_auto.py",
+      "repo": "huggingface/transformers"
+    },
+    "new_config_base": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "30b0c47b031aa81acbdd7aa46ac297aad7d11efd",
+      "path": "src/transformers/configuration_utils.py",
+      "repo": "huggingface/transformers"
+    },
+    "new_config_mapping": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "c7d95a1ad4bd8e430fcc527af484888a595b9244",
+      "path": "src/transformers/models/auto/auto_mappings.py",
+      "repo": "huggingface/transformers"
+    },
+    "new_tokenizer": {
+      "commit": "7c10499824af65dad91c0f7e0122ab6282d5994c",
+      "git_blob_sha1": "28049a4deb4c5fa42f00bc2e5c4a56ca2a689aef",
+      "path": "src/transformers/models/qwen3_5/tokenization_qwen3_5.py",
+      "repo": "huggingface/transformers"
+    },
+    "old_auto": {
+      "commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "git_blob_sha1": "163aba1cb12753ec7f9e487347b2a604df35fb28",
+      "path": "src/transformers/models/auto/tokenization_auto.py",
+      "repo": "huggingface/transformers"
+    },
+    "old_backend": {
+      "commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "git_blob_sha1": "fe4873d61b378410c90db80b4b19094f3c6ab292",
+      "path": "src/transformers/tokenization_utils_fast.py",
+      "repo": "huggingface/transformers"
+    },
+    "old_base": {
+      "commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "git_blob_sha1": "2dbbe296aa22c87e7dc4c13d1e1ccd4de390c6f0",
+      "path": "src/transformers/tokenization_utils_base.py",
+      "repo": "huggingface/transformers"
+    },
+    "old_config_auto": {
+      "commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "git_blob_sha1": "f6a12e7cef986fb837abbfee0cc81b64b7148b50",
+      "path": "src/transformers/models/auto/configuration_auto.py",
+      "repo": "huggingface/transformers"
+    },
+    "old_config_base": {
+      "commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "git_blob_sha1": "126b683e672dfd2cafceaf4cd7054a324f313d52",
+      "path": "src/transformers/configuration_utils.py",
+      "repo": "huggingface/transformers"
+    },
+    "old_tokenizer": {
+      "commit": "753d61104116eefc8ffc977327b441ee0c8d599f",
+      "git_blob_sha1": "dda8123c7d6b255e94c906024e644439ef3f2aea",
+      "path": "src/transformers/models/qwen2/tokenization_qwen2_fast.py",
+      "repo": "huggingface/transformers"
+    }
+  },
+  "static_seconds": 0.436247,
+  "weights_downloaded": false,
+  "regressions": {
+    "windows": {
+      "tests": 11,
+      "passed": 11,
+      "seconds": 0.01
+    },
+    "independent": {
+      "tests": 11,
+      "passed": 11,
+      "seconds": 0.034
+    },
+    "prior_suite_independent": {
+      "tests": 84,
+      "passed": 81,
+      "skipped": 3,
+      "seconds": 0.314
+    },
+    "synthetic_mutations": {
+      "count": 64,
+      "baseline_correct": 33,
+      "candidate_correct": 64,
+      "baseline_missed_review": 31,
+      "candidate_missed_review": 0
+    }
+  }
+}
