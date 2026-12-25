@@ -64,7 +64,7 @@ class RuntimeProbeTest(unittest.TestCase):
                     "Available devices:\n  (none)\n", ok+ok]:
             with self.subTest(bad=bad):
                 self.assertRaises(ValueError, device_result, bad)
-        self.assertTrue(version_ok("version: 13368 (abcdef)\n"))
+        self.assertTrue(version_ok("version: 1.2.0-dev (build 13368, commit 7b923e60a)\n"))
         for bad in ["version: 13367 (abcdef)", "init: 13368",
                     "version: 13368\nversion: 13368"]:
             self.assertFalse(version_ok(bad))
@@ -86,7 +86,7 @@ class RuntimeProbeTest(unittest.TestCase):
             self.assertEqual(kw["cwd"], self.runtime)
             self.assertEqual(kw["stdin"], subprocess.DEVNULL)
             calls.append(args[1])
-            out = "version: 13368 (abcdef)\n" if args[1]=="--version" else "Available devices:\n  CUDA0: Quadro RTX 4000 (7996 MiB, 7200 MiB free)\n"
+            out = "version: 1.2.0-dev (build 13368, commit 7b923e60a)\n" if args[1]=="--version" else "Available devices:\n  CUDA0: Quadro RTX 4000 (7996 MiB, 7200 MiB free)\n"
             return subprocess.CompletedProcess(args, 0, out)
         self.assertEqual(probe(self.runtime, lambda: True, lease, run)["device"], "CUDA0")
         self.assertFalse(active)
