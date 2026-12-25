@@ -104,6 +104,18 @@ def save_entry(cache, target, archive, info, expected, allowed):
     return target/"payload"
 
 
+SMALL_ENTRY_LIMIT = 64 * 1024**2
+
+
+def entry_order(files):
+    """Complete small entries first; immutable plan indices identify checkpoints."""
+    def key(item):
+        index, (_, info, _) = item
+        large = info.file_size > SMALL_ENTRY_LIMIT
+        return (large, info.file_size if large else index, index)
+    return sorted(enumerate(files), key=key)
+
+
 def run_checkpoint(profile, allowed, pins=PINS, stats=None):
     profile = Path(profile).resolve(strict=True)
     lock = profile/"runtime-stage.lock"
@@ -141,7 +153,7 @@ def run_checkpoint(profile, allowed, pins=PINS, stats=None):
             if any(p.name not in names for p in cache.iterdir()):
                 raise ValueError("unexpected checkpoint cache entry")
             payloads = []
-            for index, (archive, info, parts) in enumerate(files):
+            for index, (archive, info, parts) in entry_order(files):
                 must_allow(allowed)
                 entry = cache/f"{index:05d}"
                 expected = expected_record(identity, index, info, parts)
