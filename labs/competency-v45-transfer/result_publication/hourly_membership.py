@@ -1,0 +1,206 @@
+"""Experimental closed-hour reconstruction; read-only, no publication or scheduler.
+
+Use only on a trusted, quiescent runs directory under the caller's existing
+coordination policy. No global snapshot or protection from hostile writers.
+An incomplete scan raises ScanError: do not publish partial counters.
+"""
+import collections
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+import stat
+
+
+class ScanError(RuntimeError):
+    """Sanitized failure category (no report content or absolute path)."""
+
+
+def _plain(st):
+    # Reject symlinks, including Windows junctions/reparse points.
+    return not (stat.S_ISLNK(st.st_mode) or
+                getattr(st, "st_file_attributes", 0) & 0x400)
+
+
+def _identity(st):
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+
+def _pairs(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError("duplicate key")
+        result[key] = value
+    return result
+
+
+def _invalid_constant(_):
+    raise ValueError("nonfinite JSON constant")
+
+
+def _float(value):
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("nonfinite JSON number")
+    return number
+
+
+def _stamp(value):
+    if type(value) in (int, float):
+        if type(value) is float and not math.isfinite(value):
+            raise ValueError("nonfinite timestamp")
+        return dt.datetime.fromtimestamp(value, dt.timezone.utc)
+    if type(value) is not str:
+        raise ValueError("invalid timestamp type")
+    stamp = dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if stamp.tzinfo is None or stamp.utcoffset() is None:
+        raise ValueError("timezone required")
+    return stamp.astimezone(dt.timezone.utc)
+
+
+def _read_report(path, before, limit):
+    if not _plain(before) or not stat.S_ISREG(before.st_mode):
+        raise ScanError("nonregular_report")
+    if before.st_size > limit:
+        raise ScanError("byte_limit")
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
+    # The file is expected regular; avoid blocking on a swapped POSIX FIFO.
+    flags |= getattr(os, "O_NONBLOCK", 0)
+    with os.fdopen(os.open(path, flags), "rb") as f:
+        opened = os.fstat(f.fileno())
+        if not stat.S_ISREG(opened.st_mode) or _identity(opened) != _identity(before):
+            raise ScanError("report_changed")
+        payload = f.read(limit + 1)
+        if len(payload) > limit:
+            raise ScanError("byte_limit")
+        if _identity(os.fstat(f.fileno())) != _identity(before):
+            raise ScanError("report_changed")
+    after = path.lstat()
+    if not _plain(after) or _identity(after) != _identity(before) or len(payload) != before.st_size:
+        raise ScanError("report_changed")
+    return payload
+
+
+def _record(obj, name, payload, scores, domains):
+    domain = obj["domain"]
+    if type(domain) is not str or not domain:
+        raise ValueError("domain required")
+    for key in ("train_presentations", "optimizer_updates"):
+        value = obj.get(key)
+        if value is not None and (type(value) is not int or value < 0):
+            raise ValueError("invalid count")
+    for key in ("accepted_experimental", "adapter_saved", "promoted"):
+        value = obj.get(key)
+        if value is not None and type(value) is not bool:
+            raise ValueError("invalid flag")
+    score_groups = obj.get("scores", {})
+    if not isinstance(score_groups, dict):
+        raise ValueError("invalid scores")
+    for split in ("validation", "test"):
+        group = score_groups.get(split, {})
+        if not isinstance(group, dict):
+            raise ValueError("invalid score group")
+        for key in ("total", "baseline", "candidate", "regressions"):
+            value = group.get(key)
+            if value is not None:
+                if type(value) is not int or value < 0:
+                    raise ValueError("invalid score count")
+                scores[f"{split}_{key}"] += value
+    domains[domain] += 1
+    row = {k: obj.get(k) for k in (
+        "observed_at", "domain", "evaluation_scope", "train_presentations",
+        "optimizer_updates", "accepted_experimental", "adapter_saved", "promoted",
+        "batch_split_sha256")}
+    row.update(run=name, report_sha256=hashlib.sha256(payload).hexdigest())
+    return row
+
+
+def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1024,
+              max_total_bytes=512*1024*1024):
+    """Select by recorded event time, never mtime. Return only after full scan.
+
+    Every immediate child consumes an entry budget. All report bytes, even
+    outside the hour, consume a byte budget. Missing reports are counted as
+    unfinished, not assumed zero training. Distinct directory names are
+    distinct run records; no claim of deduplicated examples or updates.
+    Invalid timestamp/JSON, I/O, link, mutation, or limit aborts the scan.
+    """
+    if (not isinstance(start, dt.datetime) or not isinstance(end, dt.datetime)
+            or start.utcoffset() != dt.timedelta(0) or end.utcoffset() != dt.timedelta(0)
+            or start.minute or start.second or start.microsecond
+            or end-start != dt.timedelta(hours=1)):
+        raise ValueError("one UTC-aligned hour required")
+    if any(type(n) is not int or n <= 0 for n in
+           (max_entries, max_report_bytes, max_total_bytes)):
+        raise ValueError("positive integer limits required")
+    reports = []
+    scores = collections.Counter()
+    domains = collections.Counter()
+    entries = scanned = unfinished = total_bytes = 0
+    try:
+        root_before = runs.lstat()
+        if not _plain(root_before) or not stat.S_ISDIR(root_before.st_mode):
+            raise ScanError("nonregular_root")
+        with os.scandir(runs) as listing:
+            for entry in listing:
+                child = runs / entry.name
+                entries += 1
+                if entries > max_entries:
+                    raise ScanError("entry_limit")
+                child_before = child.lstat()
+                if not _plain(child_before):
+                    raise ScanError("linked_entry")
+                if not stat.S_ISDIR(child_before.st_mode):
+                    continue
+                path = child / "report.json"
+                try:
+                    before = path.lstat()
+                except FileNotFoundError:
+                    unfinished += 1
+                else:
+                    remaining = min(max_report_bytes, max_total_bytes-total_bytes)
+                    payload = _read_report(path, before, remaining)
+                    scanned += 1
+                    total_bytes += len(payload)
+                    obj = json.loads(payload, object_pairs_hook=_pairs,
+                                     parse_constant=_invalid_constant, parse_float=_float)
+                    if type(obj) is not dict:
+                        raise ValueError("report must be object")
+                    value = obj["observed_at"]
+                    timestamp = _stamp(value)
+                    # datetime rounds epoch floats to microseconds. For membership
+                    # use the original epoch value at the exact hour boundary.
+                    inside = (start.timestamp() <= value < end.timestamp()
+                              if type(value) in (int, float) else start <= timestamp < end)
+                    if inside:
+                        reports.append((timestamp, child.name,
+                                        _record(obj, child.name, payload, scores, domains)))
+                child_after = child.lstat()
+                if not _plain(child_after) or _identity(child_after) != _identity(child_before):
+                    raise ScanError("directory_changed")
+        root_after = runs.lstat()
+        if not _plain(root_after) or _identity(root_after) != _identity(root_before):
+            raise ScanError("directory_changed")
+    except ScanError:
+        raise
+    except OSError:
+        raise ScanError("io_error") from None
+    except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
+        raise ScanError("invalid_report") from None
+
+    reports.sort(key=lambda r: (r[0], r[1]))
+    rows = [r[2] for r in reports]
+    windows = {
+        "reports": len(rows),
+        "presentations": sum(x["train_presentations"] or 0 for x in rows),
+        "optimizer_updates": sum(x["optimizer_updates"] or 0 for x in rows),
+        "accepted": sum(x["accepted_experimental"] is True for x in rows),
+        "saved": sum(x["adapter_saved"] is True for x in rows),
+        "promoted": sum(x["promoted"] is True for x in rows),
+    }
+    return {"reports": rows, "windows": windows, "domains": dict(domains),
+            "scores": dict(scores), "errors": 0, "unfinished": unfinished,
+            "scanned_reports": scanned, "scanned_bytes": total_bytes,
+            "entries": entries, "scan_completed": True}

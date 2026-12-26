@@ -1,0 +1,93 @@
+{
+  "environment": {
+    "arch": "x86_64",
+    "grid_node": false,
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "expected_membership_and_payload_hashes_sha256": "cf1cdc0bc319f33275821496dc6d9c931bb9ab85fb0fdc8a468c8d223319a542",
+  "reports_per_fixture": 512,
+  "rounds": 21,
+  "scenarios": {
+    "normal": {
+      "candidate": {
+        "errors": 0,
+        "expected": 48,
+        "matched": 48,
+        "p50_ms": 50.346,
+        "p95_ms": 116.378,
+        "scanned_bytes": 248831,
+        "scanned_reports": 512,
+        "unexpected": 0,
+        "unfinished": 4,
+        "windows": {
+          "accepted": 0,
+          "optimizer_updates": 1920,
+          "presentations": 3840,
+          "promoted": 0,
+          "reports": 48,
+          "saved": 0
+        },
+        "wrong_digest": 0
+      },
+      "reference": {
+        "errors": 0,
+        "expected": 48,
+        "matched": 48,
+        "p50_ms": 17.872,
+        "p95_ms": 24.531,
+        "unexpected": 0,
+        "windows": {
+          "accepted": 0,
+          "optimizer_updates": 1920,
+          "presentations": 3840,
+          "promoted": 0,
+          "reports": 48,
+          "saved": 0
+        },
+        "wrong_digest": 0
+      }
+    },
+    "restored_mtimes": {
+      "candidate": {
+        "errors": 0,
+        "expected": 48,
+        "matched": 48,
+        "p50_ms": 48.138,
+        "p95_ms": 81.187,
+        "scanned_bytes": 248831,
+        "scanned_reports": 512,
+        "unexpected": 0,
+        "unfinished": 4,
+        "windows": {
+          "accepted": 0,
+          "optimizer_updates": 1920,
+          "presentations": 3840,
+          "promoted": 0,
+          "reports": 48,
+          "saved": 0
+        },
+        "wrong_digest": 0
+      },
+      "reference": {
+        "errors": 0,
+        "expected": 48,
+        "matched": 16,
+        "p50_ms": 14.249,
+        "p95_ms": 21.191,
+        "unexpected": 0,
+        "windows": {
+          "accepted": 0,
+          "optimizer_updates": 640,
+          "presentations": 1280,
+          "promoted": 0,
+          "reports": 16,
+          "saved": 0
+        },
+        "wrong_digest": 0
+      }
+    }
+  },
+  "scope": "synthetic CPU filesystem selection+aggregation, warm file cache",
+  "unfinished_per_fixture": 4
+}
