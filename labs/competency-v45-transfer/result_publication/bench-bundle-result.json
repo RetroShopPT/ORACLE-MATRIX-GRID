@@ -1,0 +1,46 @@
+{
+  "artifact_bytes": [
+    8227,
+    16611,
+    33037
+  ],
+  "comparison": {
+    "baseline": {
+      "cold_exact": 24,
+      "cold_latency": {
+        "count": 24,
+        "p50_ms": 126.061,
+        "p95_ms": 264.449
+      },
+      "existing_artifacts_preserved": 24,
+      "interruption_cases": 24,
+      "retry_latency": {
+        "count": 24,
+        "p50_ms": 114.579,
+        "p95_ms": 168.198
+      },
+      "safe_completed_retries": 0
+    },
+    "candidate": {
+      "cold_exact": 24,
+      "cold_latency": {
+        "count": 24,
+        "p50_ms": 175.782,
+        "p95_ms": 279.176
+      },
+      "existing_artifacts_preserved": 24,
+      "interruption_cases": 24,
+      "retry_latency": {
+        "count": 24,
+        "p50_ms": 106.528,
+        "p95_ms": 221.266
+      },
+      "safe_completed_retries": 24
+    }
+  },
+  "plan_bytes": 58075,
+  "plan_only_interruption_recovered": true,
+  "python": "3.12.16",
+  "scope": "local process exit; not host restart or power loss",
+  "synthetic_only": true
+}
