@@ -1,0 +1,10 @@
+# Preflight verificável — 26/12/2026
+
+Retoma da mesma hipótese V45, sem gerar outro holdout nem repetir treino.
+
+- Causa verificável no executor privado anterior: uma constante SHA-256 tinha 63 em vez de 64 caracteres. A avaliação anterior parou antes de chegar a esse controlo. Foi copiado um novo perfil com os mesmos artefactos congelados e corrigido apenas o pin, a partir do digest observado no ficheiro. Todos os pins estáticos foram verificados; os artefactos originais ficaram intactos.
+- Uma tentativa real de inferência no segundo perfil foi adiada por PermissionError (errno 13) ao obter um lease existente. A margem de VRAM era suficiente na amostra prévia, mas isto não demonstra qual lease estava ocupado, não prova problema de ACL, nem autoriza contornar o lock. Zero pares reais concluídos, sem carregar modelo.
+- Hipótese de engenharia: validar pins estáticos antes de disputar leases e identificar a etapa de aquisição sem divulgar caminhos; confirmar os mesmos pins novamente sob ownership. Mantém a aquisição não bloqueante já existente, desempilha os leases parcialmente adquiridos em caso de falha e não interfere com a política de produção.
+- Baseline em fixture sintética de hash truncado: 2 aquisições antes da rejeição. Candidato: 0 aquisições antes da mesma rejeição. Não confundir contagem de leases evitados com velocidade de inferência.
+- 9/9 grupos de regressão do preflight em Windows e 9/9 em ambiente independente x86_64, incluindo contenção real através de lock nativo isolado e nova aquisição após libertação. Os 6/6 grupos do avaliador emparelhado também passaram em Windows; nenhuma regressão observada no escopo. A alteração experimental do executor tem sintaxe e três pins verificados localmente, mas ainda não foi executada como inferência.
+- Próximo passo: no ciclo elegível, repetir uma tentativa com os mesmos artefactos congelados e o novo preflight; registar a categoria de lease se falhar, sem alterar locks, prioridades ou cadências. Não publicar os artefactos de avaliação, o executor privado ou dados de configuração. Não promover modelos nem fundir esta PR.
