@@ -1,0 +1,106 @@
+{
+  "actual_control_completed": true,
+  "adapter_loaded": false,
+  "batch_size": 4,
+  "chat_marginals": {
+    "baseline": {
+      "chat_payload": 8,
+      "chat_terminal": 0
+    },
+    "candidate": {
+      "chat_payload": 0,
+      "chat_terminal": 8
+    }
+  },
+  "chat_terminal_transitions": {
+    "baseline_only": 0,
+    "candidate_only": 0,
+    "exact_prefix_transition": 8,
+    "neither": 0,
+    "prefix_diverged": 0
+  },
+  "experimental_eos": [
+    151643,
+    151645
+  ],
+  "greedy": true,
+  "independent_regression": {
+    "failed": 0,
+    "native_windows": false,
+    "passed": 77
+  },
+  "lease_acquired": true,
+  "legacy_eos": [
+    151643
+  ],
+  "max_new_tokens": 16,
+  "metadata_pins_verified": true,
+  "model_family": "Qwen2.5-Coder-1.5B-Instruct",
+  "model_load_ms": 7844.652,
+  "model_revision": "83c0546c452cd88e9908dcfa0968418d5e3da467",
+  "next": "independent competency transfer and regression under existing gates before any production proposal",
+  "pair_wall_seconds": 19.339,
+  "paired_controls": 8,
+  "peak_allocated_bytes": 1679822336,
+  "peak_reserved_bytes": 2531262464,
+  "prior_candidate_repeated": false,
+  "prior_holdout_loaded": false,
+  "production_changed": false,
+  "promoted": false,
+  "quantization": "NF4 double quant fp16; same prepared base instance",
+  "scope": "real local paired base-only literal controls; no model learning or transfer evaluation",
+  "scores": {
+    "baseline_correct": 0,
+    "baseline_incomplete": 8,
+    "candidate_correct": 8,
+    "candidate_incomplete": 0,
+    "gains": 8,
+    "regressions": 0
+  },
+  "tested_source_sha256": {
+    "completion_diagnostics.py": "957ad8c6809ac9e09ee1f1eb83b2f7ba3f523e12ff97722a1a3e197c3e5a84c8",
+    "diagnostic_pairs.py": "bcbefb8cabd358d8e7141a9f27fc420b07cc015916f1f22e0726ff5a0e128c73",
+    "frozen_transfer.py": "577a771a5f24c35f690349f32b2c07fff8b7ffa5d01a919762e7cf4eb9c306eb",
+    "keyed_pairs.py": "e782c06af90d9f7684d17a2b5cc80f67eef78edf3a87d48e2391df5779b2036d",
+    "paired_run.py": "989125b5f13683c3d07c6c8fe0a384bda27d5bf4a3a03a71f06827dcb2769d68",
+    "preflight.py": "8b61aa5cdbf10dc5620b7da009ef1497091cf38786698274cec3e169a7965200",
+    "terminal_control_pairs.py": "412636ada12c000f2951618f08eb80b14d3c1ca65edadac550d8cff1e559db56",
+    "token_contract.py": "de6fddccac0eace1926af1457fc825fd7bf36347acde8211f3a077b1e42fb045"
+  },
+  "timing": {
+    "baseline": {
+      "aggregate_tokens_per_second": 13.773,
+      "batches": 2,
+      "first_decode_step_batch_ms": {
+        "p50": 360.982,
+        "p95": 435.18,
+        "p99": 435.18
+      },
+      "output_tokens": 56,
+      "total_batch_ms": {
+        "p50": 1972.306,
+        "p95": 2093.63,
+        "p99": 2093.63
+      }
+    },
+    "candidate": {
+      "aggregate_tokens_per_second": 12.789,
+      "batches": 2,
+      "first_decode_step_batch_ms": {
+        "p50": 353.549,
+        "p95": 356.125,
+        "p99": 356.125
+      },
+      "output_tokens": 40,
+      "total_batch_ms": {
+        "p50": 1547.58,
+        "p95": 1580.076,
+        "p99": 1580.076
+      }
+    }
+  },
+  "timing_scope": "local generation batch; first decode step is not client TTFT; two batches per arm",
+  "training": false,
+  "weight_size_mtime_unchanged": true,
+  "weights_full_sha_verified": false
+}
