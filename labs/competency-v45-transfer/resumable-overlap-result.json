@@ -1,0 +1,38 @@
+{
+  "clearance": false,
+  "disk_fsync_included": false,
+  "environment": {
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "exact_set_identical": true,
+  "interruption_after_rows": 8192,
+  "model_evaluated": false,
+  "model_promoted": false,
+  "ms_including_restart": {
+    "candidate": {
+      "p50": 157.666996,
+      "p95": 184.274985
+    },
+    "parent": {
+      "p50": 268.373192,
+      "p95": 299.970048
+    }
+  },
+  "numeric_set_identical": true,
+  "production_changed": false,
+  "real_process_exit_fixture": true,
+  "receipt_serialization_included": true,
+  "regressions_failed": 0,
+  "regressions_passed": 107,
+  "rejected": 80,
+  "rounds_per_arm": 15,
+  "rows_processed_including_abandoned": {
+    "candidate": 12000,
+    "parent": 20192
+  },
+  "synthetic_only": true,
+  "synthetic_rows": 12000,
+  "training": false
+}
