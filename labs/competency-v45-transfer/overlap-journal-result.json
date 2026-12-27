@@ -1,0 +1,37 @@
+{
+  "baseline_invalid_rejected": 0,
+  "candidate_invalid_rejected": 7,
+  "cases": 8,
+  "clearance": false,
+  "invalid_journals": 7,
+  "model_evaluated": false,
+  "ms_per_eight_cases": {
+    "baseline": {
+      "p50": 2.305626,
+      "p95": 3.407347
+    },
+    "candidate": {
+      "p50": 0.265064,
+      "p95": 0.54081
+    }
+  },
+  "ms_valid_journal": {
+    "baseline": {
+      "p50": 0.257611,
+      "p95": 0.408524
+    },
+    "candidate": {
+      "p50": 0.055604,
+      "p95": 0.174281
+    }
+  },
+  "new_tests": 8,
+  "platform": "Linux x86_64",
+  "production_changed": false,
+  "python": "3.12.16",
+  "regression_passed": 30,
+  "rounds": 120,
+  "synthetic_only": true,
+  "valid_journals": 1,
+  "valid_preserved": true
+}
