@@ -1,0 +1,116 @@
+{
+  "actual_NTFS_verified": false,
+  "actual_model_evaluated": false,
+  "actual_report_schema_verified": false,
+  "base_commit": "c6f0ddb5ddb3e2fde678650ec45eb2d3e12a2a8e",
+  "baseline_before_edit": {
+    "enumeration": {
+      "baseline": {
+        "invalid_accepted": 1800,
+        "invalid_rejected": 0,
+        "valid_accepted": 601,
+        "valid_rejected": 0
+      }
+    },
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_manifest_sha256": "76aa3274f6400fe55d129e3be15e242a5d4e73fe350c79c4ae500c7b44a61ec9",
+    "hypothesis": "paired outcome counts must be feasible per report before aggregation",
+    "rounds": 7,
+    "scan_witnesses": {
+      "baseline": {
+        "accepted": 28
+      }
+    },
+    "scenarios": {
+      "one_hour": {
+        "baseline": {
+          "exact_members": 64,
+          "exact_rounds": 7,
+          "p50_ms": 91.218,
+          "p95_ms": 112.097
+        }
+      },
+      "six_hours": {
+        "baseline": {
+          "exact_members": 384,
+          "exact_rounds": 7,
+          "p50_ms": 114.857,
+          "p95_ms": 176.116
+        }
+      }
+    }
+  },
+  "comparison": {
+    "enumeration": {
+      "baseline": {
+        "invalid_accepted": 1800,
+        "invalid_rejected": 0,
+        "valid_accepted": 601,
+        "valid_rejected": 0
+      },
+      "candidate": {
+        "invalid_accepted": 0,
+        "invalid_rejected": 1800,
+        "valid_accepted": 601,
+        "valid_rejected": 0
+      }
+    },
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_manifest_sha256": "76aa3274f6400fe55d129e3be15e242a5d4e73fe350c79c4ae500c7b44a61ec9",
+    "hypothesis": "paired outcome counts must be feasible per report before aggregation",
+    "rounds": 21,
+    "scan_witnesses": {
+      "baseline": {
+        "accepted": 28
+      },
+      "candidate": {
+        "invalid_report": 28
+      }
+    },
+    "scenarios": {
+      "one_hour": {
+        "baseline": {
+          "exact_members": 64,
+          "exact_rounds": 21,
+          "p50_ms": 155.985,
+          "p95_ms": 287.541
+        },
+        "candidate": {
+          "exact_members": 64,
+          "exact_rounds": 21,
+          "p50_ms": 162.839,
+          "p95_ms": 258.677
+        }
+      },
+      "six_hours": {
+        "baseline": {
+          "exact_members": 384,
+          "exact_rounds": 21,
+          "p50_ms": 124.472,
+          "p95_ms": 176.845
+        },
+        "candidate": {
+          "exact_members": 384,
+          "exact_rounds": 21,
+          "p50_ms": 144.383,
+          "p95_ms": 450.909
+        }
+      }
+    }
+  },
+  "new_tests": 8,
+  "paired_contract_blob": "9e935284d4c47303a0cf570547a87ed6c12e7dc8",
+  "parent_tests": 74,
+  "tests_failed": 0,
+  "tests_passed": 82
+}
