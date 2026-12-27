@@ -1,0 +1,295 @@
+{
+  "actual_NTFS_verified": false,
+  "actual_driver_integration": false,
+  "actual_host_restart_verified": false,
+  "actual_model_training_or_evaluation": false,
+  "base_commit": "2b9b91a21def5a53a40bdf526f263598e6d07952",
+  "baseline_before_edit": {
+    "baseline_sha256": "a6aa9ceca302662e24b99f1eae70ffaeeec09138f6a4eea126d1d819c1330eec",
+    "checks": {
+      "baseline": {
+        "reparse_audit": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_feedback": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_hour": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_hours": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_plan": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_plans": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_root": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "replacement_during_adoption": {
+          "accepted": true,
+          "anchor_unchanged": true,
+          "conflicting_feedback_preserved": true,
+          "error_type": null,
+          "later_artifacts_created": 2,
+          "reported_hour": "created",
+          "safe": false,
+          "swap_count": 1
+        }
+      }
+    },
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "performance": {
+      "complete_replay": {
+        "baseline": {
+          "count": 7,
+          "exact": 7,
+          "p50_ms": 3.739,
+          "p95_ms": 6.207,
+          "unchanged": 7
+        }
+      },
+      "partial_resume": {
+        "baseline": {
+          "count": 7,
+          "exact": 7,
+          "p50_ms": 5.769,
+          "p95_ms": 8.505,
+          "unchanged": 7
+        }
+      }
+    },
+    "rounds": 7
+  },
+  "comparison": {
+    "baseline_sha256": "a6aa9ceca302662e24b99f1eae70ffaeeec09138f6a4eea126d1d819c1330eec",
+    "checks": {
+      "baseline": {
+        "reparse_audit": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_feedback": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_hour": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_hours": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_plan": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_plans": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "reparse_root": {
+          "accepted": true,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": null,
+          "reported_hour": "adopted",
+          "safe": false,
+          "stat_flags_simulated": true
+        },
+        "replacement_during_adoption": {
+          "accepted": true,
+          "anchor_unchanged": true,
+          "conflicting_feedback_preserved": true,
+          "error_type": null,
+          "later_artifacts_created": 2,
+          "reported_hour": "created",
+          "safe": false,
+          "swap_count": 1
+        }
+      },
+      "candidate": {
+        "reparse_audit": {
+          "accepted": false,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": "Conflict",
+          "safe": true,
+          "stat_flags_simulated": true
+        },
+        "reparse_feedback": {
+          "accepted": false,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": "Conflict",
+          "safe": true,
+          "stat_flags_simulated": true
+        },
+        "reparse_hour": {
+          "accepted": false,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": "Conflict",
+          "safe": true,
+          "stat_flags_simulated": true
+        },
+        "reparse_hours": {
+          "accepted": false,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": "ValueError",
+          "safe": true,
+          "stat_flags_simulated": true
+        },
+        "reparse_plan": {
+          "accepted": false,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": "Conflict",
+          "safe": true,
+          "stat_flags_simulated": true
+        },
+        "reparse_plans": {
+          "accepted": false,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": "ValueError",
+          "safe": true,
+          "stat_flags_simulated": true
+        },
+        "reparse_root": {
+          "accepted": false,
+          "bytes_and_mtime_unchanged": true,
+          "error_type": "ValueError",
+          "safe": true,
+          "stat_flags_simulated": true
+        },
+        "replacement_during_adoption": {
+          "accepted": false,
+          "anchor_unchanged": true,
+          "conflicting_feedback_preserved": true,
+          "error_type": "Conflict",
+          "later_artifacts_created": 0,
+          "safe": true,
+          "swap_count": 1
+        }
+      }
+    },
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "performance": {
+      "complete_replay": {
+        "baseline": {
+          "count": 41,
+          "exact": 41,
+          "p50_ms": 3.291,
+          "p95_ms": 5.195,
+          "unchanged": 41
+        },
+        "candidate": {
+          "count": 41,
+          "exact": 41,
+          "p50_ms": 3.366,
+          "p95_ms": 6.407,
+          "unchanged": 41
+        }
+      },
+      "partial_resume": {
+        "baseline": {
+          "count": 41,
+          "exact": 41,
+          "p50_ms": 3.29,
+          "p95_ms": 6.755,
+          "unchanged": 41
+        },
+        "candidate": {
+          "count": 41,
+          "exact": 41,
+          "p50_ms": 3.424,
+          "p95_ms": 6.243,
+          "unchanged": 41
+        }
+      }
+    },
+    "rounds": 41
+  },
+  "production_changed": false,
+  "schema": 1,
+  "synthetic_only": true,
+  "tests": {
+    "all_race_repeats_passed": true,
+    "failed_final": 0,
+    "initial_staging_import_errors_corrected": true,
+    "new": 9,
+    "parent": 65,
+    "passed": 74,
+    "race_groups_per_repeat": 2,
+    "separate_repeated_race_test_runs": 12
+  },
+  "windows_reparse_attributes_simulated": true
+}
