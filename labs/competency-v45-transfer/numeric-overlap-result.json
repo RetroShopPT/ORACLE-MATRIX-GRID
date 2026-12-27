@@ -1,0 +1,45 @@
+{
+  "clearance": false,
+  "compiled_c_reference_cases": 1348,
+  "counts": {
+    "baseline": {
+      "correct": 60,
+      "detected": 20,
+      "false_accept": 60,
+      "false_reject": 0
+    },
+    "candidate": {
+      "correct": 120,
+      "detected": 80,
+      "false_accept": 0,
+      "false_reject": 0
+    }
+  },
+  "environment": {
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "known_overlap": 80,
+  "model_evaluated": false,
+  "model_promoted": false,
+  "ms_per_same_scan": {
+    "baseline": {
+      "p50": 0.07986,
+      "p95": 0.196986
+    },
+    "candidate": {
+      "p50": 1.013444,
+      "p95": 1.827179
+    }
+  },
+  "production_changed": false,
+  "reference_mismatches": 0,
+  "reference_scope": "C11 unsigned 16-bit ADD carry versus Python, not M68K or ARM64 native",
+  "regressions_failed": 0,
+  "regressions_passed": 96,
+  "rounds_per_arm": 120,
+  "synthetic_candidates": 120,
+  "synthetic_records": 120,
+  "training": false
+}
