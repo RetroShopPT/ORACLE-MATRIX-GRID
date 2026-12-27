@@ -20,7 +20,7 @@ de erro da PR anterior.
 - Mesmas cinco exceções sintéticas, todas EACCES, com pontos de execução
   diferentes: referência sem mapa 0/4 fases identificadas; complemento 4/4;
   o caso não mapeado continua desconhecido.
-- 120 pares alternados: P50/P95 por cinco registos em benchmark.json.
+- 120 pares alternados: P50/P95 por cinco registos em lease-phase-evidence-result.json.
   O custo adicional é de diagnóstico, não aceleração.
 - 91/91 testes de regressão na árvore experimental, incluindo seis novos;
   wrapper anterior testado com `LeaseUnavailable.__context__`. Sem retentativa
