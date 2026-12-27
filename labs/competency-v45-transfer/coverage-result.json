@@ -1,0 +1,1 @@
+{"cases": 6, "correct": {"baseline": 1, "candidate": 6}, "ms_per_suite": {"baseline": {"p50": 0.0532335, "p95": 0.100264}, "candidate": {"p50": 0.160106, "p95": 0.275821}}, "rounds": 120, "scope": "synthetic tip aggregation only; baseline omits validation; no scanner speed or model quality claim"}
