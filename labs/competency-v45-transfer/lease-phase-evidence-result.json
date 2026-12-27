@@ -1,0 +1,24 @@
+{
+  "baseline_mapped": 0,
+  "candidate_mapped": 4,
+  "cases": 5,
+  "model_evaluated": false,
+  "ms_per_five": {
+    "baseline": {
+      "p50": 0.00038,
+      "p95": 0.000521
+    },
+    "candidate": {
+      "p50": 0.009399,
+      "p95": 0.014973
+    }
+  },
+  "new_tests": 6,
+  "platform": "Linux x86_64",
+  "production_changed": false,
+  "python": "3.12.16",
+  "regression_passed": 91,
+  "rounds": 120,
+  "scope": "synthetic tracebacks, not native lock contention or inference",
+  "unknown_preserved": 1
+}
