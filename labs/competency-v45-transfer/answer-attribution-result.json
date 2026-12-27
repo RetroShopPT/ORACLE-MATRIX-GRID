@@ -1,0 +1,62 @@
+{
+  "actual_parent_comparison": {
+    "parent_source_sha256": "412636ada12c000f2951618f08eb80b14d3c1ca65edadac550d8cff1e559db56",
+    "rounds_per_arm": 160,
+    "same_84_pairs_ms": {
+      "candidate": {
+        "p50": 2.758074,
+        "p95": 4.874673
+      },
+      "parent": {
+        "p50": 2.929612,
+        "p95": 5.34514
+      }
+    },
+    "same_legacy_fields": true
+  },
+  "ambiguous_histories": 2,
+  "attribution": {
+    "execute": {
+      "exact_prefix_correct": 2,
+      "exact_prefix_incorrect": 2,
+      "other_both_correct": 2,
+      "other_gain": 10,
+      "other_neither_correct": 22,
+      "other_regression": 4
+    },
+    "translate": {
+      "exact_prefix_correct": 2,
+      "exact_prefix_incorrect": 2,
+      "other_both_correct": 2,
+      "other_gain": 10,
+      "other_neither_correct": 22,
+      "other_regression": 4
+    }
+  },
+  "compiled_c_reference_cases": 324,
+  "holdout": false,
+  "machine": "x86_64",
+  "model_evaluated": false,
+  "model_promoted": false,
+  "ms_per_same_synthetic_batch": {
+    "False": {
+      "p50": 3.093098,
+      "p95": 5.755899
+    },
+    "True": {
+      "p50": 3.073538,
+      "p95": 6.294408
+    }
+  },
+  "old_fields_identical": true,
+  "pairs": 84,
+  "production_changed": false,
+  "reference_mismatches": 0,
+  "reference_scope": "public ADD.W unsigned carry fixtures; C vs subtraction inequality, not native M68K or ARM64",
+  "regressions_failed": 0,
+  "regressions_passed": 85,
+  "rounds": 160,
+  "runtime": "3.12.16",
+  "system": "Linux",
+  "training": false
+}

@@ -14,7 +14,7 @@ CATEGORIES = ("exact_prefix_transition", "prefix_diverged", "baseline_only",
 
 def run_terminal_control_pairs(rows, generate_keyed, check, *, legacy_eos,
                                chat_eos, pad_id, budget, special_ids, decode,
-                               batch_size=4, paired=False):
+                               batch_size=4, paired=False, answer_attribution=False):
     """Baseline uses legacy EOS; candidate adds exactly the qualified chat ID.
 
     Every pair is correlated using tickets from submission. With paired=False
@@ -24,6 +24,10 @@ def run_terminal_control_pairs(rows, generate_keyed, check, *, legacy_eos,
     determinism of the underlying model. The caller must separately qualify
     the tokenizer and keep model, sampling, prompts and runtime fixed.
     """
+    # Opt-in only: split exact token-prefix observations by the same strict
+    # expected-answer scorer. Never reclassify the incomplete baseline.
+    if type(answer_attribution) is not bool or answer_attribution and paired is not True:
+        raise ValueError("answer attribution requires paired diagnostics")
     if type(paired) is not bool or type(rows) not in (tuple, list):
         raise ValueError("invalid configuration")
     if not 1 <= len(rows) <= 256 or type(budget) is not int or not 1 <= budget <= 512:
@@ -49,6 +53,9 @@ def run_terminal_control_pairs(rows, generate_keyed, check, *, legacy_eos,
     counts = Counts({f: expected[f] for f in FAMILIES})
     marginals = {arm: {"chat_payload": 0, "chat_terminal": 0} for arm in eos}
     partitions = {f: {c: 0 for c in CATEGORIES} for f in FAMILIES}
+    attribution = {f: dict(exact_prefix_correct=0, exact_prefix_incorrect=0,
+        other_gain=0, other_regression=0, other_both_correct=0,
+        other_neither_correct=0) for f in FAMILIES}
     generate = ordered_keyed_generator(generate_keyed)
     pending = {}
     cursor = {arm: 0 for arm in eos}
@@ -76,7 +83,8 @@ def run_terminal_control_pairs(rows, generate_keyed, check, *, legacy_eos,
                           else tuple(payload) if arm=="candidate" and stopped else None)
                 clean = prefix is not None and set(prefix).isdisjoint(controls)
                 k = start + offset
-                current = (arm, seen if arm=="baseline" else stopped, prefix, clean)
+                correct = (evidence["complete"] and evidence["text"].strip() == row["answer"]) if answer_attribution else None
+                current = (arm, seen if arm=="baseline" else stopped, prefix, clean, correct)
                 if k not in pending:
                     pending[k] = current
                 else:
@@ -93,6 +101,23 @@ def run_terminal_control_pairs(rows, generate_keyed, check, *, legacy_eos,
                     else:
                         label = "neither"
                     partitions[row["family"]][label] += 1
+                    if answer_attribution:
+                        if label == "exact_prefix_transition":
+                            # An exact clean prefix with chat in baseline payload
+                            # is incomplete in baseline, complete in candidate.
+                            # Only a correct candidate is a strict-answer gain.
+                            if b[4] or not c[3]:
+                                raise ValueError("inconsistent exact transition")
+                            outcome = "exact_prefix_correct" if c[4] else "exact_prefix_incorrect"
+                        elif b[4] and c[4]:
+                            outcome = "other_both_correct"
+                        elif b[4]:
+                            outcome = "other_regression"
+                        elif c[4]:
+                            outcome = "other_gain"
+                        else:
+                            outcome = "other_neither_correct"
+                        attribution[row["family"]][outcome] += 1
             output.append(evidence)
             tokens += n
         cursor[arm] += len(group)
@@ -107,4 +132,18 @@ def run_terminal_control_pairs(rows, generate_keyed, check, *, legacy_eos,
         if any(sum(partitions[f].values()) != expected[f] for f in FAMILIES):
             raise ValueError("incomplete transition partition")
         result["chat_terminal_transitions"] = partitions
+    if answer_attribution:
+        for f, a in attribution.items():
+            n = expected[f]
+            exact = a["exact_prefix_correct"] + a["exact_prefix_incorrect"]
+            if sum(a.values()) != n or exact != partitions[f]["exact_prefix_transition"]:
+                raise ValueError("incomplete answer attribution")
+            if n:
+                score = result["scores"][f]
+                if (score["gains"] != a["exact_prefix_correct"] + a["other_gain"]
+                        or score["regressions"] != a["other_regression"]
+                        or score["baseline"] != a["other_both_correct"] + a["other_regression"]
+                        or score["candidate"] != a["other_both_correct"] + a["other_gain"] + a["exact_prefix_correct"]):
+                    raise ValueError("answer attribution disagrees with strict scoring")
+        result["answer_attribution"] = attribution
     return result
