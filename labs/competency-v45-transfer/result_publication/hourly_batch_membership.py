@@ -12,7 +12,7 @@ import os
 import stat
 
 from hourly_membership import (ScanError, scan_hour, _plain, _identity,
-    _read_report, _pairs, _invalid_constant, _float, _stamp, _record, _ScoreCoverage, _payload_repetition)
+    _read_report, _entry_names, _pairs, _invalid_constant, _float, _stamp, _record, _ScoreCoverage, _payload_repetition)
 
 
 def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024,
@@ -75,50 +75,52 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
         root_before = runs.lstat()
         if not _plain(root_before) or not stat.S_ISDIR(root_before.st_mode):
             raise ScanError("nonregular_root")
-        with os.scandir(runs) as listing:
-            for entry in listing:
-                child = runs / entry.name
-                entries += 1
-                if entries > max_entries:
-                    raise ScanError("entry_limit")
-                child_before = child.lstat()
-                if not _plain(child_before):
-                    raise ScanError("linked_entry")
-                if not stat.S_ISDIR(child_before.st_mode):
-                    continue
-                path = child / "report.json"
-                try:
-                    before = path.lstat()
-                except FileNotFoundError:
-                    unfinished += 1
+        names = _entry_names(runs, max_entries)
+        for name in names:
+            child = runs / name
+            entries += 1
+            if entries > max_entries:
+                raise ScanError("entry_limit")
+            child_before = child.lstat()
+            if not _plain(child_before):
+                raise ScanError("linked_entry")
+            if not stat.S_ISDIR(child_before.st_mode):
+                continue
+            path = child / "report.json"
+            try:
+                before = path.lstat()
+            except FileNotFoundError:
+                unfinished += 1
+            else:
+                remaining = min(max_report_bytes, max_total_bytes-total_bytes)
+                payload = _read_report(path, before, remaining)
+                scanned += 1
+                total_bytes += len(payload)
+                obj = json.loads(payload, object_pairs_hook=_pairs,
+                                 parse_constant=_invalid_constant, parse_float=_float)
+                if type(obj) is not dict:
+                    raise ValueError("report must be object")
+                value = obj["observed_at"]
+                timestamp = _stamp(value)
+                # Select from sorted disjoint intervals; numeric
+                # values keep their original submicrosecond boundary.
+                if type(value) in (int, float):
+                    i = bisect.bisect_right(epoch_starts, value) - 1
+                    hour = hours[i] if i >= 0 and value < epoch_ends[i] else None
                 else:
-                    remaining = min(max_report_bytes, max_total_bytes-total_bytes)
-                    payload = _read_report(path, before, remaining)
-                    scanned += 1
-                    total_bytes += len(payload)
-                    obj = json.loads(payload, object_pairs_hook=_pairs,
-                                     parse_constant=_invalid_constant, parse_float=_float)
-                    if type(obj) is not dict:
-                        raise ValueError("report must be object")
-                    value = obj["observed_at"]
-                    timestamp = _stamp(value)
-                    # Select from sorted disjoint intervals; numeric
-                    # values keep their original submicrosecond boundary.
-                    if type(value) in (int, float):
-                        i = bisect.bisect_right(epoch_starts, value) - 1
-                        hour = hours[i] if i >= 0 and value < epoch_ends[i] else None
-                    else:
-                        hour = timestamp.replace(minute=0, second=0, microsecond=0)
-                        if hour not in reports:
-                            hour = None
-                    if hour is not None:
-                        reports[hour].append((timestamp, child.name,
-                            _record(obj, child.name, payload, scores[hour], domains[hour], coverage[hour])))
-                child_after = child.lstat()
-                if not _plain(child_after) or _identity(child_after) != _identity(child_before):
-                    raise ScanError("directory_changed")
+                    hour = timestamp.replace(minute=0, second=0, microsecond=0)
+                    if hour not in reports:
+                        hour = None
+                if hour is not None:
+                    reports[hour].append((timestamp, child.name,
+                        _record(obj, child.name, payload, scores[hour], domains[hour], coverage[hour])))
+            child_after = child.lstat()
+            if not _plain(child_after) or _identity(child_after) != _identity(child_before):
+                raise ScanError("directory_changed")
+        final_names = _entry_names(runs, max_entries)
         root_after = runs.lstat()
-        if not _plain(root_after) or _identity(root_after) != _identity(root_before):
+        if (set(final_names) != set(names) or not _plain(root_after)
+                or _identity(root_after) != _identity(root_before)):
             raise ScanError("directory_changed")
     except ScanError:
         raise
