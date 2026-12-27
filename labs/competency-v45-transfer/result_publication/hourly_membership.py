@@ -44,7 +44,16 @@ def _identity(st, *, windows=None):
     return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, stamp
 
 
-def _entry_names(root, max_entries):
+def _check_guard(guard):
+    """Call the caller's cooperative guard; never leak its error details."""
+    if guard is not None:
+        try:
+            guard()
+        except Exception:
+            raise ScanError("guard_stopped") from None
+
+
+def _entry_names(root, max_entries, *, guard=None):
     """Bounded independent enumeration, not only cached directory mtime.
 
     Names are frozen before report reads. Re-enumeration detects additions
@@ -55,9 +64,11 @@ def _entry_names(root, max_entries):
     names = []
     with os.scandir(root) as listing:
         for entry in listing:
+            _check_guard(guard)
             if len(names) >= max_entries:
                 raise ScanError("entry_limit")
             names.append(entry.name)
+    _check_guard(guard)
     if len(set(names)) != len(names):
         raise ScanError("directory_changed")
     return tuple(names)
@@ -266,7 +277,7 @@ def _payload_repetition(rows):
 
 def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1024,
               max_total_bytes=512*1024*1024, include_score_coverage=False,
-              include_payload_repetition=False):
+              include_payload_repetition=False, guard=None):
     """Select by recorded event time, never mtime. Return only after full scan.
 
     Every immediate child consumes an entry budget. All report bytes, even
@@ -279,6 +290,10 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
     comparable model/holdout identity. Opt-in payload_repetition describes repeated
     report SHA-256 fingerprints and extra-occurrence fields, not logical
     training/job deduplication. Default output is unchanged.
+    Optional guard is a caller-owned callable that raises to stop. Checked
+    before I/O, during both enumerations, between report reads, and before
+    return. A refusal aborts the whole operation; no partial counters.
+    Synchronous I/O/JSON parsing cannot be preempted by this callback.
     """
     if (not isinstance(start, dt.datetime) or not isinstance(end, dt.datetime)
             or start.utcoffset() != dt.timedelta(0) or end.utcoffset() != dt.timedelta(0)
@@ -292,6 +307,9 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
         raise ValueError("boolean score coverage option required")
     if type(include_payload_repetition) is not bool:
         raise ValueError("boolean payload repetition option required")
+    if guard is not None and not callable(guard):
+        raise ValueError("callable guard required")
+    _check_guard(guard)
     coverage = _ScoreCoverage() if include_score_coverage else None
     reports = []
     scores = collections.Counter()
@@ -301,8 +319,9 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
         root_before = runs.lstat()
         if not _plain(root_before) or not stat.S_ISDIR(root_before.st_mode):
             raise ScanError("nonregular_root")
-        names = _entry_names(runs, max_entries)
+        names = _entry_names(runs, max_entries, guard=guard)
         for name in names:
+            _check_guard(guard)
             child = runs / name
             entries += 1
             if entries > max_entries:
@@ -320,6 +339,7 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
             else:
                 remaining = min(max_report_bytes, max_total_bytes-total_bytes)
                 payload = _read_report(path, before, remaining)
+                _check_guard(guard)
                 scanned += 1
                 total_bytes += len(payload)
                 obj = json.loads(payload, object_pairs_hook=_pairs,
@@ -338,7 +358,7 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
             child_after = child.lstat()
             if not _plain(child_after) or _identity(child_after) != _identity(child_before):
                 raise ScanError("directory_changed")
-        final_names = _entry_names(runs, max_entries)
+        final_names = _entry_names(runs, max_entries, guard=guard)
         root_after = runs.lstat()
         if (set(final_names) != set(names) or not _plain(root_after)
                 or _identity(root_after) != _identity(root_before)):
@@ -350,6 +370,7 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
     except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
         raise ScanError("invalid_report") from None
 
+    _check_guard(guard)
     reports.sort(key=lambda r: (r[0], r[1]))
     rows = [r[2] for r in reports]
     windows = {
@@ -368,4 +389,5 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
         result["score_coverage"] = coverage.result()
     if include_payload_repetition:
         result["payload_repetition"] = _payload_repetition(rows)
+    _check_guard(guard)
     return result
