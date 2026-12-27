@@ -21,6 +21,11 @@ def run_keyed_token_pairs(rows, generate_keyed, check, **config):
     This guards attribution errors, not an untrusted producer that returns
     a valid ticket attached to the wrong payload.
     """
+    return run_token_pairs(rows, ordered_keyed_generator(generate_keyed), check, **config)
+
+
+def ordered_keyed_generator(generate_keyed):
+    """Restore batch order with the same strict, per-run opaque tickets."""
     prefix = uuid4().hex
     batch = 0
 
@@ -44,4 +49,4 @@ def run_keyed_token_pairs(rows, generate_keyed, check, **config):
         # Exact cardinality and unique membership imply full coverage.
         return [matched[ticket] for ticket, _ in requests], timing
 
-    return run_token_pairs(rows, generate, check, **config)
+    return generate

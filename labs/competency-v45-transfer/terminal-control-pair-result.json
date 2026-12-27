@@ -1,0 +1,30 @@
+{
+  "all_existing_report_fields_identical": true,
+  "full_batch_exact_counts_per_family": {
+    "baseline_only": 10,
+    "candidate_only": 8,
+    "exact_prefix_transition": 4,
+    "neither": 4,
+    "prefix_diverged": 16
+  },
+  "full_batch_pairs": 84,
+  "indistinguishable_histories_exact_transitions_per_family": [
+    2,
+    0
+  ],
+  "marginal_overlap_prefix_unidentifiable": 40,
+  "model_evaluated": false,
+  "ms_per_full_batch": {
+    "False": {
+      "p50": 1.994249,
+      "p95": 4.488919
+    },
+    "True": {
+      "p50": 2.286532,
+      "p95": 4.366846
+    }
+  },
+  "rounds": 120,
+  "synthetic_pair_family_controls": 84,
+  "training": false
+}
