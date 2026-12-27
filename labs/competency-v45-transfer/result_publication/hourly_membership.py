@@ -176,8 +176,61 @@ def _record(obj, name, payload, scores, domains, coverage=None):
     return row
 
 
+# Already-validated record rows from the same closed-hour scan.
+# SHA-256 equality identifies repeated payload fingerprints, not jobs.
+_REPEAT_COUNTS = ("train_presentations", "optimizer_updates")
+_REPEAT_FLAGS = ("accepted_experimental", "adapter_saved", "promoted")
+
+
+def _payload_repetition(rows):
+    """Report exact repeated payload fingerprints without deduplicating records.
+
+    Use the original payload hash, not batch, model or example identity.
+    One representative per fingerprint is excluded from the repeat subtotal;
+    that subtotal is descriptive and is NOT a correction of training counters.
+    Missing/unknown fields are not inferred. No additional report reads or
+    output of individual hashes/names. Memory bounded by scan entry limit.
+    """
+    groups = {}
+    for row in rows:
+        digest = row["report_sha256"]
+        if digest in groups:
+            groups[digest][1] += 1
+        else:
+            groups[digest] = [row, 1]
+
+    fields = {key: {"known_occurrences": 0, "sum": None}
+              for key in _REPEAT_COUNTS}
+    fields.update({key: {"known_occurrences": 0, "true_occurrences": None}
+                   for key in _REPEAT_FLAGS})
+    repeated_groups = records_in_repeated_groups = repeat_occurrences = 0
+    for row, count in groups.values():
+        if count == 1:
+            continue
+        extra = count-1
+        repeated_groups += 1
+        records_in_repeated_groups += count
+        repeat_occurrences += extra
+        for key in _REPEAT_COUNTS + _REPEAT_FLAGS:
+            value = row[key]
+            if value is None:
+                continue
+            field = fields[key]
+            metric = "sum" if key in _REPEAT_COUNTS else "true_occurrences"
+            field["known_occurrences"] += extra
+            field[metric] = (field[metric] or 0) + extra*value
+
+    return {"report_records": len(rows),
+            "distinct_payload_sha256": len(groups),
+            "repeated_hash_groups": repeated_groups,
+            "records_in_repeated_groups": records_in_repeated_groups,
+            "repeat_occurrences": repeat_occurrences,
+            "repeat_occurrence_fields": fields}
+
+
 def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1024,
-              max_total_bytes=512*1024*1024, include_score_coverage=False):
+              max_total_bytes=512*1024*1024, include_score_coverage=False,
+              include_payload_repetition=False):
     """Select by recorded event time, never mtime. Return only after full scan.
 
     Every immediate child consumes an entry budget. All report bytes, even
@@ -187,7 +240,9 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
     Invalid timestamp/JSON, I/O, link, mutation, or limit aborts the scan.
     Opt-in score_coverage reports masks in SCORE_KEYS order and sums only
     jointly complete tuples; neither raw nor complete sums are evidence of
-    comparable model/holdout identity. Default output is unchanged.
+    comparable model/holdout identity. Opt-in payload_repetition describes repeated
+    report SHA-256 fingerprints and extra-occurrence fields, not logical
+    training/job deduplication. Default output is unchanged.
     """
     if (not isinstance(start, dt.datetime) or not isinstance(end, dt.datetime)
             or start.utcoffset() != dt.timedelta(0) or end.utcoffset() != dt.timedelta(0)
@@ -199,6 +254,8 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
         raise ValueError("positive integer limits required")
     if type(include_score_coverage) is not bool:
         raise ValueError("boolean score coverage option required")
+    if type(include_payload_repetition) is not bool:
+        raise ValueError("boolean payload repetition option required")
     coverage = _ScoreCoverage() if include_score_coverage else None
     reports = []
     scores = collections.Counter()
@@ -271,4 +328,6 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
             "entries": entries, "scan_completed": True}
     if coverage is not None:
         result["score_coverage"] = coverage.result()
+    if include_payload_repetition:
+        result["payload_repetition"] = _payload_repetition(rows)
     return result
