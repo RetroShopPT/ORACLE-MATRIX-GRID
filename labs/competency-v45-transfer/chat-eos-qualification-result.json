@@ -1,0 +1,42 @@
+{
+  "counts": {
+    "baseline": {
+      "cases": 10,
+      "correct": 1,
+      "false_accept": 9,
+      "false_reject": 0
+    },
+    "candidate": {
+      "cases": 10,
+      "correct": 10,
+      "false_accept": 0,
+      "false_reject": 0
+    }
+  },
+  "inference_run": "deferred_before_load",
+  "model_evaluated": false,
+  "ms_per_fixture_set": {
+    "baseline": {
+      "p50": 0.001457,
+      "p95": 0.004337
+    },
+    "candidate": {
+      "p50": 0.987486,
+      "p95": 2.824489
+    }
+  },
+  "parent_commit": "b382425861995085781eb15c859623d298fd6005",
+  "production_changed": false,
+  "promoted": false,
+  "real_tokenizer_qualified": null,
+  "real_tokenizer_run": "deferred_before_load",
+  "regression_tests": {
+    "failed": 0,
+    "new": 8,
+    "parent": 55,
+    "passed": 63
+  },
+  "rounds": 120,
+  "scope": "synthetic metadata qualification; no model",
+  "training": false
+}
