@@ -1,0 +1,22 @@
+{
+  "baseline_distinct_reports": 6,
+  "baseline_indistinguishable_category_pairs": 13,
+  "candidate_categories_correct": 12,
+  "candidate_distinct_reports": 12,
+  "candidate_indistinguishable_category_pairs": 0,
+  "cases": 12,
+  "model_evaluated": false,
+  "ms_per_12_failed_acquisitions": {
+    "False": {
+      "p50": 0.070326,
+      "p95": 0.393552
+    },
+    "True": {
+      "p50": 0.076955,
+      "p95": 0.222715
+    }
+  },
+  "native_windows_execution": false,
+  "policy_changed": false,
+  "rounds": 120
+}
