@@ -7,6 +7,7 @@ power-loss durability guarantee, scheduler, or recovery of unknown plans.
 from datetime import datetime, timedelta, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -72,9 +73,16 @@ def _validate(plan):
         raise ValueError("plan exceeds budget")
 
 
+def _plain(st):
+    # lstat must also reject directory junctions / other reparse attributes.
+    return not (stat.S_ISLNK(st.st_mode) or
+                getattr(st, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
+
+
 def _directory(path):
-    if not stat.S_ISDIR(path.lstat().st_mode):
-        raise ValueError("expected existing local directory")
+    st = path.lstat()
+    if not _plain(st) or not stat.S_ISDIR(st.st_mode):
+        raise ValueError("expected existing plain local directory")
     return path
 
 
@@ -86,15 +94,43 @@ def _locations(root, hour):
     return root, plans / (hour + ".plan.json"), hours / (hour + ".json")
 
 
+def _identity(st):
+    # ctime and nlink can change when a concurrent cooperative publisher
+    # unlinks its .pending alias. They are intentionally not compared.
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns
+
+
+def _regular(st):
+    # Without a file identity we cannot establish that the descriptor
+    # corresponds to the observed path (qualify on the target filesystem).
+    return _plain(st) and stat.S_ISREG(st.st_mode) and st.st_ino != 0
+
+
 def _read(path, limit):
     try:
-        mode = path.lstat().st_mode
+        before = path.lstat()
     except FileNotFoundError:
         return None
-    if not stat.S_ISREG(mode):
-        raise Conflict("existing name is not a regular file")
-    with path.open("rb") as stream:
-        data = stream.read(limit + 1)
+    if not _regular(before):
+        raise Conflict("existing name is not an identifiable plain regular file")
+    if before.st_size > limit:
+        raise Conflict("existing file exceeds budget")
+    extra = getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+    try:
+        with open(path, "rb", opener=lambda name, flags: os.open(name, flags | extra)) as stream:
+            opened = os.fstat(stream.fileno())
+            if not _regular(opened) or _identity(opened) != _identity(before):
+                raise Conflict("existing file changed before read")
+            data = stream.read(limit + 1)
+            final = os.fstat(stream.fileno())
+            if not _regular(final) or _identity(final) != _identity(before):
+                raise Conflict("existing file changed during read")
+        after = path.lstat()
+        if (not _regular(after) or _identity(after) != _identity(before)
+                or len(data) != before.st_size):
+            raise Conflict("existing name changed during read")
+    except OSError:
+        raise Conflict("existing file unavailable during read") from None
     if len(data) > limit:
         raise Conflict("existing file exceeds budget")
     return data
