@@ -12,11 +12,12 @@ import os
 import stat
 
 from hourly_membership import (ScanError, scan_hour, _plain, _identity,
-    _read_report, _pairs, _invalid_constant, _float, _stamp, _record, _ScoreCoverage)
+    _read_report, _pairs, _invalid_constant, _float, _stamp, _record, _ScoreCoverage, _payload_repetition)
 
 
 def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024,
-               max_total_bytes=512*1024*1024, include_score_coverage=False):
+               max_total_bytes=512*1024*1024, include_score_coverage=False,
+               include_payload_repetition=False):
     """Reconstruct up to 24 distinct UTC hours from ONE bounded traversal.
 
     Return a dict keyed by each selected UTC start (chronological order).
@@ -29,6 +30,8 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
     The input may contain gaps; timestamps in gaps are not selected.
     Opt-in score_coverage has the same contract as scan_hour; counts are
     hour-local, not shared traversal metadata or comparable model scores.
+    Opt-in payload_repetition is also hour-local and never removes records;
+    same fingerprint is not evidence that two jobs are the same.
     """
     if type(starts) not in (tuple, list) or not 1 <= len(starts) <= 24:
         raise ValueError("one to 24 UTC-aligned starts required")
@@ -55,11 +58,14 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
         raise ValueError("positive integer limits required")
     if type(include_score_coverage) is not bool:
         raise ValueError("boolean score coverage option required")
+    if type(include_payload_repetition) is not bool:
+        raise ValueError("boolean payload repetition option required")
     # For one hour the stable reference path remains unchanged.
     if len(hours) == 1:
         return {hours[0]: scan_hour(runs, hours[0], ends[0],
             max_entries=max_entries, max_report_bytes=max_report_bytes,
-            max_total_bytes=max_total_bytes, include_score_coverage=include_score_coverage)}
+            max_total_bytes=max_total_bytes, include_score_coverage=include_score_coverage,
+            include_payload_repetition=include_payload_repetition)}
     reports = {h: [] for h in hours}
     coverage = {h: _ScoreCoverage() if include_score_coverage else None for h in hours}
     scores = {h: collections.Counter() for h in hours}
@@ -139,4 +145,6 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
             "scanned_bytes": total_bytes, "entries": entries, "scan_completed": True}
         if coverage[hour] is not None:
             results[hour]["score_coverage"] = coverage[hour].result()
+        if include_payload_repetition:
+            results[hour]["payload_repetition"] = _payload_repetition(rows)
     return results

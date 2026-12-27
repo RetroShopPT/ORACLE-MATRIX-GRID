@@ -1,0 +1,177 @@
+{
+  "actual_NTFS_verified": false,
+  "actual_grid_dispatch": false,
+  "actual_producer_schema_verified": false,
+  "baseline_before_edit": {
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_expected_one_hour": {
+      "distinct_payload_sha256": 16,
+      "records_in_repeated_groups": 64,
+      "repeat_occurrence_fields": {
+        "accepted_experimental": {
+          "known_occurrences": 33,
+          "true_occurrences": 15
+        },
+        "adapter_saved": {
+          "known_occurrences": 30,
+          "true_occurrences": 15
+        },
+        "optimizer_updates": {
+          "known_occurrences": 33,
+          "sum": 600
+        },
+        "promoted": {
+          "known_occurrences": 48,
+          "true_occurrences": 0
+        },
+        "train_presentations": {
+          "known_occurrences": 30,
+          "sum": 1200
+        }
+      },
+      "repeat_occurrences": 48,
+      "repeated_hash_groups": 16,
+      "report_records": 64
+    },
+    "fixture_manifest_sha256": "b71b82bcdb7e05d645f42d83147a46a6f9977d608d52a3fd717af56048b7cdd9",
+    "parent_blobs": {
+      "hourly_batch_membership.py": "6db48b26f6344f98077e4cce65e06086d21caf31",
+      "hourly_membership.py": "854556829f0a6b138f12ade61cf43722cfee8925"
+    },
+    "rounds": 7,
+    "scenarios": {
+      "one_hour": {
+        "baseline": {
+          "exact_rounds": 7,
+          "p50_ms": 98.093,
+          "p95_ms": 117.455,
+          "report_records": 64
+        }
+      },
+      "six_hours": {
+        "baseline": {
+          "exact_rounds": 7,
+          "p50_ms": 119.5,
+          "p95_ms": 142.015,
+          "report_records": 384
+        }
+      }
+    },
+    "witness": {
+      "baseline": {
+        "assignments": 256,
+        "exact_audits": 0,
+        "false_positives": 0,
+        "paths_checked": 512,
+        "paths_with_repeats": 464,
+        "repeat_detected": 0
+      }
+    }
+  },
+  "checked_parent_blobs": 20,
+  "comparison": {
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_expected_one_hour": {
+      "distinct_payload_sha256": 16,
+      "records_in_repeated_groups": 64,
+      "repeat_occurrence_fields": {
+        "accepted_experimental": {
+          "known_occurrences": 33,
+          "true_occurrences": 15
+        },
+        "adapter_saved": {
+          "known_occurrences": 30,
+          "true_occurrences": 15
+        },
+        "optimizer_updates": {
+          "known_occurrences": 33,
+          "sum": 600
+        },
+        "promoted": {
+          "known_occurrences": 48,
+          "true_occurrences": 0
+        },
+        "train_presentations": {
+          "known_occurrences": 30,
+          "sum": 1200
+        }
+      },
+      "repeat_occurrences": 48,
+      "repeated_hash_groups": 16,
+      "report_records": 64
+    },
+    "fixture_manifest_sha256": "b71b82bcdb7e05d645f42d83147a46a6f9977d608d52a3fd717af56048b7cdd9",
+    "parent_blobs": {
+      "hourly_batch_membership.py": "6db48b26f6344f98077e4cce65e06086d21caf31",
+      "hourly_membership.py": "854556829f0a6b138f12ade61cf43722cfee8925"
+    },
+    "rounds": 21,
+    "scenarios": {
+      "one_hour": {
+        "baseline": {
+          "exact_rounds": 21,
+          "p50_ms": 88.284,
+          "p95_ms": 127.364,
+          "report_records": 64
+        },
+        "candidate": {
+          "exact_rounds": 21,
+          "p50_ms": 89.676,
+          "p95_ms": 108.674,
+          "report_records": 64
+        }
+      },
+      "six_hours": {
+        "baseline": {
+          "exact_rounds": 21,
+          "p50_ms": 99.961,
+          "p95_ms": 114.251,
+          "report_records": 384
+        },
+        "candidate": {
+          "exact_rounds": 21,
+          "p50_ms": 87.498,
+          "p95_ms": 119.486,
+          "report_records": 384
+        }
+      }
+    },
+    "witness": {
+      "baseline": {
+        "assignments": 256,
+        "exact_audits": 0,
+        "false_positives": 0,
+        "paths_checked": 512,
+        "paths_with_repeats": 464,
+        "repeat_detected": 0
+      },
+      "candidate": {
+        "assignments": 256,
+        "exact_audits": 512,
+        "false_positives": 0,
+        "paths_checked": 512,
+        "paths_with_repeats": 464,
+        "repeat_detected": 464
+      }
+    }
+  },
+  "deduplication_of_logical_jobs_verified": false,
+  "model_evaluated": false,
+  "new_tests": 9,
+  "parent_commit": "f97c9293a338872a018cd6a82c98abd0f39f3fb4",
+  "parent_tests": 90,
+  "production_changed": false,
+  "tests_failed": 0,
+  "tests_passed": 99,
+  "training": false
+}
