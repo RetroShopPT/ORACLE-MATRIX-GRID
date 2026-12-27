@@ -1,0 +1,115 @@
+{
+  "actual_NTFS_verified": false,
+  "actual_grid_dispatch": false,
+  "actual_historical_reconstruction": false,
+  "baseline_before_edit": {
+    "arms": {
+      "last_link_only": {
+        "by_kind": {
+          "deletion": {
+            "rejected": 2,
+            "tested": 16
+          },
+          "insertion": {
+            "rejected": 1,
+            "tested": 16
+          },
+          "mutation": {
+            "rejected": 2,
+            "tested": 16
+          },
+          "swap": {
+            "rejected": 2,
+            "tested": 15
+          }
+        },
+        "corrupt_cases": 63,
+        "corrupt_rejected": 7,
+        "p50_ms": 0.00428,
+        "p95_ms": 0.01946,
+        "valid_accepted": true
+      }
+    },
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_manifest_sha256": "40543b09c3663a64a0c0688b0e1549bd8bf1ee2abea80d7c9aa16f38c6febfd2",
+    "records": 16,
+    "rounds": 7
+  },
+  "checked_parent_blobs": 24,
+  "comparison": {
+    "arms": {
+      "full_chain": {
+        "by_kind": {
+          "deletion": {
+            "rejected": 16,
+            "tested": 16
+          },
+          "insertion": {
+            "rejected": 16,
+            "tested": 16
+          },
+          "mutation": {
+            "rejected": 16,
+            "tested": 16
+          },
+          "swap": {
+            "rejected": 15,
+            "tested": 15
+          }
+        },
+        "corrupt_cases": 63,
+        "corrupt_rejected": 63,
+        "p50_ms": 0.245551,
+        "p95_ms": 0.345891,
+        "valid_accepted": true
+      },
+      "last_link_only": {
+        "by_kind": {
+          "deletion": {
+            "rejected": 2,
+            "tested": 16
+          },
+          "insertion": {
+            "rejected": 1,
+            "tested": 16
+          },
+          "mutation": {
+            "rejected": 2,
+            "tested": 16
+          },
+          "swap": {
+            "rejected": 2,
+            "tested": 15
+          }
+        },
+        "corrupt_cases": 63,
+        "corrupt_rejected": 7,
+        "p50_ms": 0.004046,
+        "p95_ms": 0.012838,
+        "valid_accepted": true
+      }
+    },
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_manifest_sha256": "40543b09c3663a64a0c0688b0e1549bd8bf1ee2abea80d7c9aa16f38c6febfd2",
+    "records": 16,
+    "rounds": 21
+  },
+  "model_evaluated": false,
+  "new_tests": 11,
+  "parent_commit": "2c078d66c551bec40420c314c574d7b0ec5cd917",
+  "parent_tests": 99,
+  "production_changed": false,
+  "tests_failed": 0,
+  "tests_passed": 110,
+  "training": false
+}
