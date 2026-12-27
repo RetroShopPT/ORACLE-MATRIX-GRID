@@ -1,0 +1,65 @@
+{
+  "benchmark": {
+    "counts": {
+      "baseline": {
+        "cases": 10,
+        "correct": 1,
+        "false_accept": 9,
+        "false_reject": 0
+      },
+      "candidate": {
+        "cases": 10,
+        "correct": 10,
+        "false_accept": 0,
+        "false_reject": 0
+      }
+    },
+    "ms_per_fixture_set": {
+      "baseline": {
+        "p50": 0.0038,
+        "p95": 0.0059
+      },
+      "candidate": {
+        "p50": 2.42245,
+        "p95": 3.7405
+      }
+    },
+    "rounds": 120,
+    "scope": "synthetic metadata qualification; no model"
+  },
+  "gpu_used": false,
+  "lease_acquired": true,
+  "legacy_eos": [
+    151643
+  ],
+  "metadata_pins_verified": true,
+  "model_evaluated": false,
+  "model_family": "Qwen2.5-Coder-1.5B-Instruct",
+  "model_loaded": false,
+  "native_tests_passed": 8,
+  "next_step": "base-only paired generation under existing leases; no promotion",
+  "pad": 151643,
+  "production_changed": false,
+  "python": "3.12.16",
+  "qualification": {
+    "candidate_eos": [
+      151643,
+      151645
+    ],
+    "observed_controls": 3,
+    "qualified": true,
+    "reason": "explicit_terminal_observed"
+  },
+  "qualify_ms": 45.495,
+  "scope": "actual local tokenizer only; no model weights or generator",
+  "status": "tokenizer_only_qualified",
+  "tested_source_sha256": {
+    "bench_chat_eos_qualification.py": "5f5790c45087dcf2188de647e60c2a6c95498259f2c7973a169345c5f296bfbd",
+    "chat_eos_qualification.py": "b6fb68f86c8583933f5623986ec2d0b9729fc94cafff236fe7f5a619ccc44b49",
+    "test_chat_eos_qualification.py": "bd14d66c3634fb93c8ba21aac68ccf94a7e4fec8961f65957433c6676253321a"
+  },
+  "tokenizer_eos": 151645,
+  "tokenizer_load_ms": 451.79,
+  "training": false,
+  "transformers": "4.57.6"
+}
