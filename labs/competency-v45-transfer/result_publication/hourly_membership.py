@@ -23,8 +23,44 @@ def _plain(st):
                 getattr(st, "st_file_attributes", 0) & 0x400)
 
 
-def _identity(st):
-    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+def _identity(st, *, windows=None):
+    """Compare like-for-like metadata across lstat/fstat on each platform.
+
+    On Windows CPython 3.12+ exposes the creation timestamp separately.
+    st_ctime_ns is deprecated there and can differ between these APIs for
+    an otherwise unchanged file. Keep device, nonzero file ID, size,
+    modification time and creation time; fail closed if unavailable.
+    On POSIX retain the metadata-change timestamp. Neither contract is
+    an atomic snapshot or robust against a hostile writer.
+    """
+    if windows is None:
+        windows = os.name == "nt"
+    if windows:
+        stamp = getattr(st, "st_birthtime_ns", None)
+        if type(stamp) is not int or type(st.st_ino) is not int or st.st_ino == 0:
+            raise ScanError("missing_file_identity")
+    else:
+        stamp = st.st_ctime_ns
+    return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, stamp
+
+
+def _entry_names(root, max_entries):
+    """Bounded independent enumeration, not only cached directory mtime.
+
+    Names are frozen before report reads. Re-enumeration detects additions
+    and deletions even when Windows directory metadata stays unchanged.
+    Same-name replacement remains covered by the per-file identity guard
+    during the read; cooperative quiescence is still required.
+    """
+    names = []
+    with os.scandir(root) as listing:
+        for entry in listing:
+            if len(names) >= max_entries:
+                raise ScanError("entry_limit")
+            names.append(entry.name)
+    if len(set(names)) != len(names):
+        raise ScanError("directory_changed")
+    return tuple(names)
 
 
 def _pairs(items):
@@ -265,45 +301,47 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
         root_before = runs.lstat()
         if not _plain(root_before) or not stat.S_ISDIR(root_before.st_mode):
             raise ScanError("nonregular_root")
-        with os.scandir(runs) as listing:
-            for entry in listing:
-                child = runs / entry.name
-                entries += 1
-                if entries > max_entries:
-                    raise ScanError("entry_limit")
-                child_before = child.lstat()
-                if not _plain(child_before):
-                    raise ScanError("linked_entry")
-                if not stat.S_ISDIR(child_before.st_mode):
-                    continue
-                path = child / "report.json"
-                try:
-                    before = path.lstat()
-                except FileNotFoundError:
-                    unfinished += 1
-                else:
-                    remaining = min(max_report_bytes, max_total_bytes-total_bytes)
-                    payload = _read_report(path, before, remaining)
-                    scanned += 1
-                    total_bytes += len(payload)
-                    obj = json.loads(payload, object_pairs_hook=_pairs,
-                                     parse_constant=_invalid_constant, parse_float=_float)
-                    if type(obj) is not dict:
-                        raise ValueError("report must be object")
-                    value = obj["observed_at"]
-                    timestamp = _stamp(value)
-                    # datetime rounds epoch floats to microseconds. For membership
-                    # use the original epoch value at the exact hour boundary.
-                    inside = (start.timestamp() <= value < end.timestamp()
-                              if type(value) in (int, float) else start <= timestamp < end)
-                    if inside:
-                        reports.append((timestamp, child.name,
-                                        _record(obj, child.name, payload, scores, domains, coverage)))
-                child_after = child.lstat()
-                if not _plain(child_after) or _identity(child_after) != _identity(child_before):
-                    raise ScanError("directory_changed")
+        names = _entry_names(runs, max_entries)
+        for name in names:
+            child = runs / name
+            entries += 1
+            if entries > max_entries:
+                raise ScanError("entry_limit")
+            child_before = child.lstat()
+            if not _plain(child_before):
+                raise ScanError("linked_entry")
+            if not stat.S_ISDIR(child_before.st_mode):
+                continue
+            path = child / "report.json"
+            try:
+                before = path.lstat()
+            except FileNotFoundError:
+                unfinished += 1
+            else:
+                remaining = min(max_report_bytes, max_total_bytes-total_bytes)
+                payload = _read_report(path, before, remaining)
+                scanned += 1
+                total_bytes += len(payload)
+                obj = json.loads(payload, object_pairs_hook=_pairs,
+                                 parse_constant=_invalid_constant, parse_float=_float)
+                if type(obj) is not dict:
+                    raise ValueError("report must be object")
+                value = obj["observed_at"]
+                timestamp = _stamp(value)
+                # datetime rounds epoch floats to microseconds. For membership
+                # use the original epoch value at the exact hour boundary.
+                inside = (start.timestamp() <= value < end.timestamp()
+                          if type(value) in (int, float) else start <= timestamp < end)
+                if inside:
+                    reports.append((timestamp, child.name,
+                                    _record(obj, child.name, payload, scores, domains, coverage)))
+            child_after = child.lstat()
+            if not _plain(child_after) or _identity(child_after) != _identity(child_before):
+                raise ScanError("directory_changed")
+        final_names = _entry_names(runs, max_entries)
         root_after = runs.lstat()
-        if not _plain(root_after) or _identity(root_after) != _identity(root_before):
+        if (set(final_names) != set(names) or not _plain(root_after)
+                or _identity(root_after) != _identity(root_before)):
             raise ScanError("directory_changed")
     except ScanError:
         raise
