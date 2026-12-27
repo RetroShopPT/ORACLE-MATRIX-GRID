@@ -1,4 +1,5 @@
 """Experimental, fail-closed evaluation preflight; no scheduler or lock policy."""
+import errno
 import hashlib
 import re
 from contextlib import ExitStack, contextmanager
@@ -8,11 +9,59 @@ class PinError(ValueError):
     """Sanitized artifact verification failure."""
 
 
+# Distinct error codes are evidence, not lease ownership or recovery policy.
+# Microsoft system error codes: https://learn.microsoft.com/windows/win32/debug/system-error-codes--0-499-
+_WINDOWS_CODES = {
+    2: "windows_file_not_found",
+    3: "windows_path_not_found",
+    5: "windows_access_denied",
+    6: "windows_invalid_handle",
+    32: "windows_sharing_violation",
+    33: "windows_lock_violation",
+    87: "windows_invalid_parameter",
+}
+
+
+def _code(value):
+    # Avoid arbitrary/non-numeric exception attributes in a diagnostic report.
+    return value if type(value) is int and 0 <= value <= 0xffffffff else None
+
+
+def lease_error_evidence(error):
+    """Sanitized evidence from an acquisition OSError, without retry or probing.
+
+    CRT errno can collapse distinct Windows errors. Only label a specific
+    Windows code if supplied by the underlying exception. A bare EACCES
+    does not distinguish an open/permission failure from lock contention.
+    No message, path, exception arguments or presumed lock owner is returned.
+    """
+    if not isinstance(error, OSError):
+        raise TypeError("expected_os_error")
+    number = _code(error.errno)
+    win = _code(getattr(error, "winerror", None))
+    if win is not None:
+        category = _WINDOWS_CODES.get(win, "windows_other")
+    elif number in (errno.EACCES, errno.EPERM):
+        category = "access_or_lock_ambiguous"
+    elif number in (errno.EAGAIN, errno.EWOULDBLOCK):
+        category = "would_block_or_again"
+    elif number == errno.ENOENT:
+        category = "not_found"
+    elif number in (errno.EBADF, errno.EINVAL):
+        category = "invalid_descriptor_or_argument"
+    else:
+        category = "unspecified_os_error"
+    return {"errno": number, "winerror": win, "category": category,
+            "lock_owner_proven": False, "retry_authorized": False}
+
+
 class LeaseUnavailable(RuntimeError):
     """An acquisition failed, not a diagnosis of the lock owner's state."""
     def __init__(self, label, error):
         self.label = label
-        self.errno = error.errno
+        self.evidence = lease_error_evidence(error)
+        self.errno = self.evidence["errno"]
+        # Keep the existing message format for ordinary numeric errnos.
         super().__init__(f"lease_unavailable:{label}:{self.errno}")
 
 
