@@ -1,0 +1,157 @@
+{
+  "artifacts": 6,
+  "environment": {
+    "arch": "x86_64",
+    "grid_node": false,
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "hours": 4,
+  "parent_dependencies_sha256": {
+    "hourly_bundle.py": "97ccda6f22f6f6b468f7f060c1090229a3d6dc8c2388b9b3ed230b395a985ed9",
+    "publish_once.py": "efb5f8e10f9fe54168cb7496f30be63e45a1742ac63b13982b261f4c28b39205"
+  },
+  "rounds": 15,
+  "scenarios": {
+    "0": {
+      "baseline": {
+        "artifacts_present": 6,
+        "new_writes": 6,
+        "p50_ms": 0.414,
+        "p95_ms": 0.695,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      },
+      "candidate": {
+        "artifacts_present": 6,
+        "new_writes": 6,
+        "p50_ms": 1.542,
+        "p95_ms": 2.27,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      }
+    },
+    "1": {
+      "baseline": {
+        "artifacts_present": 1,
+        "new_writes": 0,
+        "p50_ms": 0.005,
+        "p95_ms": 0.007,
+        "refused": true,
+        "trials": 15,
+        "verified": false
+      },
+      "candidate": {
+        "artifacts_present": 6,
+        "new_writes": 5,
+        "p50_ms": 1.283,
+        "p95_ms": 3.368,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      }
+    },
+    "2": {
+      "baseline": {
+        "artifacts_present": 2,
+        "new_writes": 0,
+        "p50_ms": 0.005,
+        "p95_ms": 0.007,
+        "refused": true,
+        "trials": 15,
+        "verified": false
+      },
+      "candidate": {
+        "artifacts_present": 6,
+        "new_writes": 4,
+        "p50_ms": 1.189,
+        "p95_ms": 2.858,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      }
+    },
+    "3": {
+      "baseline": {
+        "artifacts_present": 3,
+        "new_writes": 0,
+        "p50_ms": 0.005,
+        "p95_ms": 0.007,
+        "refused": true,
+        "trials": 15,
+        "verified": false
+      },
+      "candidate": {
+        "artifacts_present": 6,
+        "new_writes": 3,
+        "p50_ms": 1.191,
+        "p95_ms": 1.728,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      }
+    },
+    "4": {
+      "baseline": {
+        "artifacts_present": 4,
+        "new_writes": 0,
+        "p50_ms": 0.005,
+        "p95_ms": 0.007,
+        "refused": true,
+        "trials": 15,
+        "verified": false
+      },
+      "candidate": {
+        "artifacts_present": 6,
+        "new_writes": 2,
+        "p50_ms": 1.105,
+        "p95_ms": 1.479,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      }
+    },
+    "5": {
+      "baseline": {
+        "artifacts_present": 5,
+        "new_writes": 0,
+        "p50_ms": 0.005,
+        "p95_ms": 0.006,
+        "refused": true,
+        "trials": 15,
+        "verified": false
+      },
+      "candidate": {
+        "artifacts_present": 6,
+        "new_writes": 1,
+        "p50_ms": 1.015,
+        "p95_ms": 1.153,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      }
+    },
+    "6": {
+      "baseline": {
+        "artifacts_present": 6,
+        "new_writes": 0,
+        "p50_ms": 0.005,
+        "p95_ms": 0.034,
+        "refused": true,
+        "trials": 15,
+        "verified": false
+      },
+      "candidate": {
+        "artifacts_present": 6,
+        "new_writes": 0,
+        "p50_ms": 0.929,
+        "p95_ms": 1.073,
+        "refused": false,
+        "trials": 15,
+        "verified": true
+      }
+    }
+  }
+}
