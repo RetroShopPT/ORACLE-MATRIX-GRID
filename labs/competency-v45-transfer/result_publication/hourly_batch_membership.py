@@ -12,11 +12,11 @@ import os
 import stat
 
 from hourly_membership import (ScanError, scan_hour, _plain, _identity,
-    _read_report, _pairs, _invalid_constant, _float, _stamp, _record)
+    _read_report, _pairs, _invalid_constant, _float, _stamp, _record, _ScoreCoverage)
 
 
 def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024,
-               max_total_bytes=512*1024*1024):
+               max_total_bytes=512*1024*1024, include_score_coverage=False):
     """Reconstruct up to 24 distinct UTC hours from ONE bounded traversal.
 
     Return a dict keyed by each selected UTC start (chronological order).
@@ -27,6 +27,8 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
     guarantee. Invalid data in any requested hour, invalid timestamp/JSON
     anywhere, I/O, link, mutation or limit raises without returning any result.
     The input may contain gaps; timestamps in gaps are not selected.
+    Opt-in score_coverage has the same contract as scan_hour; counts are
+    hour-local, not shared traversal metadata or comparable model scores.
     """
     if type(starts) not in (tuple, list) or not 1 <= len(starts) <= 24:
         raise ValueError("one to 24 UTC-aligned starts required")
@@ -51,12 +53,15 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
     if any(type(n) is not int or n <= 0 for n in
            (max_entries, max_report_bytes, max_total_bytes)):
         raise ValueError("positive integer limits required")
+    if type(include_score_coverage) is not bool:
+        raise ValueError("boolean score coverage option required")
     # For one hour the stable reference path remains unchanged.
     if len(hours) == 1:
         return {hours[0]: scan_hour(runs, hours[0], ends[0],
             max_entries=max_entries, max_report_bytes=max_report_bytes,
-            max_total_bytes=max_total_bytes)}
+            max_total_bytes=max_total_bytes, include_score_coverage=include_score_coverage)}
     reports = {h: [] for h in hours}
+    coverage = {h: _ScoreCoverage() if include_score_coverage else None for h in hours}
     scores = {h: collections.Counter() for h in hours}
     domains = {h: collections.Counter() for h in hours}
     entries = scanned = unfinished = total_bytes = 0
@@ -102,7 +107,7 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
                             hour = None
                     if hour is not None:
                         reports[hour].append((timestamp, child.name,
-                            _record(obj, child.name, payload, scores[hour], domains[hour])))
+                            _record(obj, child.name, payload, scores[hour], domains[hour], coverage[hour])))
                 child_after = child.lstat()
                 if not _plain(child_after) or _identity(child_after) != _identity(child_before):
                     raise ScanError("directory_changed")
@@ -132,4 +137,6 @@ def scan_hours(runs, starts, *, max_entries=20_000, max_report_bytes=4*1024*1024
             "domains": dict(domains[hour]), "scores": dict(scores[hour]),
             "errors": 0, "unfinished": unfinished, "scanned_reports": scanned,
             "scanned_bytes": total_bytes, "entries": entries, "scan_completed": True}
+        if coverage[hour] is not None:
+            results[hour]["score_coverage"] = coverage[hour].result()
     return results

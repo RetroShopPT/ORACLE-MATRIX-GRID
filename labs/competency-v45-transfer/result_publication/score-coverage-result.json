@@ -1,0 +1,103 @@
+{
+  "active_integration": false,
+  "actual_NTFS_verified": false,
+  "actual_grid_dispatch": false,
+  "actual_model_evaluated": false,
+  "actual_report_schema_verified": false,
+  "base_commit": "51ff9f7688de90355021d3c3c08582c267d425be",
+  "baseline_before_edit": {
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_manifest_sha256": "76aa3274f6400fe55d129e3be15e242a5d4e73fe350c79c4ae500c7b44a61ec9",
+    "rounds": 7,
+    "scenarios": {
+      "one_hour": {
+        "baseline": {
+          "exact_members": 64,
+          "exact_rounds": 7,
+          "p50_ms": 140.346,
+          "p95_ms": 187.01
+        }
+      },
+      "six_hours": {
+        "baseline": {
+          "exact_members": 384,
+          "exact_rounds": 7,
+          "p50_ms": 109.357,
+          "p95_ms": 159.746
+        }
+      }
+    },
+    "witness": {
+      "baseline": {
+        "checked_split_paths": 1024,
+        "legacy_aggregate_collisions": 110,
+        "matching_coverage": 0,
+        "ordered_mask_pairs": 256
+      }
+    }
+  },
+  "comparison": {
+    "environment": {
+      "arch": "x86_64",
+      "grid_node": false,
+      "python": "3.12.16",
+      "system": "Linux"
+    },
+    "fixture_manifest_sha256": "76aa3274f6400fe55d129e3be15e242a5d4e73fe350c79c4ae500c7b44a61ec9",
+    "rounds": 21,
+    "scenarios": {
+      "one_hour": {
+        "baseline": {
+          "exact_members": 64,
+          "exact_rounds": 21,
+          "p50_ms": 111.919,
+          "p95_ms": 251.345
+        },
+        "candidate": {
+          "exact_members": 64,
+          "exact_rounds": 21,
+          "p50_ms": 118.95,
+          "p95_ms": 224.35
+        }
+      },
+      "six_hours": {
+        "baseline": {
+          "exact_members": 384,
+          "exact_rounds": 21,
+          "p50_ms": 142.613,
+          "p95_ms": 208.431
+        },
+        "candidate": {
+          "exact_members": 384,
+          "exact_rounds": 21,
+          "p50_ms": 146.173,
+          "p95_ms": 201.307
+        }
+      }
+    },
+    "witness": {
+      "baseline": {
+        "checked_split_paths": 1024,
+        "legacy_aggregate_collisions": 110,
+        "matching_coverage": 0,
+        "ordered_mask_pairs": 256
+      },
+      "candidate": {
+        "checked_split_paths": 1024,
+        "legacy_aggregate_collisions": 110,
+        "matching_coverage": 1024,
+        "ordered_mask_pairs": 256
+      }
+    }
+  },
+  "model_comparability_established": false,
+  "new_tests": 8,
+  "parent_tests": 82,
+  "tests_failed": 0,
+  "tests_passed": 90
+}

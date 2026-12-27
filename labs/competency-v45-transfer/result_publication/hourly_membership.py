@@ -106,7 +106,43 @@ def _score_counts(group):
     return values
 
 
-def _record(obj, name, payload, scores, domains):
+SCORE_KEYS = ("total", "baseline", "candidate", "regressions")
+SCORE_SPLITS = ("validation", "test")
+
+
+class _ScoreCoverage:
+    """Bounded joint field presence per split (16 masks, four sums).
+
+    These are *report* counts, not unique examples or model comparisons.
+    Complete-report sums only include records supplying ALL four counts.
+    Even complete counts do not prove compatible holdouts/model identity.
+    """
+    def __init__(self):
+        self.masks = {split: collections.Counter() for split in SCORE_SPLITS}
+        self.complete = {split: collections.Counter() for split in SCORE_SPLITS}
+
+    def add(self, split, values):
+        mask = "".join("0" if value is None else "1" for value in values)
+        self.masks[split][mask] += 1
+        if mask == "1111":
+            for key, value in zip(SCORE_KEYS, values):
+                self.complete[split][key] += value
+
+    def result(self):
+        result = {}
+        for split in SCORE_SPLITS:
+            masks = self.masks[split]
+            count = masks["1111"]
+            result[split] = {
+                "reports_by_mask": dict(masks),
+                "complete_reports": count,
+                "complete_report_sums": dict(self.complete[split]) if count else None,
+                "all_reports_complete": count > 0 and count == sum(masks.values()),
+            }
+        return result
+
+
+def _record(obj, name, payload, scores, domains, coverage=None):
     domain = obj["domain"]
     if type(domain) is not str or not domain:
         raise ValueError("domain required")
@@ -121,12 +157,14 @@ def _record(obj, name, payload, scores, domains):
     score_groups = obj.get("scores", {})
     if not isinstance(score_groups, dict):
         raise ValueError("invalid scores")
-    for split in ("validation", "test"):
+    for split in SCORE_SPLITS:
         group = score_groups.get(split, {})
         if not isinstance(group, dict):
             raise ValueError("invalid score group")
-        for key, value in zip(("total", "baseline", "candidate", "regressions"),
-                              _score_counts(group)):
+        values = _score_counts(group)
+        if coverage is not None:
+            coverage.add(split, values)
+        for key, value in zip(SCORE_KEYS, values):
             if value is not None:
                 scores[f"{split}_{key}"] += value
     domains[domain] += 1
@@ -139,7 +177,7 @@ def _record(obj, name, payload, scores, domains):
 
 
 def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1024,
-              max_total_bytes=512*1024*1024):
+              max_total_bytes=512*1024*1024, include_score_coverage=False):
     """Select by recorded event time, never mtime. Return only after full scan.
 
     Every immediate child consumes an entry budget. All report bytes, even
@@ -147,6 +185,9 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
     unfinished, not assumed zero training. Distinct directory names are
     distinct run records; no claim of deduplicated examples or updates.
     Invalid timestamp/JSON, I/O, link, mutation, or limit aborts the scan.
+    Opt-in score_coverage reports masks in SCORE_KEYS order and sums only
+    jointly complete tuples; neither raw nor complete sums are evidence of
+    comparable model/holdout identity. Default output is unchanged.
     """
     if (not isinstance(start, dt.datetime) or not isinstance(end, dt.datetime)
             or start.utcoffset() != dt.timedelta(0) or end.utcoffset() != dt.timedelta(0)
@@ -156,6 +197,9 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
     if any(type(n) is not int or n <= 0 for n in
            (max_entries, max_report_bytes, max_total_bytes)):
         raise ValueError("positive integer limits required")
+    if type(include_score_coverage) is not bool:
+        raise ValueError("boolean score coverage option required")
+    coverage = _ScoreCoverage() if include_score_coverage else None
     reports = []
     scores = collections.Counter()
     domains = collections.Counter()
@@ -197,7 +241,7 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
                               if type(value) in (int, float) else start <= timestamp < end)
                     if inside:
                         reports.append((timestamp, child.name,
-                                        _record(obj, child.name, payload, scores, domains)))
+                                        _record(obj, child.name, payload, scores, domains, coverage)))
                 child_after = child.lstat()
                 if not _plain(child_after) or _identity(child_after) != _identity(child_before):
                     raise ScanError("directory_changed")
@@ -221,7 +265,10 @@ def scan_hour(runs, start, end, *, max_entries=20_000, max_report_bytes=4*1024*1
         "saved": sum(x["adapter_saved"] is True for x in rows),
         "promoted": sum(x["promoted"] is True for x in rows),
     }
-    return {"reports": rows, "windows": windows, "domains": dict(domains),
+    result = {"reports": rows, "windows": windows, "domains": dict(domains),
             "scores": dict(scores), "errors": 0, "unfinished": unfinished,
             "scanned_reports": scanned, "scanned_bytes": total_bytes,
             "entries": entries, "scan_completed": True}
+    if coverage is not None:
+        result["score_coverage"] = coverage.result()
+    return result
