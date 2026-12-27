@@ -83,6 +83,29 @@ def _read_report(path, before, limit):
     return payload
 
 
+def _score_counts(group):
+    """Validate feasibility of supplied counts under paired binary scoring.
+
+    A regression is a baseline-correct, candidate-incorrect example.
+    Missing/null fields remain unknown; do not impute zero. This is a
+    necessary consistency check, not evidence of a shared/frozen holdout.
+    """
+    total, baseline, candidate, regressions = values = tuple(
+        group.get(key) for key in ("total", "baseline", "candidate", "regressions"))
+    if any(v is not None and (type(v) is not int or v < 0) for v in values):
+        raise ValueError("invalid score count")
+    if total is not None and any(v is not None and v > total for v in values[1:]):
+        raise ValueError("score count exceeds total")
+    if regressions is not None:
+        if baseline is not None and regressions > baseline:
+            raise ValueError("impossible paired score")
+        if total is not None and candidate is not None and regressions > total-candidate:
+            raise ValueError("impossible paired score")
+        if baseline is not None and candidate is not None and regressions < baseline-candidate:
+            raise ValueError("impossible paired score")
+    return values
+
+
 def _record(obj, name, payload, scores, domains):
     domain = obj["domain"]
     if type(domain) is not str or not domain:
@@ -102,11 +125,9 @@ def _record(obj, name, payload, scores, domains):
         group = score_groups.get(split, {})
         if not isinstance(group, dict):
             raise ValueError("invalid score group")
-        for key in ("total", "baseline", "candidate", "regressions"):
-            value = group.get(key)
+        for key, value in zip(("total", "baseline", "candidate", "regressions"),
+                              _score_counts(group)):
             if value is not None:
-                if type(value) is not int or value < 0:
-                    raise ValueError("invalid score count")
                 scores[f"{split}_{key}"] += value
     domains[domain] += 1
     row = {k: obj.get(k) for k in (
