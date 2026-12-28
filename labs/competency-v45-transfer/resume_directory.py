@@ -22,6 +22,14 @@ def _identity(st):
     return st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_ctime_ns
 
 
+def _same_open_file(path_stat, handle_stat, *, windows):
+    # Windows path and open-handle stat can report different ctime values
+    # for the same unchanged NTFS file. Compare the shared identity fields
+    # across views, but retain full ctime checks within each view.
+    path_id, handle_id = _identity(path_stat), _identity(handle_stat)
+    return path_id[:4] == handle_id[:4] if windows else path_id == handle_id
+
+
 def _checked(path, directory=False):
     st = path.lstat()
     is_kind = stat.S_ISDIR if directory else stat.S_ISREG
@@ -35,10 +43,11 @@ def _stable_read(path, budget):
     if before.st_size > budget:
         raise ValueError("receipt budget")
     with path.open("rb") as f:
-        if _identity(os.fstat(f.fileno())) != _identity(before):
+        handle_before = os.fstat(f.fileno())
+        if not _same_open_file(before, handle_before, windows=os.name == "nt"):
             raise ValueError("file changed")
         raw = f.read(budget + 1)
-        if _identity(os.fstat(f.fileno())) != _identity(before):
+        if _identity(os.fstat(f.fileno())) != _identity(handle_before):
             raise ValueError("file changed")
     if len(raw) != before.st_size or _identity(_checked(path)) != _identity(before):
         raise ValueError("file changed")
