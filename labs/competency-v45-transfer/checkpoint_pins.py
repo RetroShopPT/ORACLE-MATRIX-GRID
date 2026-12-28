@@ -40,6 +40,29 @@ class AggregateAnchor:
             raise ValueError("aggregate anchor")
 
 
+@dataclass(frozen=True)
+class ObservedHead:
+    """Last head authorised by a verified outer receipt, not disk discovery.
+
+    A supervisor must supply this triple from its independent readback
+    evidence. The marker is the latest pin SHA, or the aggregate receipt
+    SHA if no suffix was committed. A locally valid but unobserved suffix
+    is deliberately not admissible for this stricter restart contract.
+    """
+    count: int
+    tip: str | None
+    marker: str | None
+
+    def __post_init__(self):
+        if (type(self.count) is not int or not 0 <= self.count <= MAX_RECEIPTS
+                or (self.count == 0 and (self.tip is not None or self.marker is not None))
+                or (self.count > 0 and (not _sha(self.tip) or not _sha(self.marker)))):
+            raise ValueError("observed head")
+
+    def triple(self):
+        return self.count, self.tip, self.marker
+
+
 def _base(anchor):
     if anchor is None:
         return 0, None, None
@@ -167,8 +190,31 @@ def capture_pin(snapshot, journal, authority, *, run_sha256, manifest_sha256,
 def recover_pinned(snapshot, journal, authority, *, run_sha256,
                    manifest_sha256, anchor=None, guard=lambda: None):
     """Replay only externally committed pins. An unpinned suffix blocks."""
+    return _recover(snapshot, journal, authority, run_sha256, manifest_sha256,
+                    anchor, guard, observed_head=None)
+
+
+def recover_observed_pinned(snapshot, journal, authority, *, run_sha256,
+                            manifest_sha256, observed_head, anchor=None,
+                            guard=lambda: None):
+    """Require the independently observed head, before replaying the journal.
+
+    The caller must verify the outer receipt and hold the existing leases.
+    This checks equality, not provenance of caller input; it never repairs,
+    adopts, authorises, writes or removes any evidence.
+    """
+    if type(observed_head) is not ObservedHead:
+        raise ValueError("observed head required")
+    return _recover(snapshot, journal, authority, run_sha256, manifest_sha256,
+                    anchor, guard, observed_head=observed_head)
+
+
+def _recover(snapshot, journal, authority, run_sha256, manifest_sha256,
+             anchor, guard, observed_head):
     j, a = _roots(journal, authority)
     count, tip, marker = _load_authority(snapshot, a, run_sha256, manifest_sha256, guard, anchor)
+    if observed_head is not None and (count, tip, marker) != observed_head.triple():
+        raise ValueError("observed authority head mismatch")
     prefix = qualify_directory(snapshot, j, trusted_count=count, trusted_tip=tip,
         manifest_sha256=manifest_sha256, guard=guard)
     _check_anchor(j, anchor)
