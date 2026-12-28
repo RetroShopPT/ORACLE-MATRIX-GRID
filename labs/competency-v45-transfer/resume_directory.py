@@ -6,7 +6,7 @@ existing leases with the same pinned snapshot. No repair, deletion, writing,
 training, clearance or lock acquisition; an unpinned suffix blocks continuation.
 """
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 import stat
 
@@ -60,9 +60,18 @@ class ResumePrefix:
     tip: str | None
     next_name: str | None
     verifier: IncrementalJournal
+    _confirmed: tuple = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self):
+        # The verifier is intentionally mutable for a shadow append. The
+        # prefix's tip, previous receipt and next name remain committed
+        # until publication. Keep the matching summary detached as well;
+        # use verifier.summary() explicitly for provisional progress.
+        object.__setattr__(self, "_confirmed", tuple(self.verifier.summary().items()))
 
     def summary(self):
-        return self.verifier.summary()
+        """Return the confirmed prefix, not any uncommitted verifier state."""
+        return dict(self._confirmed)
 
 
 def qualify_directory(snapshot, directory, *, trusted_count, trusted_tip,
