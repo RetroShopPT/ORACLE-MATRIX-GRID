@@ -17,9 +17,11 @@ def extended_ccr(op, width, src, dst, x, z):
     if op not in ("ADDX", "SUBX") or type(width) is not int or width not in (8, 16, 32):
         raise ValueError("unsupported operation or width")
     mod = 1 << width
-    if any(type(v) is not int or not 0 <= v < mod for v in (src, dst)):
+    if (type(src) is not int or type(dst) is not int or
+            not 0 <= src < mod or not 0 <= dst < mod):
         raise ValueError("invalid operand")
-    if any(type(v) is not int or v not in (0, 1) for v in (x, z)):
+    if (type(x) is not int or type(z) is not int or
+            x not in (0, 1) or z not in (0, 1)):
         raise ValueError("invalid prior flag")
     sign = mod >> 1
     signed_src = src - mod if src & sign else src
@@ -45,14 +47,16 @@ def lookup_extended(query):
     if match is None:
         return None
     op, size, a, b, x, z = match.groups()
-    src, dst = (int(s, 16 if s.startswith("0X") else 10) for s in (a, b))
+    src = int(a, 16 if a.startswith("0X") else 10)
+    dst = int(b, 16 if b.startswith("0X") else 10)
     width = _SIZES[size]
     try:
         r, flags = extended_ccr(op, width, src, dst, int(x), int(z))
     except ValueError:
         return None
-    return {"answer": f"{op}.{size} dst=0x{r:0{width//4}X} | " +
-            " ".join(f"{f}={v}" for f, v in zip("XNZVC", flags)),
+    fx, fn, fz, fv, fc = flags
+    return {"answer": f"{op}.{size} dst=0x{r:0{width//4}X} | "
+                      f"X={fx} N={fn} Z={fz} V={fv} C={fc}",
             "route": "experimental_extended_ccr", "status": "verified_arithmetic",
             "complete": True, "generation_performed": False}
 

@@ -62,3 +62,46 @@ overlap clearance and real model-only vs assisted measurements remain
 pending. Do not equate exact tool output with learning. No production
 installation or promotion. Require existing lease and resource gates for
 any native model evaluation and separate approval for production routing.
+
+## Follow-up: same arithmetic route, lower allocation overhead
+
+Baseline: original PR #78 head
+`bd01e2ab8c4112eb37231b735e82ad5f948072a2` (SHA-256 of
+`extended_ccr.py`:
+`4644b61e2fdd52e689902e60f99785ef001668cd63b2191d49ab19544c449333`).
+Retain exactly the arithmetic, strict type and width checks, normalization,
+fallback and structured response. Replace generator allocations for validating
+two operands and two flags, parsing the operands, and constructing the flag
+string with explicit operations. No lookup cache, new routing policy or model
+changes.
+
+Reproduce with a separately retrieved baseline file (do not overwrite the
+candidate):
+
+```sh
+python -B -m unittest -v test_extended_ccr
+python -B test_extended_route_parity.py --baseline /path/to/pr78-original.py --candidate extended_ccr.py
+python -B bench_extended_latency.py --baseline /path/to/pr78-original.py --candidate extended_ccr.py
+```
+
+Actual same-process, alternated 31-round benchmark, CPython 3.12.16 x86_64
+Linux (see `paired-latency.json` for exact environment and samples):
+- 768 supported queries (same seed and operands as the original benchmark):
+  P50 3.979 → 2.668 ms/batch (−33.0%); P95 4.679 → 3.768 ms.
+- 1,536 mixed supported/legacy/invalid queries: P50 5.742 → 4.039 ms/batch
+  (−29.7%); P95 7.890 → 5.357 ms. A fixed synthetic fallback sentinel
+  isolates the route; actual legacy fallback separately tested with the pinned
+  original table (389 legacy queries identical; 147,600 table checks).
+- Full response hashes identical, including metadata and fallback; six
+  independent C/Python arithmetic test methods (557,632 comparisons plus
+  4,096 four-limb chains) and three additional parity test methods passed.
+  Parity checks include mutated queries, spelling/whitespace, invalid flags,
+  width, booleans and int subclasses.
+- The previous `extended-ccr-result.json` remains the original coverage
+  benchmark, not a result of this optimization.
+
+These are isolated synthetic CPU-route measurements, not end-to-end Morpheus
+latency, model learning or GRID speedup. Native Windows benchmark was staged,
+but not executed because the existing worker lease was unavailable. No
+production deployment or promotion; real model-only vs assisted holdout
+clearance remains pending.
