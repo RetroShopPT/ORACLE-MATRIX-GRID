@@ -1,0 +1,77 @@
+{
+  "environment": {
+    "arch": "x86_64",
+    "grid_node": false,
+    "python": "3.12.16",
+    "system": "Linux"
+  },
+  "fixture_manifest_sha256": "76aa3274f6400fe55d129e3be15e242a5d4e73fe350c79c4ae500c7b44a61ec9",
+  "rounds": 15,
+  "scenarios": {
+    "3": {
+      "all_results_exact": true,
+      "batch": {
+        "all_returns": {
+          "p50_ms": 70.745,
+          "p95_ms": 106.776
+        },
+        "first_return": {
+          "p50_ms": 70.744,
+          "p95_ms": 106.775
+        },
+        "reads_all": 1024,
+        "reads_before_first": 1024
+      },
+      "hours": 3,
+      "oldest_first": {
+        "all_returns": {
+          "p50_ms": 196.848,
+          "p95_ms": 246.993
+        },
+        "first_return": {
+          "p50_ms": 66.861,
+          "p95_ms": 88.636
+        },
+        "reads_all": 3072,
+        "reads_before_first": 1024
+      },
+      "validated_report_memberships": 192
+    },
+    "4": {
+      "all_results_exact": true,
+      "batch": {
+        "all_returns": {
+          "p50_ms": 83.944,
+          "p95_ms": 127.334
+        },
+        "first_return": {
+          "p50_ms": 83.943,
+          "p95_ms": 127.332
+        },
+        "reads_all": 1024,
+        "reads_before_first": 1024
+      },
+      "hours": 4,
+      "oldest_first": {
+        "all_returns": {
+          "p50_ms": 323.54,
+          "p95_ms": 393.769
+        },
+        "first_return": {
+          "p50_ms": 81.138,
+          "p95_ms": 114.751
+        },
+        "reads_all": 4096,
+        "reads_before_first": 1024
+      },
+      "validated_report_memberships": 256
+    }
+  },
+  "schema": 1,
+  "scope": "synthetic scanner return; no publication, lease, or training",
+  "source_sha256": {
+    "hourly_batch_membership.py": "9bd04f28ab7c11b9038aa7b85e5459656af7813a15fd55ff1806ecde5b6c65b7",
+    "hourly_membership.py": "89c04a51c996a5231d34324f16539e3fdc2fccf57ee30e90e9b004d04ed5762f"
+  },
+  "synthetic_reports": 1024
+}
