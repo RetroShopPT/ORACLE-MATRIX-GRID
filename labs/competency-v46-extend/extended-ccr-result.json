@@ -1,0 +1,61 @@
+{
+  "cases": 768,
+  "legacy_commit": "3115fba5a49d33c158706196cc89598f7415e045",
+  "legacy_file_sha256": "21bf41dc9e0ace2dfde15c67ff82fdc56b783aa2d88c9ad73da96e4f64a84788",
+  "legacy_regression_queries": 389,
+  "legacy_table_verified": 147600,
+  "machine": "x86_64",
+  "metrics": {
+    "candidate": {
+      "abstentions": 0,
+      "exact": 768,
+      "p50_batch_ms": 3.960604,
+      "p95_batch_ms": 8.46844,
+      "samples_ms": [
+        3.980909,
+        8.46844,
+        4.391931,
+        3.32242,
+        3.336322,
+        4.98728,
+        3.519678,
+        3.960604,
+        3.263852,
+        3.6169,
+        4.086451,
+        3.88682,
+        3.96182,
+        3.6979,
+        3.970748
+      ]
+    },
+    "legacy": {
+      "abstentions": 768,
+      "exact": 0,
+      "p50_batch_ms": 0.566072,
+      "p95_batch_ms": 1.900163,
+      "samples_ms": [
+        1.900163,
+        0.579027,
+        0.916083,
+        0.449794,
+        0.578878,
+        0.5386,
+        0.604233,
+        0.636902,
+        0.414415,
+        0.48971,
+        0.432834,
+        0.588076,
+        0.464663,
+        0.566072,
+        0.438992
+      ]
+    }
+  },
+  "model_learning": false,
+  "paired_rounds": 15,
+  "production_changed": false,
+  "python": "3.12.16",
+  "scope": "synthetic_deterministic_route_only"
+}
