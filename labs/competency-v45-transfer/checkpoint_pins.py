@@ -8,6 +8,7 @@ append-only, process-interruption protocol for cooperative local writers.
 No repair, overwrite, clearance, or adoption of unpinned journal data.
 """
 from pathlib import Path
+from dataclasses import dataclass
 import re
 import os
 
@@ -21,6 +22,39 @@ PIN_NAME = re.compile(r"pin-(\d{4})\.json")
 PENDING_NAME = re.compile(r"\.result-[A-Za-z0-9_-]+\.pending")
 FIELDS = {"schema", "run_sha256", "manifest_sha256", "source_sha256",
           "count", "tip", "previous_pin_sha256", "clearance"}
+
+@dataclass(frozen=True)
+class AggregateAnchor:
+    """Independent, externally verified aggregate receipt; never derive from journal.
+
+    The caller validates the original receipt bytes against receipt_sha256
+    and extracts its manifest-bound count/tip before calling this module.
+    """
+    count: int
+    tip: str
+    receipt_sha256: str
+
+    def __post_init__(self):
+        if (type(self.count) is not int or not 1 <= self.count <= MAX_RECEIPTS
+                or not _sha(self.tip) or not _sha(self.receipt_sha256)):
+            raise ValueError("aggregate anchor")
+
+
+def _base(anchor):
+    if anchor is None:
+        return 0, None, None
+    if type(anchor) is not AggregateAnchor:
+        raise ValueError("aggregate anchor")
+    return anchor.count, anchor.tip, anchor.receipt_sha256
+
+
+def _check_anchor(journal, anchor):
+    # The final chain must still contain the independently authorised prefix.
+    if anchor is not None:
+        from overlap_journal import MAX_RECEIPT_BYTES
+        raw, _ = _stable_read(journal / f"chunk-{anchor.count:04}.json", MAX_RECEIPT_BYTES)
+        if digest(raw) != anchor.tip:
+            raise ValueError("aggregate anchor tip")
 
 
 def _roots(journal, authority):
@@ -36,7 +70,7 @@ def _roots(journal, authority):
     return j, a
 
 
-def _inventory(authority, guard):
+def _inventory(authority, guard, base=0):
     pins = {}
     pending = 0
     with os.scandir(authority) as entries:
@@ -45,7 +79,7 @@ def _inventory(authority, guard):
             m = PIN_NAME.fullmatch(entry.name)
             if m:
                 count = int(m.group(1))
-                if not 1 <= count <= MAX_RECEIPTS or count in pins:
+                if not base < count <= MAX_RECEIPTS or count in pins:
                     raise ValueError("authority sequence")
                 pins[count] = entry.name
             elif PENDING_NAME.fullmatch(entry.name):
@@ -57,19 +91,19 @@ def _inventory(authority, guard):
                 _checked(authority / entry.name)
             else:
                 raise ValueError("unexpected authority entry")
-    if set(pins) != set(range(1, len(pins) + 1)):
+    if set(pins) != set(range(base+1, base+len(pins)+1)):
         raise ValueError("authority gap")
     return pins
 
 
-def _load_authority(snapshot, authority, run_sha256, manifest_sha256, guard):
+def _load_authority(snapshot, authority, run_sha256, manifest_sha256, guard, anchor=None):
     if not _sha(run_sha256) or not _sha(manifest_sha256):
         raise ValueError("external plan pins")
     root_before = _identity(_checked(authority, directory=True))
-    names = _inventory(authority, guard)
-    previous = tip = None
+    base, tip, previous = _base(anchor)
+    names = _inventory(authority, guard, base)
     ids = {}
-    for count in range(1, len(names)+1):
+    for count in range(base+1, base+len(names)+1):
         guard()
         raw, ident = _stable_read(authority / names[count], MAX_PIN_BYTES)
         ids[names[count]] = ident
@@ -84,7 +118,7 @@ def _load_authority(snapshot, authority, run_sha256, manifest_sha256, guard):
                 or p["clearance"] is not False or not _sha(p["tip"])):
             raise ValueError("authority record")
         previous, tip = digest(raw), p["tip"]
-    if _inventory(authority, guard) != names:
+    if _inventory(authority, guard, base) != names:
         raise ValueError("authority changed")
     for name, old in ids.items():
         guard()
@@ -93,11 +127,11 @@ def _load_authority(snapshot, authority, run_sha256, manifest_sha256, guard):
     if _identity(_checked(authority, directory=True)) != root_before:
         raise ValueError("authority changed")
     guard()
-    return len(names), tip, previous
+    return base+len(names), tip, previous
 
 
 def capture_pin(snapshot, journal, authority, *, run_sha256, manifest_sha256,
-                verified_count, verified_tip, guard=lambda: None):
+                verified_count, verified_tip, anchor=None, guard=lambda: None):
     """Persist an independently validated tip after the journal readback.
 
     Must be called by the authorized scan process before another chunk. The
@@ -108,14 +142,15 @@ def capture_pin(snapshot, journal, authority, *, run_sha256, manifest_sha256,
     if type(verified_count) is not int or not 1 <= verified_count <= MAX_RECEIPTS or not _sha(verified_tip):
         raise ValueError("verified count/tip")
     j, a = _roots(journal, authority)
-    count, old_tip, previous = _load_authority(snapshot, a, run_sha256, manifest_sha256, guard)
+    count, old_tip, previous = _load_authority(snapshot, a, run_sha256, manifest_sha256, guard, anchor)
     if verified_count != count+1:
         raise ValueError("pin sequence")
     prefix = qualify_directory(snapshot, j, trusted_count=verified_count,
         trusted_tip=verified_tip, manifest_sha256=manifest_sha256, guard=guard)
+    _check_anchor(j, anchor)
     if decode(prefix.previous)["previous_sha256"] != old_tip:
         raise ValueError("pin predecessor")
-    if _load_authority(snapshot, a, run_sha256, manifest_sha256, guard) != (count, old_tip, previous):
+    if _load_authority(snapshot, a, run_sha256, manifest_sha256, guard, anchor) != (count, old_tip, previous):
         raise ValueError("authority changed")
     record = dict(schema=1, run_sha256=run_sha256, manifest_sha256=manifest_sha256,
         source_sha256=snapshot.identity["source_sha256"], count=verified_count,
@@ -130,13 +165,14 @@ def capture_pin(snapshot, journal, authority, *, run_sha256, manifest_sha256,
 
 
 def recover_pinned(snapshot, journal, authority, *, run_sha256,
-                   manifest_sha256, guard=lambda: None):
+                   manifest_sha256, anchor=None, guard=lambda: None):
     """Replay only externally committed pins. An unpinned suffix blocks."""
     j, a = _roots(journal, authority)
-    count, tip, marker = _load_authority(snapshot, a, run_sha256, manifest_sha256, guard)
+    count, tip, marker = _load_authority(snapshot, a, run_sha256, manifest_sha256, guard, anchor)
     prefix = qualify_directory(snapshot, j, trusted_count=count, trusted_tip=tip,
         manifest_sha256=manifest_sha256, guard=guard)
+    _check_anchor(j, anchor)
     # Recheck external evidence after journal validation under the same lease.
-    if _load_authority(snapshot, a, run_sha256, manifest_sha256, guard) != (count, tip, marker):
+    if _load_authority(snapshot, a, run_sha256, manifest_sha256, guard, anchor) != (count, tip, marker):
         raise ValueError("authority changed")
     return prefix
