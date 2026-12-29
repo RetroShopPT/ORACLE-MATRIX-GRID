@@ -5,8 +5,7 @@ answers or operand keys are returned. This is diagnostic only: a clean result
 does not admit an evaluation, change a gate, or demonstrate model learning.
 """
 from collections import Counter
-from multigeneration import read_pinned_report
-from lineage import verified_dir
+from multigeneration import checked_reports
 
 SPLITS = {"train": 80, "validation": 10, "test": 10}
 
@@ -42,18 +41,10 @@ def audit_history(runs, lineage, regenerate, operand_key):
     test exposures are kept separate; prior scores belong to their original
     adapter and are not retroactively called incorrect after later training.
     """
-    if lineage.get("status") != "known_lineage_complete":
-        raise ValueError("unverified lineage")
-    chain = lineage.get("chain")
-    if not isinstance(chain, list) or not 2 <= len(chain) <= 32:
-        raise ValueError("invalid chain")
-    if len({item["run"] for item in chain}) != len(chain):
-        raise ValueError("repeated run")
+    reports = checked_reports(runs, lineage)
     previous = {s: [] for s in SPLITS}
     results = []
-    for item in reversed(chain):
-        path = verified_dir(runs, item["run"])
-        report = read_pinned_report(path / "report.json", item["report_sha256"])
+    for report in reversed(reports):
         data = regenerate(report)
         if set(data) != set(SPLITS) or any(
             len(data[s]) != n for s, n in SPLITS.items()

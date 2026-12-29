@@ -118,17 +118,66 @@ def diagnose_chain(runs, candidate, expected_sha, revision, previous, limit=32, 
                 training=False, promoted=False)
 
 
+def checked_reports(runs, lineage):
+    """Check the hand-off from verify_chain before invoking any generator.
+
+    The caller must supply a fresh, trusted verification result. This checks
+    continuity against pinned reports, not the independent evaluation itself
+    or the current bytes of adapters. Never accept an external receipt as
+    authority to evaluate. Return reports in candidate-to-root order.
+    """
+    if (not isinstance(lineage, dict) or lineage.get("status") != "known_lineage_complete"
+            or "independent_root_matched" in lineage or "explicit_fresh_record" in lineage):
+        raise ValueError("unverified lineage")
+    chain = lineage.get("chain")
+    if (not isinstance(chain, list) or not 2 <= len(chain) <= 32
+            or any(not isinstance(item, dict) for item in chain)):
+        raise ValueError("invalid chain")
+    for field, index in (("candidate", 0), ("root", -1), ("child", 0), ("parent", 1)):
+        if field in ("candidate", "root") or field in lineage:
+            if lineage.get(field) != chain[index].get("run"):
+                raise ValueError("lineage endpoint mismatch")
+
+    reports = []
+    seen = set()
+    for i, item in enumerate(chain):
+        name = item.get("run")
+        path = verified_dir(runs, name)
+        if name in seen:
+            raise ValueError("repeated run")
+        seen.add(name)
+        report = read_pinned_report(path / "report.json", item.get("report_sha256"))
+        if i == 0:
+            scope = report.get("evaluation_scope")
+        precondition(report, lineage.get("revision"), scope)
+        if (type(item.get("shard")) is not int
+                or item["shard"] != report.get("continuous_shard")):
+            raise ValueError(f"lineage shard mismatch at index {i}")
+        lin = report.get("lineage")
+        inherited = i + 1 < len(chain)
+        if report.get("prior_experimental") is not inherited:
+            raise ValueError(f"lineage depth mismatch at index {i}")
+        if inherited or lin is not None:
+            if (not isinstance(lin, dict) or lin.get("artifacts") != item.get("artifacts")
+                    or lin.get("mode") != ("inherited" if inherited else "fresh")):
+                raise ValueError(f"lineage record mismatch at index {i}")
+            parent = None
+            if inherited:
+                following = chain[i+1]
+                parent = {k: following.get(k) for k in ("run", "report_sha256", "artifacts")}
+            if "parent" not in lin or lin["parent"] != parent:
+                raise ValueError(f"lineage parent mismatch at index {i}")
+        reports.append(report)
+    return reports
+
+
 def verified_exclusions(runs, lineage, regenerate, operand_key):
     """Regenerate *all* recorded train/validation/test splits using trusted
     verified_batch, not report-supplied prompts. Return local-only rows/keys
     for the subsequent holdout builder. No holdout is admitted here.
     """
-    if lineage.get("status") != "known_lineage_complete":
-        raise ValueError("unverified lineage")
     rows = []
-    for item in lineage["chain"]:
-        path = verified_dir(runs, item["run"])
-        report = read_pinned_report(path / "report.json", item["report_sha256"])
+    for report in checked_reports(runs, lineage):
         batch = regenerate(report)
         for split, expected in (("train", 80), ("validation", 10), ("test", 10)):
             data = batch[split]
