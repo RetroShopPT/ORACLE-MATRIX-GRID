@@ -1,0 +1,47 @@
+"""Read-only exposure counts for a verified but potentially unanchored lineage.
+
+Only the strict verifier may participate in evaluation admission. This
+function returns aggregate observations, neither holdout rows nor a
+clearance decision. The caller supplies a trusted fingerprinted regenerator.
+"""
+from multigeneration import diagnose_chain, read_pinned_report
+from lineage import verified_dir
+from commutative_carry_overlap import canonical, compare, carry_capacity
+
+SPLITS = {"train": 80, "validation": 10, "test": 10}
+
+def diagnose_exposure(runs, candidate, expected_sha, revision, previous,
+                      regenerate, operand_key, *, limit=32):
+    walk = diagnose_chain(runs, candidate, expected_sha, revision, previous,
+                          limit)
+    totals = {s: [] for s in SPLITS}
+    current = None
+    for item in reversed(walk["chain"]):
+        report = read_pinned_report(verified_dir(runs, item["run"]) /
+                                    "report.json", item["report_sha256"])
+        data = regenerate(report)
+        if set(data) != set(SPLITS) or any(
+                len(data[s]) != n for s, n in SPLITS.items()):
+            raise ValueError("unexpected lineage split size")
+        current = {s: [operand_key(row) for row in data[s]] for s in SPLITS}
+        if any(k is None for rows in current.values() for k in rows):
+            raise ValueError("unknown lineage projection")
+        for split, keys in current.items():
+            totals[split].extend(keys)
+    all_keys = sum(totals.values(), [])
+    return {
+        "status": walk["status"],
+        "independent_root_matched": walk["independent_root_matched"],
+        "root": walk["root"],
+        "root_report_sha256": walk["chain"][-1]["report_sha256"],
+        "root_adapter_sha256": walk["chain"][-1]["artifacts"]["adapter_model.safetensors"],
+        "generations": len(walk["chain"]),
+        "split_presentations": {s: len(v) for s, v in totals.items()},
+        "unique_ordered_train": len(set(totals["train"])),
+        "unique_canonical_train": len({canonical(k) for k in totals["train"]}),
+        "current": {s: compare(totals["train"], current[s])
+                    for s in ("validation", "test")},
+        "carry_capacity_known_lineage_all_splits": carry_capacity(all_keys),
+        "evaluation_admitted": False, "model_evaluated": False,
+        "training": False, "promoted": False,
+    }
