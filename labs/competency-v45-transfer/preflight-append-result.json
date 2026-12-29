@@ -1,0 +1,172 @@
+{
+  "baseline_commit": "700d7c299cda632a47d0b1174279eab51db83f05",
+  "baseline_sha256": "d89ad4e8cd15b340a1219cf4828c5a58a18849a7b235eb76beb66bd965c4e664",
+  "clearance": false,
+  "identical_pin_summary_tip": true,
+  "machine": "x86_64",
+  "pairs": 21,
+  "python": "3.12.16",
+  "reject_rounds": 20,
+  "rejection": {
+    "authority_changed": {
+      "baseline": {
+        "original_preserved": 20,
+        "orphan": 20,
+        "p50_ms": 4.1206984969903715,
+        "p95_ms": 4.718557000160217,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 0
+      },
+      "candidate": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.8985874998616055,
+        "p95_ms": 4.727275008917786,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      }
+    },
+    "first_receipt_bytes": {
+      "baseline": {
+        "original_preserved": 20,
+        "orphan": 20,
+        "p50_ms": 4.209782506222837,
+        "p95_ms": 5.221918007009663,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 0
+      },
+      "candidate": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.947742508898955,
+        "p95_ms": 6.4659159979783,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      }
+    },
+    "foreign_entry": {
+      "baseline": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.427581505093258,
+        "p95_ms": 4.800905997399241,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      },
+      "candidate": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.485195498797111,
+        "p95_ms": 4.274153005098924,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      }
+    },
+    "last_receipt_bytes": {
+      "baseline": {
+        "original_preserved": 20,
+        "orphan": 20,
+        "p50_ms": 4.044795496156439,
+        "p95_ms": 5.132620994118042,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 0
+      },
+      "candidate": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 4.073921496456023,
+        "p95_ms": 5.102968993014656,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      }
+    },
+    "manifest_bytes": {
+      "baseline": {
+        "original_preserved": 20,
+        "orphan": 20,
+        "p50_ms": 4.183670003840234,
+        "p95_ms": 4.806125987670384,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 0
+      },
+      "candidate": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.768094495171681,
+        "p95_ms": 4.3792789947474375,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      }
+    },
+    "missing_receipt": {
+      "baseline": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.472166004939936,
+        "p95_ms": 4.119589997571893,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      },
+      "candidate": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.6897339959978126,
+        "p95_ms": 4.244436000590213,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      }
+    },
+    "same_name_directory": {
+      "baseline": {
+        "original_preserved": 20,
+        "orphan": 20,
+        "p50_ms": 3.876678500091657,
+        "p95_ms": 4.830411999137141,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 0
+      },
+      "candidate": {
+        "original_preserved": 20,
+        "orphan": 0,
+        "p50_ms": 3.6993114990764298,
+        "p95_ms": 4.179031995590776,
+        "pin": 0,
+        "rejected": 20,
+        "unchanged": 20
+      }
+    }
+  },
+  "rejection_timing_scope": "fixture preparation + corruption + append + inventory",
+  "source_lines": 25601,
+  "synthetic": true,
+  "training": false,
+  "valid": {
+    "baseline": {
+      "guard_calls": [
+        500
+      ],
+      "p50_ms": 29.69954400032293,
+      "p95_ms": 32.800457993289456
+    },
+    "candidate": {
+      "guard_calls": [
+        537
+      ],
+      "p50_ms": 30.89510599966161,
+      "p95_ms": 35.88680500979535
+    }
+  }
+}
