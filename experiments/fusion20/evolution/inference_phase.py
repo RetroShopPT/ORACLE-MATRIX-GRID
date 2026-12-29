@@ -4,12 +4,16 @@ The caller supplies the original guard and a trusted, non-blocking local
 sink. The guard owns all decisions, admission, timeouts and cleanup.
 Only failures produce a record. No retry, storage, network or lock access.
 """
+from asyncio import CancelledError as AsyncCancelled
+from concurrent.futures import CancelledError as FutureCancelled
 from json import JSONDecodeError
 from time import monotonic_ns
 from urllib.error import HTTPError, URLError
 
 
 def _failure(exc):
+    if isinstance(exc, (AsyncCancelled, FutureCancelled)):
+        return "cancelled"
     # HTTPError is also a URLError, and URLError is an OSError.
     if isinstance(exc, HTTPError):
         return "http_503" if type(exc.code) is int and exc.code == 503 else "http_other"
@@ -53,11 +57,17 @@ def observe(infer, root, execute, ready, idle, *, sink, **options):
 
     try:
         return infer(root, run, ready, check, **options)
-    except Exception as exc:
+    # asyncio cancellation is outside Exception. Keep process-control
+    # exceptions out of the sink and always re-raise the guard's cancellation.
+    except (Exception, AsyncCancelled) as exc:
         # Only after the guard unwinds. Never pass the error, text or results.
         try:
             sink(dict(phase=phase, failure=_failure(exc), idle_checks=checks,
                       elapsed_ms=(monotonic_ns() - started) // 1_000_000))
+        except AsyncCancelled:
+            # Do not swallow a new async cancellation on an ordinary failure.
+            if not isinstance(exc, (AsyncCancelled, FutureCancelled)):
+                raise
         except Exception:
             # Telemetry is best effort. Preserve the original exception.
             pass
