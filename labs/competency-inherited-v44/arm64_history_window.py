@@ -3,7 +3,7 @@ from hashlib import sha256
 import json
 import re
 
-from arm64_group_holdout import compare, digest, verified_batch
+from arm64_group_holdout import compare, digest, partition_block, verified_batch
 
 
 def _unique(items):
@@ -39,6 +39,8 @@ def extend_history(records, first, previous, blocks, bank_pins, revision, practi
     batches = []
     recent = []
     distinct = set()
+    bound_blocks = set()
+    skipped = {}
     for run, raw in records:
         if type(run) is not int or run != first + len(hashes) or run > last:
             raise ValueError("non-contiguous run")
@@ -56,6 +58,13 @@ def extend_history(records, first, previous, blocks, bank_pins, revision, practi
             raise ValueError("duplicate report")
         seen.add(identity)
         if report["domain"] != "arm64" or report["evaluation_scope"] != "v42_project_traces":
+            # Labels alone must not hide a complete batch from a pinned
+            # ARM64 bank. Keep the first occurrence of each fingerprint.
+            batch = report.get("batch_sha256")
+            if batch is not None:
+                if type(batch) is not str or not re.fullmatch(r"[a-fA-F0-9]{64}", batch):
+                    raise ValueError(f"invalid batch fingerprint at run {run}")
+                skipped.setdefault(batch.lower(), run)
             continue
         generation = report.get("curriculum_generation")
         shard = report.get("continuous_shard")
@@ -67,6 +76,7 @@ def extend_history(records, first, previous, blocks, bank_pins, revision, practi
                for j, row in enumerate(block)):
             raise ValueError("wrong block offsets")
         parts = verified_batch(report, block, bank_pins[generation], revision)
+        bound_blocks.add((generation, shard))
         batches.append(parts)
         distinct.add(report["batch_sha256"])
         if run >= start:
@@ -75,6 +85,18 @@ def extend_history(records, first, previous, blocks, bank_pins, revision, practi
 
     if len(hashes) != last - first + 1 or matched != window["matched"]:
         raise ValueError("incomplete or changed window")
+
+    if skipped:
+        # verified_batch has already checked the complete digest of every
+        # bound block. Hash only the remaining blocks, including those
+        # whose only occurrence may be hidden by the wrong classification.
+        known = distinct.copy()
+        for key, block in blocks.items():
+            if key not in bound_blocks:
+                known.add(digest(partition_block(block)))
+        conflict = next((run for batch, run in skipped.items() if batch in known), None)
+        if conflict is not None:
+            raise ValueError(f"batch classification conflict at run {conflict}")
 
     # Reconstruct the original arm before checking any wider-scope result.
     rows = [r for key in sorted(blocks) for r in blocks[key] if r["family"] == "arm64_native"]

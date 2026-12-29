@@ -11,6 +11,17 @@ def digest(data):
     return sha256(raw).hexdigest()
 
 
+def partition_block(block):
+    """Preserve the bank order used for the complete batch fingerprint."""
+    if len(block) != 100 or any(r.get("domain") != "arm64" for r in block):
+        raise ValueError("invalid block")
+    parts = {s: [r for r in block if r["split"] == s] for s in SPLITS}
+    if ([len(parts[s]) for s in SPLITS] != [80, 10, 10]
+            or len({r["id"] for r in block}) != 100):
+        raise ValueError("invalid partition")
+    return parts
+
+
 def verified_batch(report, block, bank_sha, revision):
     """Match one pinned v42 report to an ordered block of the pinned bank."""
     if (report.get("domain") != "arm64" or report.get("evaluation_scope") != "v42_project_traces"
@@ -24,12 +35,7 @@ def verified_batch(report, block, bank_sha, revision):
             or type(report.get("optimizer_updates")) is not int or report["optimizer_updates"] <= 0
             or report.get("train") != 80 or report.get("train_presentations") != 80):
         raise ValueError("unsupported training history")
-    if len(block) != 100 or any(r.get("domain") != "arm64" for r in block):
-        raise ValueError("invalid block")
-    parts = {s: [r for r in block if r["split"] == s] for s in SPLITS}
-    if ([len(parts[s]) for s in SPLITS] != [80, 10, 10]
-            or len({r["id"] for r in block}) != 100):
-        raise ValueError("invalid partition")
+    parts = partition_block(block)
     hashes = {s: digest(sorted(r["id"] for r in part)) for s, part in parts.items()}
     if report.get("batch_split_sha256") != hashes or report.get("batch_sha256") != digest(parts):
         raise ValueError("report fingerprint mismatch")

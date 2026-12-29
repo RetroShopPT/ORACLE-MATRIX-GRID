@@ -95,6 +95,72 @@ class Window(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.extend([(1, encode(dict(json.loads(a[1]), **{key: value}))), b])
 
+    def test_conflicting_batch_classification(self):
+        a, b = self.records
+        for changes in (dict(domain="c"), dict(evaluation_scope="other"),
+                        dict(domain="m68k", evaluation_scope="v44_m68k")):
+            with self.subTest(changes=changes):
+                raw = encode(dict(json.loads(a[1]), **changes))
+                with self.assertRaisesRegex(ValueError, "batch classification conflict at run 1"):
+                    self.extend([(1, raw), b])
+
+    def test_skipped_fingerprint(self):
+        a, b = self.records
+        item = json.loads(a[1])
+        for batch in (item["batch_sha256"].upper(), {}, True, "bad"):
+            raw = encode(dict(item, domain="c", batch_sha256=batch))
+            with self.assertRaisesRegex(ValueError, "at run 1"):
+                self.extend([(1, raw), b])
+
+    def test_foreign_batch_same_shard(self):
+        a, b = self.records
+        # The same bank, generation or shard alone does not identify a batch.
+        for change in (dict(domain="c"), dict(evaluation_scope="other")):
+            raw = encode(dict(json.loads(a[1]), **change, batch_sha256=digest(["other"]),
+                              batch_split_sha256={}))
+            d = self.extend([(1, raw), b])
+            self.assertEqual(d["paired"], self.previous["paired"])
+            self.assertEqual(d["scanned"], 2)
+
+    def test_conflict_with_bound_block(self):
+        _, b = self.records
+        hidden = encode(dict(json.loads(b[1]), domain="c"))
+        with self.assertRaisesRegex(ValueError, "batch classification conflict at run 1"):
+            self.extend([(1, hidden), b])
+
+    def test_earliest_conflict_across_blocks(self):
+        a, b = self.records
+        self.previous["history_window"].update(first=4, last=4,
+            matched=[[4, sha256(b[1]).hexdigest()]])
+        hidden = encode(dict(json.loads(a[1]), domain="c"))
+        other = encode(dict(json.loads(b[1]), domain="m68k"))
+        repeated = encode(dict(json.loads(hidden), observed_at="later"))
+        with self.assertRaisesRegex(ValueError, "batch classification conflict at run 1"):
+            self.extend([(1, hidden), (2, other), (3, repeated), (4, b[1])])
+
+    def test_cross_domain_pairs(self):
+        a, b = self.records
+        for source in (a, b):
+            for domain in ("cpp", "verilog", "swift", "python"):
+                for scope in ("v42_project_traces", "v45_translate", "synthetic"):
+                    item = dict(json.loads(source[1]), domain=domain, evaluation_scope=scope)
+                    with self.subTest(block=source[0], domain=domain, scope=scope):
+                        foreign = dict(item, batch_sha256=digest([source[0], domain, scope]),
+                                       batch_split_sha256={})
+                        result = self.extend([(1, encode(foreign)), b])
+                        self.assertEqual(result["paired"], self.previous["paired"])
+                        with self.assertRaisesRegex(ValueError, "batch classification conflict at run 1"):
+                            self.extend([(1, encode(item)), b])
+
+    def test_conflict_after_unrelated_report(self):
+        a, b = self.records
+        self.previous["history_window"].update(first=3, last=3,
+            matched=[[3, sha256(b[1]).hexdigest()]])
+        other = encode(dict(domain="c", evaluation_scope="other", batch_sha256=digest([])))
+        hidden = encode(dict(json.loads(a[1]), domain="c"))
+        with self.assertRaisesRegex(ValueError, "batch classification conflict at run 2"):
+            self.extend([(1, other), (2, hidden), (3, b[1])])
+
     def test_changed_anchor(self):
         a, b = self.records
         with self.assertRaisesRegex(ValueError, "changed window"):
@@ -109,7 +175,7 @@ class Window(unittest.TestCase):
             self.extend(self.records)
 
 
-def synthetic_window():
+def synthetic_window(*, foreign_hashes=False):
     """Two artificial banks. No project data or model calls."""
     blocks, rows, recent, matched = {}, [], [], []
     pins = {1: "bank-a", 2: "bank-b"}
@@ -153,12 +219,21 @@ def synthetic_window():
             if run in targets:
                 yield run, targets[run]
             else:
-                yield run, encode(dict(domain="c", evaluation_scope="other", index=run))
+                item = dict(domain="c", evaluation_scope="other", index=run)
+                if foreign_hashes:
+                    item["batch_sha256"] = digest(["foreign", run])
+                yield run, encode(item)
 
     return previous["paired"], extend_history(records(), 1, previous, blocks, pins, "r", [], witness)
 
 
 class FullWindow(unittest.TestCase):
+    def test_foreign_hashes_preserve_comparison(self):
+        _, result = synthetic_window(foreign_hashes=True)
+        self.assertEqual(result["scanned"], 5210)
+        self.assertEqual(result["distinct_batches"], 200)
+        self.assertEqual(result["paired"], synthetic_window()[1]["paired"])
+
     def test_synthetic_window(self):
         old, result = synthetic_window()
         full = result["paired"]

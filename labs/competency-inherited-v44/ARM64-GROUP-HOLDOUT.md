@@ -144,3 +144,68 @@ python3 -B -m unittest -v test_arm64_history_window
 A bateria completa passou de 118 para 126 testes em Linux x86-64 com
 Python 3.12.16 e GCC 14.2.0. Todos passaram. A comparação desta extensão
 no ambiente de destino permanece pendente.
+
+## Conflito entre classificação e lote ARM64
+
+Na revisão `079412743eb654b8f8ad91a4a44c3f4f41e9da09`, o leitor
+descartava um relatório antes de comparar o lote se o domínio ou o
+âmbito parecesse alheio ao diagnóstico. No exemplo de dois lotes do
+teste `Window`, mudar apenas o domínio do primeiro para C reduzia de
+20 para 10 a contagem de grupos exclusivos de teste já observados em
+avaliação. O leitor indicava dois relatórios percorridos.
+
+Agora o leitor cruza a impressão completa declarada pelos relatórios
+excluídos com todos os blocos ARM64 fornecidos pelo chamador. Reutiliza
+as impressões já confirmadas e calcula as dos restantes blocos uma vez.
+Se houver conflito, rejeita a comparação e identifica a primeira execução
+em conflito. Não decide qual dos campos estava errado. Um índice de bloco
+coincidente com um lote diferente continua a ser insuficiente para rejeitar
+um relatório. Uma impressão declarada e não nula tem de ter 64 dígitos
+hexadecimais. Sem impressão, com valor nulo ou com o conteúdo e a
+classificação ambos adulterados, esta verificação não prova ausência de
+exposição. Continua a ser preciso verificar a origem dos ficheiros.
+
+### Comparação sintética em Linux x86-64
+
+O teste `Window.test_cross_domain_pairs` usa dois blocos, quatro domínios
+e três âmbitos. Para cada combinação há um conflito e um controlo com
+impressão diferente. Os resultados na mesma bateria foram os seguintes.
+
+| Medida | Referência | Candidato |
+| --- | ---: | ---: |
+| Conflitos detetados | 0/24 | 24/24 |
+| Controlos excluídos corretamente da contagem | 24/24 | 24/24 |
+| Lotes selecionados na janela válida de 5 210 relatórios | 200 | 200 |
+| Mediana da janela sintética completa, 10 repetições | 275,7 ms | 272,1 ms |
+
+Para reproduzir, usar os comandos de compilação anteriores, mantendo
+`v42-independent/projection42.py` na pasta irmã para a bateria completa.
+Em duas cópias isoladas, usar o mesmo `test_arm64_history_window.py`
+desta revisão com os módulos da referência e do candidato. Executar
+`python3 -B -m unittest -v test_arm64_history_window.Window.test_cross_domain_pairs`.
+Na referência, os 24 subcasos falham por ausência de rejeição.
+
+Para medir a janela, executar em quatro processos pela ordem referência,
+candidato, candidato, referência, na pasta da cópia correspondente.
+
+```sh
+python3 -B - <<'PY'
+from time import perf_counter
+from test_arm64_history_window import synthetic_window, digest
+before, clean = synthetic_window()
+for _ in range(5):
+    start = perf_counter()
+    a, b = synthetic_window(foreign_hashes=True)
+    elapsed = (perf_counter() - start) * 1000
+    assert a == before and b["paired"] == clean["paired"]
+    print(round(elapsed, 2), digest((a, b)))
+PY
+```
+
+Os 20 resultados com impressões externas tiveram o mesmo SHA-256
+`678dd25ff0d93f528319ee741fe1819aa41201c7b4360bbe8ff102e649fed7e7`.
+A medição inclui a geração dos dados, a leitura e a referência C. A
+dispersão não permite concluir que haja aceleração. A bateria original
+passou em 158 testes e a revista em 166. A correção é experimental.
+Não se demonstrou um conflito no histórico real, melhoria de precisão
+do modelo, redução da latência de resposta ou admissão de dados.
