@@ -23,8 +23,8 @@ def read_pinned_report(path, expected):
     return row
 
 
-def verify_chain(runs, candidate, expected_sha, revision, previous, limit=32, *, evaluation_scope="v44_m68k"):
-    """Return child-first complete known ancestry anchored to the prior audit."""
+def _walk(runs, candidate, expected_sha, revision, limit=32, *, evaluation_scope="v44_m68k"):
+    """Verify recorded ancestry, without conflating it with an evaluation."""
     if type(limit) is not int or not 1 <= limit <= 32:
         raise ValueError("invalid ancestry depth limit")
     chain, seen, shards = [], set(), set()
@@ -62,13 +62,8 @@ def verify_chain(runs, candidate, expected_sha, revision, previous, limit=32, *,
                     and "parent" in lin and lin["parent"] is None
                     and lin.get("artifacts") == artifacts):
                 raise ValueError("invalid fresh lineage")
-            if not (previous.get("candidate") == name
-                    and previous.get("report_sha256") == expected
-                    and previous.get("adapter_sha256") == artifacts["adapter_model.safetensors"]
-                    and previous.get("status") == "evaluated"):
-                raise ValueError("prior independent evaluation fingerprint mismatch")
             return dict(candidate=candidate, root=name, revision=revision,
-                        chain=chain, status="known_lineage_complete")
+                        chain=chain, explicit_fresh_record=lin is not None)
         if not (row.get("prior_experimental") is True
                 and isinstance(lin, dict) and type(lin.get("schema")) is int
                 and lin["schema"] == 1 and lin.get("mode") == "inherited"
@@ -83,6 +78,44 @@ def verify_chain(runs, candidate, expected_sha, revision, previous, limit=32, *,
         if not isinstance(parent_artifacts, dict):
             raise ValueError("missing parent artifacts")
     raise ValueError("ancestry depth limit")
+
+
+def _anchor_matches(walk, previous):
+    root = walk["chain"][-1]
+    return (isinstance(previous, dict)
+            and previous.get("candidate") == root["run"]
+            and previous.get("report_sha256") == root["report_sha256"]
+            and previous.get("adapter_sha256") == root["artifacts"]["adapter_model.safetensors"]
+            and previous.get("status") == "evaluated")
+
+
+def verify_chain(runs, candidate, expected_sha, revision, previous, limit=32, *, evaluation_scope="v44_m68k"):
+    """Existing strict contract: a matching independent root is mandatory."""
+    walk = _walk(runs, candidate, expected_sha, revision, limit,
+                 evaluation_scope=evaluation_scope)
+    if not _anchor_matches(walk, previous):
+        raise ValueError("prior independent evaluation fingerprint mismatch")
+    return dict(candidate=walk["candidate"], root=walk["root"],
+                revision=walk["revision"], chain=walk["chain"],
+                status="known_lineage_complete")
+
+
+def diagnose_chain(runs, candidate, expected_sha, revision, previous, limit=32, *, evaluation_scope="v44_m68k"):
+    """Diagnostic state only, even when the independent root matches.
+
+    Explicit fresh provenance is required for an unanchored root, so a
+    legacy absent lineage record never silently becomes a fresh root.
+    Existing evaluation/holdout APIs reject this distinct status.
+    """
+    walk = _walk(runs, candidate, expected_sha, revision, limit,
+                 evaluation_scope=evaluation_scope)
+    anchored = _anchor_matches(walk, previous)
+    if not anchored and not walk["explicit_fresh_record"]:
+        raise ValueError("unanchored legacy root")
+    return dict(**walk, status="structural_lineage_diagnostic",
+                independent_root_matched=anchored,
+                evaluation_admitted=False, model_evaluated=False,
+                training=False, promoted=False)
 
 
 def verified_exclusions(runs, lineage, regenerate, operand_key):
