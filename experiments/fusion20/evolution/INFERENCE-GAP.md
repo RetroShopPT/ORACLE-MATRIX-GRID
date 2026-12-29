@@ -62,3 +62,45 @@ Preservar a proteção até revisão autorizada, verificar pedidos pendentes
 e estado dos motores, e exigir confirmação de retoma por um ciclo novo
 e um resultado útil. Não há ações sobre processos, reservas ou ficheiros.
 Não se mediu tempo de resposta do chat nem aprendizagem do modelo.
+
+## Continuidade entre janelas de uma hora
+
+Quando todos os períodos da janela estão ausentes, a última execução
+já saiu da janela. Sem evidência adicional, o resultado continua
+inconclusivo. Para investigar esse caso, usar a opção de leitura seguinte.
+
+```python
+result = diagnose(window, before, after, history=prefix,
+                  budget_seconds=280, worker_max_age=120)
+```
+
+O prefixo tem a mesma estrutura da janela. Começa exatamente no último
+ciclo observado e termina no início da janela, com o fim exclusivo.
+As duas partes juntas admitem no máximo 2 016 períodos de cinco minutos.
+O prefixo não substitui registos locais. Uma janela com um registo,
+um intervalo sobreposto ou uma descontinuidade entre janelas provoca
+`ValueError`. Recolher de novo e usar o percurso normal se já houver
+um ciclo na janela atual.
+
+Para cada período após o último ciclo é obrigatória uma entrada explícita
+`{"slot": n, "missing": true}`. Na recolha, confirmar a ausência com
+`lstat()` no diretório validado. Tratar ligações quebradas, erros de
+permissão e leituras incompletas como indeterminados. Interromper em
+caso de mudança de diretório ou de origem. Ver a
+[documentação de pathlib](https://docs.python.org/3/library/pathlib.html#pathlib.Path.stat).
+Não inventar entradas para completar uma série parcial.
+
+A comparação isolada de 29/12/2026 usou o mesmo par de amostras e
+os mesmos 12 períodos fechados. A referência ficou inconclusiva.
+Com a última execução e mais seis ausências verificadas no prefixo,
+o diagnóstico identificou 18 ausências consecutivas no total
+(`absent_since_last_cycle`). Os 12 períodos da janela mantiveram-se
+desconhecidos e o resumo horário permaneceu idêntico. O histórico
+não demonstra que houve 18 tentativas nem que o marcador esteve ativo
+sem interrupção.
+
+Executar também `python -B -m unittest test_inference_history`.
+Os testes comparam o resultado com a janela completa e retiram uma
+observação de cada vez para verificar a recusa de evidência incompleta.
+A omissão de `history` mantém o percurso anterior. Não há alterações
+ao mecanismo de retoma ou ao estado dos serviços.

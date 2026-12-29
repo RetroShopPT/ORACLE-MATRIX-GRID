@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from math import isfinite
 import re
 
-from lease_health import INTERVAL_SECONDS, classify, summarize
+from lease_health import INTERVAL_SECONDS, MAX_SLOTS, classify, summarize
 
 
 def _seconds(value):
@@ -41,7 +41,26 @@ def _sample(sample):
     return at, when, (marker, started)
 
 
-def diagnose(window, before, after, *, budget_seconds, worker_max_age):
+def _history_boundary(history, window):
+    """Require a single observed anchor followed by explicit absences up to end."""
+    prefix = summarize(**history)
+    start = prefix["start"]
+    if prefix["end"] != window["start"] or window["end"] - start > MAX_SLOTS:
+        raise ValueError("non-adjacent or oversized inference history")
+    anchor = None
+    for part in (history, window):
+        # summarize already validated slot types, bounds and uniqueness.
+        if len(part["records"]) != part["end"] - part["start"]:
+            return None
+        for row in part["records"]:
+            if row["slot"] == start:
+                anchor = row
+            elif set(row) != {"slot", "missing"} or row["missing"] is not True:
+                return None
+    return anchor
+
+
+def diagnose(window, before, after, *, budget_seconds, worker_max_age, history=None):
     """Keep unknown slots unknown. Correlation is not proof of cause or inactivity."""
     if any(type(n) is not int or n <= 0 for n in (budget_seconds, worker_max_age)):
         raise ValueError("invalid timing bounds")
@@ -65,6 +84,13 @@ def diagnose(window, before, after, *, budget_seconds, worker_max_age):
     result = dict(slots=baseline, trailing_absent=missing, status="inconclusive",
                   continuous_inference_proven=False, lease_available=None,
                   dispatch_verified=False, automatic_recovery_allowed=False)
+    if history is not None:
+        # A previous window must never override a local observation.
+        if missing != end - baseline["start"]:
+            raise ValueError("history only applies to an entirely absent window")
+        boundary = _history_boundary(history, window)
+        if boundary is not None:
+            last = boundary["slot"]
     if (missing == 0 or boundary is None or
             classify(boundary, last) in ("invalid", "unknown")):
         return result
@@ -82,6 +108,8 @@ def diagnose(window, before, after, *, budget_seconds, worker_max_age):
     if not all(s.get("worker") == "resource_deferred" and s.get("reason") == "inference"
                for s in (before, after)):
         return result
+    if history is not None:
+        result["absent_since_last_cycle"] = end - last - 1
     result.update(status="persistent_marker_with_inference_deferrals",
                   marker_age_seconds=int(t1-started),
                   observation_span_seconds=int(t1-t0),
