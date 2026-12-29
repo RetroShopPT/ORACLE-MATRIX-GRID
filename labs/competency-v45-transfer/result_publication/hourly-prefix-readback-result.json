@@ -1,0 +1,63 @@
+{
+  "baseline": "diagnostic_hour_files_only_not_production",
+  "cases": 64,
+  "grid_job": false,
+  "machine": "x86_64",
+  "metrics": {
+    "baseline": {
+      "exact": 51,
+      "false_accept": 13,
+      "false_reject": 0,
+      "p50_ms": 10.839812,
+      "p95_ms": 20.617069,
+      "samples_ms": [
+        13.158121,
+        10.839812,
+        9.316395,
+        20.617069,
+        13.470076,
+        11.494007,
+        10.665107,
+        10.721009,
+        12.999156,
+        11.938568,
+        10.107386,
+        8.759989,
+        12.185109,
+        8.094309,
+        9.741816
+      ],
+      "wrong_suffix": 0
+    },
+    "candidate": {
+      "exact": 64,
+      "false_accept": 0,
+      "false_reject": 0,
+      "p50_ms": 42.412796,
+      "p95_ms": 54.30543,
+      "samples_ms": [
+        46.657891,
+        39.13603,
+        42.301984,
+        41.779038,
+        54.30543,
+        51.49797,
+        41.401476,
+        51.915301,
+        42.412796,
+        46.984579,
+        37.471897,
+        42.400969,
+        43.08522,
+        47.188402,
+        41.632563
+      ],
+      "wrong_suffix": 0
+    }
+  },
+  "model_learning": false,
+  "python": "3.12.16",
+  "rounds": 15,
+  "scope": "synthetic_read_only_prefix",
+  "system": "Linux"
+}
