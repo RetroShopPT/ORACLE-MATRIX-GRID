@@ -1,0 +1,66 @@
+{
+  "cases": 2048,
+  "cases_sha256": "e29065d37c124051774c7988817d5e6a83d6299c1a9097d31f7036b26a53c08b",
+  "faulty": 1536,
+  "machine": "x86_64",
+  "metrics": {
+    "final_only": {
+      "exact": 1536,
+      "false_accept": 512,
+      "false_reject": 0,
+      "first_step_exact": 0,
+      "p50_ms": 54.028306,
+      "p95_ms": 67.341252,
+      "samples_ms": [
+        50.349856,
+        67.341252,
+        55.022743,
+        51.371928,
+        52.619315,
+        56.19324,
+        56.636309,
+        54.028306,
+        56.056893,
+        48.657468,
+        52.309387,
+        59.244336,
+        54.295812,
+        52.975962,
+        50.914661
+      ]
+    },
+    "trace": {
+      "exact": 2048,
+      "false_accept": 0,
+      "false_reject": 0,
+      "first_step_exact": 1536,
+      "p50_ms": 60.034116,
+      "p95_ms": 74.294493,
+      "samples_ms": [
+        59.534708,
+        74.114981,
+        65.103918,
+        63.015797,
+        65.53038,
+        63.247272,
+        51.035613,
+        51.099309,
+        62.085968,
+        54.531985,
+        60.034116,
+        74.294493,
+        52.58437,
+        52.73697,
+        54.88799
+      ]
+    }
+  },
+  "native_arm_execution": false,
+  "programs": 512,
+  "python": "3.12.16",
+  "rounds": 15,
+  "scope": "synthetic_trace_classification",
+  "system": "Linux",
+  "valid": 512,
+  "weights_improved": false
+}
