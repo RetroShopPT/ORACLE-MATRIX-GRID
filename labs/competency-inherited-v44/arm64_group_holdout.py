@@ -19,6 +19,8 @@ def verified_batch(report, block, bank_sha, revision):
         raise ValueError("unverified report")
     shard = report.get("continuous_shard")
     if (type(shard) is not int or shard < 0 or report.get("train_shards") != [shard]
+            or type(report["train_shards"][0]) is not int
+            or type(report.get("train")) is not int or type(report.get("train_presentations")) is not int
             or type(report.get("optimizer_updates")) is not int or report["optimizer_updates"] <= 0
             or report.get("train") != 80 or report.get("train_presentations") != 80):
         raise ValueError("unsupported training history")
@@ -86,9 +88,11 @@ def compare(rows, batches, practice, seed, independent):
         if set(parts) != set(SPLITS):
             raise ValueError("incomplete batch")
         for s in SPLITS:
-            if any(r["split"] != s for r in parts[s]):
+            # Validate and project the same rows even for one-shot readers.
+            part = tuple(parts[s])
+            if any(r["split"] != s for r in part):
                 raise ValueError("misplaced history")
-            observed[s].update(_keys(r for r in parts[s] if r.get("family") == "arm64_native"))
+            observed[s].update(_keys(r for r in part if r.get("family") == "arm64_native"))
     if not reports:
         raise ValueError("missing exposure evidence")
     prior = set.union(*observed.values())

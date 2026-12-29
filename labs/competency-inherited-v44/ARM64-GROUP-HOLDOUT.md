@@ -82,3 +82,65 @@ Este exemplo usa um lote fictício já dividido. As 1 000 origens diferentes
 produzem 768 grupos efetivos. As 100 linhas de teste repetem treino na
 referência e zero repetem treino no candidato. A bateria inclui falhas de
 capacidade, marcas de lote alteradas e divergências da referência C.
+
+## Verificação do histórico anterior
+
+`arm64_history_window.extend_history` compara a janela de referência com
+uma janela mais longa que termina na mesma execução. A entrada inclui
+o recibo anterior, os blocos ARM64 dos bancos originais, as impressões
+dos bancos, a revisão, a prática e a referência independente. A origem
+destes elementos e a correspondência entre cada número de execução e
+os bytes do relatório devem ser verificadas pelo chamador.
+
+O leitor exige relatórios consecutivos. Rejeita chaves JSON duplicadas,
+identificadores de âmbito malformados, relatórios repetidos mesmo que a
+formatação mude, blocos desalinhados e alterações aos relatórios relevantes
+da janela de referência. Distingue a repetição de um lote em execuções
+diferentes da repetição do mesmo relatório. Valida a identidade do lote
+e da divisão antes de incluir um relatório ARM64 do âmbito selecionado.
+O resumo inclui a impressão da lista ordenada de números e hashes dos
+relatórios lidos. Uma lacuna invalida a janela solicitada.
+
+A referência tem de reproduzir o resultado anterior. A comparação exige
+as mesmas chaves por divisão e a mesma geometria em ambas as janelas.
+Uma contagem maior indica que se observou mais histórico. Não altera
+o que o modelo aprendeu. Um relatório de uma tentativa rejeitada também
+pode documentar uma avaliação. A confirmação da linhagem dos pesos
+requer evidência independente.
+
+### Falha reproduzida
+
+Com um iterador de uma só passagem por divisão, a validação consumia as
+linhas antes da projeção. O teste `Window.test_one_shot` contabilizava
+zero dos dez grupos de teste observados. A correção materializa uma
+divisão de cada vez e recupera os dez. O cálculo anterior com listas
+mantém o resultado.
+
+### Ensaio integral com dados sintéticos
+
+Este ensaio usa dois bancos artificiais e uma referência C. As linhas de
+outras famílias funcionam apenas como marcadores. As posições dos
+relatórios e as coincidências foram escolhidas para testar a contagem.
+
+| Medida | Últimos 300 relatórios | Todos os 5 210 relatórios sintéticos |
+| --- | ---: | ---: |
+| Lotes ARM64 selecionados | 10 | 200 |
+| Grupos de treino observados | 40 | 800 |
+| Grupos de teste originais já observados em treino | 1 | 25 |
+| Grupos exclusivos de teste originais já observados em avaliação | 4 | 75 |
+| Grupos de teste candidatos observados em treino ou avaliação | 0 | 0 |
+
+As impressões de treino, validação e teste permaneceram iguais em cada
+braço. A ausência de coincidências no candidato é esperada porque o
+gerador já excluía os dois bancos completos. A ampliação do histórico
+real fica por verificar. Não houve treino ou medição do modelo.
+
+Com as variáveis da secção de reprodução definidas, executar
+
+```sh
+python3 -B -m unittest -v test_arm64_history_window
+```
+
+A bateria completa passou de 118 para 126 testes em Linux x86-64 com
+Python 3.12.16 e GCC 14.2.0. Todos passaram. A comparação desta extensão
+no ambiente de destino permanece pendente.
