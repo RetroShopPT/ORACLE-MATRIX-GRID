@@ -74,15 +74,9 @@ class ResumePrefix:
         return dict(self._confirmed)
 
 
-def qualify_directory(snapshot, directory, *, trusted_count, trusted_tip,
-                      manifest_sha256, guard=lambda: None):
-    """Return a verified resume prefix, or fail closed without modifying files.
-
-    A complete source has next_name=None. An empty pinned journal has
-    previous=None, tip=None, and starts at chunk-0001.json. A directory with
-    any missing, extra or unrecognised entry is blocked, even if a shorter
-    independently pinned prefix would otherwise be valid.
-    """
+def _read_directory(snapshot, directory, *, trusted_count, trusted_tip,
+                    manifest_sha256, visit, guard):
+    """Common bounded inventory/readback; caller owns structural checks."""
     if (type(trusted_count) is not int or not 0 <= trusted_count <= MAX_RECEIPTS
             or not _sha(manifest_sha256)
             or (trusted_count == 0 and trusted_tip is not None)
@@ -117,7 +111,6 @@ def qualify_directory(snapshot, directory, *, trusted_count, trusted_tip,
                    or m.get(k) != snapshot.identity[v] for k, v in scope.items())):
         raise ValueError("manifest scope")
     identities = {MANIFEST: identity}
-    verifier = IncrementalJournal(snapshot)
     total = len(manifest)
     previous = None
     for name in expected[1:]:
@@ -125,11 +118,9 @@ def qualify_directory(snapshot, directory, *, trusted_count, trusted_tip,
         raw, identity = _stable_read(root / name, min(MAX_RECEIPT_BYTES, MAX_TOTAL-total))
         total += len(raw)
         identities[name] = identity
-        verifier.append(raw, digest(raw), guard=guard)
+        visit(name, raw)
         previous = raw
-    # Derived per-receipt hashes are not trust anchors. Only the external tip
-    # authenticates the complete ordered chain; no state escapes on mismatch.
-    if verifier.tip != trusted_tip:
+    if (digest(previous) if previous is not None else None) != trusted_tip:
         raise ValueError("journal tip")
     inventory()
     for name, old in identities.items():
@@ -139,6 +130,25 @@ def qualify_directory(snapshot, directory, *, trusted_count, trusted_tip,
     if _identity(_checked(root, directory=True)) != before:
         raise ValueError("directory changed")
     guard()
+    return previous
+
+
+def qualify_directory(snapshot, directory, *, trusted_count, trusted_tip,
+                      manifest_sha256, guard=lambda: None):
+    """Return a verified resume prefix, or fail closed without modifying files.
+
+    A complete source has next_name=None. An empty pinned journal has
+    previous=None, tip=None, and starts at chunk-0001.json. A directory with
+    any missing, extra or unrecognised entry is blocked, even if a shorter
+    independently pinned prefix would otherwise be valid.
+    """
+    verifier = IncrementalJournal(snapshot)
+    previous = _read_directory(snapshot, directory, trusted_count=trusted_count,
+        trusted_tip=trusted_tip, manifest_sha256=manifest_sha256,
+        visit=lambda _, raw: verifier.append(raw, digest(raw), guard=guard),
+        guard=guard)
+    if verifier.tip != trusted_tip:
+        raise ValueError("journal tip")
     next_name = None if verifier.summary()["complete"] else f"chunk-{trusted_count+1:04}.json"
     if next_name is not None and trusted_count >= MAX_RECEIPTS:
         raise ValueError("journal receipt limit")

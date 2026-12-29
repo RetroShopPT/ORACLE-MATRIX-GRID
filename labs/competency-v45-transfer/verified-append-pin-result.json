@@ -1,0 +1,27 @@
+{
+  "baseline": {
+    "guard_calls": [
+      606
+    ],
+    "p50_ms": 40.284902999701444,
+    "p95_ms": 63.508679006190505
+  },
+  "candidate": {
+    "guard_calls": [
+      500
+    ],
+    "p50_ms": 32.57313700305531,
+    "p95_ms": 44.130759000836406
+  },
+  "clearance": false,
+  "identical_fresh_recovery": true,
+  "identical_pin": true,
+  "machine": "x86_64",
+  "measured_scope": "synthetic isolated same path with real pause-file checks; no Windows/GRID/Morpheus inference",
+  "model_evaluated": false,
+  "python": "3.12.16",
+  "rounds_per_arm": 21,
+  "source_bytes": 512001,
+  "source_lines": 25601,
+  "training": false
+}
