@@ -40,11 +40,34 @@ def checked_legacy_snapshot(raw, streams, pins, expected):
     returned snapshot. Other origins receive projection checks only.
     No provenance, clearance, training or eligibility decisions.
     """
+    _check_export(raw, expected)
+    snapshot = checked_snapshot(streams, pins)
+    _match_rows(raw, snapshot["legacy"])
+    return snapshot
+
+
+def checked_joint_snapshot(packs, digests, raw, expected, streams, pins):
+    """Reconcile both practice packs and legacy rows against one pinned copy.
+
+    All inputs and independently held pins must be stable for this call.
+    No source keys leave the caller. The other three origins have only
+    projection checks. No change to admission or training.
+    """
+    from practice_rows import checked_practice_snapshot
+
+    _check_export(raw, expected)
+    snapshot = checked_practice_snapshot(packs, streams, pins, digests)
+    _match_rows(raw, snapshot["legacy"])
+    return snapshot
+
+
+def _check_export(raw, expected):
     if (type(raw) is not bytes or not 0 < len(raw) <= MAX_BYTES
             or type(expected) is not str or hashlib.sha256(raw).hexdigest() != expected):
         raise ValueError("invalid legacy input or digest")
-    snapshot = checked_snapshot(streams, pins)
-    keys = snapshot["legacy"]
+
+
+def _match_rows(raw, keys):
     count = raw.count(b"\n") + int(not raw.endswith(b"\n"))
     if count != len(keys):
         raise ValueError("legacy row count mismatch")
@@ -55,4 +78,3 @@ def checked_legacy_snapshot(raw, streams, pins, expected):
             raise ValueError(f"invalid legacy row or answer at line {n}")
         if actual != key:
             raise ValueError(f"legacy projection mismatch at line {n}")
-    return snapshot
