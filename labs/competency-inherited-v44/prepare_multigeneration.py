@@ -9,6 +9,7 @@ from pathlib import Path
 from lineage import sha
 from multigeneration import verify_chain, verified_exclusions, read_pinned_report
 from freeze_selection import choose_holdout
+from commutative_carry_overlap import canonical
 from audit_inherited import read, digest, save, rows_of
 
 
@@ -84,13 +85,22 @@ def prepare(root, here, child, expected, seed, prior_seeds, prior_inherited,
         if pack.get("practice_only") is not True:raise ValueError("practice scope")
         practice.extend(pack["rows"])
         practice_manifest.append(dict(domain=domain,sha256=sha(file),rows=len(pack["rows"])))
-    generated_exact=set();generated_keys=set()
+    # Keep one projection per generated prompt for the duration of this
+    # freeze only. A cache miss must still go through the reviewed parser.
+    generated = {}
+    def project(row):
+        prompt = row["prompt"]
+        if prompt in generated:
+            return generated[prompt]
+        return operand_key(row)
+
     for shard in range(300):
         _,batch=cur.batch(c["curriculum_generation"],shard,"m68k")
         for r in rows_of(batch):
-            generated_exact.add(r["prompt"]);generated_keys.add(operand_key(r))
+            generated[r["prompt"]] = project(r)
+    generated_keys = {canonical(k) for k in generated.values()}
     if None in generated_keys:raise ValueError("unrecognized generated v44 bank")
-    bank_exact=set(generated_exact);bankfiles=[]
+    bank_exact=set(generated);bankfiles=[]
     import json
     for file in sorted((runs.parent/"curriculum42").glob("bank-*.jsonl")):
         raw=file.read_bytes()
@@ -98,7 +108,7 @@ def prepare(root, here, child, expected, seed, prior_seeds, prior_inherited,
         for rawline in raw.splitlines():
             r=json.loads(rawline)
             if r.get("domain")=="m68k":bank_exact.add(r["prompt"])
-    frozen=choose_holdout(question,operand_key,actual,practice,earlier,bank_exact,
+    frozen=choose_holdout(question,project,actual,practice,earlier,bank_exact,
                          old,old_cases,seed,extra)
     combined=frozen["novel"]+frozen["regression"]
     cases=frozen["novel_cases"]+frozen["regression_cases"]
@@ -107,9 +117,9 @@ def prepare(root, here, child, expected, seed, prior_seeds, prior_inherited,
     frozen.update(scope="evaluation_only",admitted=False,lineage=line,
         novel_sha256=digest(frozen["novel"]),regression_sha256=digest(frozen["regression"]),
         previous_holdout_sha256=digest(old),prior_eval_manifest=manifest,
-        practice_manifest=practice_manifest,full_v44_exact_rows=len(generated_exact),
-        full_v44_novel_projected_hits=sum(operand_key(r) in generated_keys for r in frozen["novel"]),
-        full_v44_novel_exact_hits=sum(r["prompt"] in generated_exact for r in frozen["novel"]),
+        practice_manifest=practice_manifest,full_v44_exact_rows=len(generated),
+        full_v44_novel_projected_hits=sum(canonical(project(r)) in generated_keys for r in frozen["novel"]),
+        full_v44_novel_exact_hits=sum(r["prompt"] in generated for r in frozen["novel"]),
         v42_banks=bankfiles,c_reference=len(combined),training=False,promoted=False)
     save(here/"evaluation-only.json",frozen)
     return {k:v for k,v in frozen.items() if k not in
