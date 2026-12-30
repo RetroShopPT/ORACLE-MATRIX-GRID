@@ -8,11 +8,12 @@ from multigeneration import diagnose_chain, read_pinned_report
 from lineage import verified_dir
 from commutative_carry_overlap import canonical, compare
 from carry_quota import capacity
+from carry_sources import audit_sources
 
 SPLITS = {"train": 80, "validation": 10, "test": 10}
 
 def diagnose_exposure(runs, candidate, expected_sha, revision, previous,
-                      regenerate, operand_key, *, limit=32):
+                      regenerate, operand_key, *, limit=32, additional_sources=None):
     walk = diagnose_chain(runs, candidate, expected_sha, revision, previous,
                           limit)
     totals = {s: [] for s in SPLITS}
@@ -32,7 +33,7 @@ def diagnose_exposure(runs, candidate, expected_sha, revision, previous,
     quota = capacity(key for split in totals.values() for key in split)
     universe = sum(c["universe"] for c in quota["strata"].values())
     covered = quota["canonical_distinct"]
-    return {
+    result = {
         "status": walk["status"],
         "independent_root_matched": walk["independent_root_matched"],
         "root": walk["root"],
@@ -50,3 +51,7 @@ def diagnose_exposure(runs, candidate, expected_sha, revision, previous,
         "evaluation_admitted": False, "model_evaluated": False,
         "training": False, "promoted": False,
     }
+    if additional_sources is not None:
+        result["carry_sources"] = audit_sources(
+            (key for split in totals.values() for key in split), additional_sources)
+    return result
