@@ -6,7 +6,8 @@ clearance decision. The caller supplies a trusted fingerprinted regenerator.
 """
 from multigeneration import diagnose_chain, read_pinned_report
 from lineage import verified_dir
-from commutative_carry_overlap import canonical, compare, carry_capacity
+from commutative_carry_overlap import canonical, compare
+from carry_quota import capacity
 
 SPLITS = {"train": 80, "validation": 10, "test": 10}
 
@@ -28,7 +29,9 @@ def diagnose_exposure(runs, candidate, expected_sha, revision, previous,
             raise ValueError("unknown lineage projection")
         for split, keys in current.items():
             totals[split].extend(keys)
-    all_keys = sum(totals.values(), [])
+    quota = capacity(key for split in totals.values() for key in split)
+    universe = sum(c["universe"] for c in quota["strata"].values())
+    covered = quota["canonical_distinct"]
     return {
         "status": walk["status"],
         "independent_root_matched": walk["independent_root_matched"],
@@ -41,7 +44,9 @@ def diagnose_exposure(runs, candidate, expected_sha, revision, previous,
         "unique_canonical_train": len({canonical(k) for k in totals["train"]}),
         "current": {s: compare(totals["train"], current[s])
                     for s in ("validation", "test")},
-        "carry_capacity_known_lineage_all_splits": carry_capacity(all_keys),
+        "carry_capacity_known_lineage_all_splits": dict(
+            universe=universe, covered=covered, remaining=universe - covered),
+        "carry_quota_known_lineage_all_splits": quota,
         "evaluation_admitted": False, "model_evaluated": False,
         "training": False, "promoted": False,
     }
