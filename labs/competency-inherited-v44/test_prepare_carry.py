@@ -39,7 +39,8 @@ def exercise(projector=project, size=1, legacy=False, seed=3):
         lab.mkdir(parents=True)
         for domain in ("m68k", "arm64"):
             prep.save(lab / (domain + "-practice.json"), dict(practice_only=True, rows=[]))
-        history = root / "prior.json"
+        # A stable parent name keeps the synthetic evaluation manifest reproducible.
+        history = lab / "prior.json"
         prep.save(history, dict(admitted=False, scope="evaluation_only", novel=[],
                                novel_sha256=prep.digest([]), regression=prior,
                                regression_sha256=prior_hash, previous_holdout_sha256=prior_hash))
