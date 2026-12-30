@@ -56,3 +56,43 @@ def audit_sources(lineage, additional_sources):
                 all_projections_known=union["unknown"] == 0,
                 provenance_verified=False, evaluation_admitted=False,
                 model_evaluated=False, training=False, promoted=False)
+
+
+def checked_snapshot(additional_sources, expected):
+    """Match all five ordered projection streams against independent local pins.
+
+    Each trusted entry is (row_count, sha256) of the named projection stream.
+    Never derive the expected values from the stream being checked. Matching
+    the projections does not authenticate the raw corpus or its projector.
+    """
+    import hashlib
+    import json
+
+    for mapping in (additional_sources, expected):
+        if type(mapping) is not dict or set(mapping) != set(EXTERNAL):
+            raise ValueError("incomplete external projection manifest")
+
+    snapshot = {}
+    for name in EXTERNAL:
+        pin = expected[name]
+        if (type(pin) not in (tuple, list) or len(pin) != 2 or
+                type(pin[0]) is not int or pin[0] < 0 or type(pin[1]) is not str):
+            raise ValueError("invalid projection pin")
+        source = additional_sources[name]
+        if type(source) not in (list, tuple) or len(source) != pin[0]:
+            raise ValueError("projection count mismatch")
+        rows = tuple(source)
+        if len(rows) != pin[0]:
+            raise ValueError("projection changed during snapshot")
+        for key in rows:
+            if (type(key) is not tuple or len(key) < 2 or
+                    any(type(part) not in (str, int) for part in key)):
+                raise ValueError("unknown or invalid projection")
+            canonical(key)
+        # Bind the origin, order, multiplicity and original operand orientation.
+        # Only immutable scalars remain. The diagnostic consumes this same copy.
+        encoded = json.dumps([name, rows], ensure_ascii=True, separators=(",", ":"))
+        if hashlib.sha256(encoded.encode("ascii")).hexdigest() != pin[1]:
+            raise ValueError("projection digest mismatch")
+        snapshot[name] = rows
+    return snapshot

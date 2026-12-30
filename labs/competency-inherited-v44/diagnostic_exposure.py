@@ -8,7 +8,7 @@ from multigeneration import diagnose_chain, read_pinned_report
 from lineage import verified_dir
 from commutative_carry_overlap import canonical, compare
 from carry_quota import capacity
-from carry_sources import audit_sources
+from carry_sources import audit_sources, checked_snapshot
 
 SPLITS = {"train": 80, "validation": 10, "test": 10}
 
@@ -54,4 +54,16 @@ def diagnose_exposure(runs, candidate, expected_sha, revision, previous,
     if additional_sources is not None:
         result["carry_sources"] = audit_sources(
             (key for split in totals.values() for key in split), additional_sources)
+    return result
+
+
+def diagnose_pinned_exposure(runs, candidate, expected_sha, revision, previous,
+                             regenerate, operand_key, *, additional_sources,
+                             expected, limit=32):
+    """Reject missing, unknown or changed external projections before walking."""
+    snapshot = checked_snapshot(additional_sources, expected)
+    result = diagnose_exposure(runs, candidate, expected_sha, revision, previous,
+                               regenerate, operand_key, limit=limit,
+                               additional_sources=snapshot)
+    result["carry_sources"]["external_projection_pins_matched"] = True
     return result
