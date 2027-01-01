@@ -20,6 +20,20 @@ ALLOWED = frozenset(("id", "domain", "completed", "correct", "diagnostic",
 def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
 
+def _unique_checkpoint_object(pairs):
+    """Do not let a later JSON field obscure conflicting durable evidence."""
+    obj = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("ambiguous checkpoint JSON field")
+        obj[key] = value
+    return obj
+
+
+def _invalid_checkpoint_constant(_):
+    raise ValueError("non-JSON checkpoint constant")
+
+
 def validate_protocol4_terminal(row, timing):
     """Check internally consistent admitted evidence, not model attestation.
 
@@ -115,9 +129,14 @@ class ProbeCheckpoint:
         rows=[]
         prior_session=None
         closed_sessions=set()
+        decoder=json.JSONDecoder(object_pairs_hook=_unique_checkpoint_object,
+                                 parse_constant=_invalid_checkpoint_constant)
         for i,(ordinal,session,data) in enumerate(saved):
             if ordinal!=i or not session:raise ValueError("checkpoint is not a contiguous prefix")
-            row=validate(json.loads(data),expected[i],residency)
+            row=validate(decoder.decode(data) if isinstance(data,str) else
+                         json.loads(data,object_pairs_hook=_unique_checkpoint_object,
+                                    parse_constant=_invalid_checkpoint_constant),
+                         expected[i],residency)
             if residency:
                 new=session!=prior_session
                 if new and session in closed_sessions:
