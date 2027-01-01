@@ -35,3 +35,13 @@ observada. Neste último ensaio só se conhece uma atribuição por simulação.
 A análise exige todos os recibos verificados. Não fornece pontuações
 parciais nem demonstra uma melhoria de pesos. A recolha e os critérios
 de promoção permanecem inalterados.
+
+## Contraprova adicional com 600 linhas
+
+No teste sintético `test_exact_direction_at_600_rows`, cada grupo de
+três blocos contribui exatamente com o número de ganhos no terceiro
+bloco menos dez. As parcelas associadas às duas pontas uniformes
+compensam-se independentemente da disposição desses ganhos. O total
+é −10. A referência admite de −55 a +35 pares. O candidato devolve
+[−10, −10]. Este caso foi construído para verificar o limite com uma
+solução analítica e não estima a frequência desse ganho em dados reais.

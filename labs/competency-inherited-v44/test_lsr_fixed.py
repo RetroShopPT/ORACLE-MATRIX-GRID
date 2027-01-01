@@ -25,3 +25,24 @@ class FixedTests(unittest.TestCase):
                 swapped = [dict(s, baseline=s["candidate"], candidate=s["baseline"],
                                 gains=s["regressions"], regressions=s["gains"]) for s in scores]
                 self.assertEqual(_refine(order, width, swapped, assign_fixed=True), (-y, -x))
+
+    def test_exact_direction_at_600_rows(self):
+        # Ten independent groups. One block of regressions, one of gains
+        # and a mixed block with g gains. Five internal pairs on either
+        # uniform side cancel. Of the 10 rows paired to the gain side,
+        # let h be gains. On the other side 10-(g-h) are regressions.
+        # The group contributes h-(10-g+h) = g-10 in every arrangement.
+        order, scores = [], []
+        for i in range(10):
+            k = 60 * i
+            order.extend(range(k, k+20, 2))
+            order.extend(range(k+40, k+50))
+            order.extend(range(k+20, k+40, 2))
+            order.extend(range(k+50, k+60))
+            order.extend(range(k+1, k+40, 2))
+            for g in (0, 20, 2*i):
+                scores.append(dict(total=20, baseline=20-g, candidate=g, gains=g,
+                                   regressions=20-g, exact_before=0, exact_after=0))
+        expected = sum(2*i - 10 for i in range(10))
+        self.assertEqual(_refine(order, 20, scores), (-55, 35))
+        self.assertEqual(_refine(order, 20, scores, assign_fixed=True), (expected, expected))
