@@ -4,14 +4,14 @@ from lsr_pair_delta import _interval
 from lsr_partner import _refine
 
 
-def compare():
+def compare(before=_interval, after=_refine):
     result = dict.fromkeys(("groups", "exact_old", "exact_new", "signed_old",
                             "signed_new", "unsafe", "wider", "narrower"), 0)
     first = None
     for order in (range(8), (0,2,1,4,3,6,5,7), (0,2,4,6,1,3,5,7)):
         for scores, lo, hi in oracle(order, 2):
-            a, b = _interval(order, 2, scores)
-            x, y = _refine(order, 2, scores)
+            a, b = before(order, 2, scores)
+            x, y = after(order, 2, scores)
             result["groups"] += 1
             result["exact_old"] += (a, b) == (lo, hi)
             result["exact_new"] += (x, y) == (lo, hi)
@@ -25,9 +25,7 @@ def compare():
     return result, first
 
 
-
-
-def full_scale():
+def full_scale(before=_interval, after=_refine):
     """Simulated sparse, mixed and homogeneous blocks. No model data."""
     import random
     rng = random.Random(971)
@@ -46,8 +44,8 @@ def full_scale():
         def hits(mask):
             return sum(bool(states[x] & mask and states[x+1] & mask) for x in range(0,600,2))
         real = hits(2) - hits(1)
-        a, b = _interval(order, 20, scores)
-        x, y = _refine(order, 20, scores)
+        a, b = before(order, 20, scores)
+        x, y = after(order, 20, scores)
         out["groups"] += 1
         out["unsafe"] += not x <= real <= y
         out["wider"] += x < a or y > b

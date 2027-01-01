@@ -12,7 +12,7 @@ def _change(a, b):
     return int(bool(a & b & 2)) - (a & b & 1)
 
 
-def _local(histogram, internal, external):
+def _local(histogram, internal, external, *, weight_fixed=False):
     """Extrema for one block, relaxing only the external partner counts."""
     def take(left):
         for state, count in enumerate(left):
@@ -34,7 +34,9 @@ def _local(histogram, internal, external):
                     low, high = min(low, x + cost), max(high, y + cost)
             else:
                 x, y = visit(rest)
-                costs = [_change(a, b) for b in external[remaining - 1]]
+                choices = external[remaining - 1]
+                weight = 2 if weight_fixed and len(choices) == 1 else 1
+                costs = [weight * _change(a, b) for b in choices]
                 low, high = min(low, x + min(costs)), max(high, y + max(costs))
         return low, high
 
@@ -44,7 +46,7 @@ def _local(histogram, internal, external):
     return result
 
 
-def _refine(order, width, scores):
+def _refine(order, width, scores, *, assign_fixed=False):
     require(type(width) is int and 1 <= width <= 20)
     low, high = _interval(order, width, scores)
     if low == high:
@@ -57,7 +59,15 @@ def _refine(order, width, scores):
     for i, h in enumerate(hist):
         partners = [owner[x ^ 1] for x in order[i*width:(i+1)*width]]
         external = [support[j] for j in partners if j != i]
-        a, b = _local(h, partners.count(i) // 2, external)
+        if assign_fixed and len(support[i]) == 1:
+            # Drop the mixed edges here. Their mixed endpoint pays both shares.
+            # Each fixed-fixed edge still contributes once per endpoint.
+            state, = support[i]
+            a = b = sum(_change(state, support[j][0]) for j in partners
+                        if len(support[j]) == 1)
+        else:
+            a, b = _local(h, partners.count(i) // 2, external,
+                          weight_fixed=assign_fixed)
         lower += a
         upper += b
     # Every feasible global assignment contributes exactly twice its delta.
@@ -74,4 +84,4 @@ def partner_delta(xs, spec, receipts, *, pins, anchor, plan_hash, batch):
     if state["score"] is None:
         return None
     scores = [json.loads(b.decode("utf-8-sig"))["record"]["score"] for b in data]
-    return _refine(order, spec["width"], scores)
+    return _refine(order, spec["width"], scores, assign_fixed=True)
