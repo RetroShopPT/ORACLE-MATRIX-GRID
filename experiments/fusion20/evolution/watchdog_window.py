@@ -2,6 +2,11 @@
 from quarantine_signal import _sample, _utc
 
 
+def _router_failure(row):
+    state = row.get("router")
+    return type(state) is str and state in ("unavailable", "ollama_unavailable")
+
+
 def review(rows, *, now):
     """Report adjacent observations including short rechecks. Preserve gaps.
 
@@ -33,9 +38,12 @@ def review(rows, *, now):
                 signals = []
                 if state == reservation == "recovery_required":
                     signals.append("quarantine")
-                for name in ("router", "fusion"):
-                    if old.get(name) == row.get(name) == "unavailable":
-                        signals.append(name)
+                # A successful HTTP exchange may report a failed backend.
+                # Neither outcome implies a stopped process or permits recovery.
+                if _router_failure(old) and _router_failure(row):
+                    signals.append("router")
+                if old.get("fusion") == row.get("fusion") == "unavailable":
+                    signals.append("fusion")
                 last_pair_at = pos
                 pairs.append(dict(ids=(i, key), seconds=delta,
                                   short=delta < 240, signals=tuple(signals)))
