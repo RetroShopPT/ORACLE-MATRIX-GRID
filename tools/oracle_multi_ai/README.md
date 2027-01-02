@@ -1,0 +1,52 @@
+# ORACLE Multi-AI 1.4 — alpha.1
+
+Experimental opt-in text proposal broker, independent from the production GRID and Adaptive Engine 1.3. No new runtime dependencies; Python 3.10+.
+
+## Available adapters
+
+| Provider | API | Key environment variable | Explicit model variable |
+|---|---|---|---|
+| OpenAI | Responses | OPENAI_API_KEY | ORACLE_OPENAI_MODEL |
+| Meta Muse | Chat Completions | MODEL_API_KEY | ORACLE_META_MODEL |
+| Grok | Responses | XAI_API_KEY | ORACLE_GROK_MODEL |
+| Claude | Messages | ANTHROPIC_API_KEY | ORACLE_CLAUDE_MODEL |
+| Gemini | GenerateContent | GEMINI_API_KEY | ORACLE_GEMINI_MODEL |
+
+Docs: [OpenAI](https://developers.openai.com/api/reference/), [Meta](https://dev.meta.ai/docs/api-reference), [Grok](https://docs.grok.com/developers/rest-api-reference), [Claude](https://platform.claude.com/docs/en/api/messages/create), [Gemini](https://ai.google.dev/api/generate-content).
+
+## Offline first
+
+From this directory:
+
+```sh
+python3 -B oracle_multi_ai.py status
+python3 -B -m unittest -v
+```
+
+Status shows only configuration presence and does not contact any provider. The regression suite uses fabricated responses and dummy credentials, not model inference. This is a separate preview; production services, Raspberry Pi/FPGA nodes, local models, resource reservations and the 1.3 learning database are unchanged.
+
+## Explicit live trial (not run in this release)
+
+Configure the chosen providers' credentials locally through a secret manager, select documented model IDs available on your own account, and configure provider-side spend/rate limits. Never commit keys or paste them into chat. Only use text you have personally reviewed and are authorized to share externally.
+
+```sh
+printf '%s' 'Synthetic exercise: how would you test addition in a toy 8-bit CPU?' |
+  python3 -B oracle_multi_ai.py compare --providers meta grok --allow-cloud --reviewed-public --max-calls 2 --max-tokens 256
+```
+
+No default model, account, network call, or spend. The two consent flags are necessary, but are NOT a secret scanner or a monetary cap. Per run: 4096 UTF-8 input bytes, up to 5 explicitly selected calls, default 2; 512 output tokens maximum per call; at most two concurrent requests; no automatic retries. Requests use fixed official API hosts and do not follow redirects or use proxy environment settings. The 30-second socket timeout is not a guaranteed wall-clock deadline. Each vendor's data handling, availability, token billing and model-specific response behavior must be independently assessed before live use.
+
+The program prints proposals separately with provider/model, elapsed time, SHA-256, reported usage where available, and failure category. Identical responses are not proof of truth. No provider receives another provider's reply; no model gets tools or shell access. No external response is executed or promoted to learning memory. No automatic logging of prompts or answers; console output includes answers and should be handled as review material. The secret-pattern check is only a heuristic; private source, user data, credentials, invoices and proprietary assets must remain local.
+
+## Integration roadmap
+
+1. **OLIE and GRID** — a local-only provider interface behind the existing model admission/resource guard; ONNX/MLX/Ollama are runtime options, not interchangeable models. Add independent deterministic verifier and signed review receipts. Only existing approved/shareable 1.3 lessons may synchronize; never merge provider output directly into memory.
+2. **Task orchestration** — evaluate [OpenMausBot](https://github.com/milind-soni/OpenMausBot) in a disposable sandbox before considering any integration. Its published README describes recurring schedules, webhooks, run history, provider selection, and concrete plaintext configuration caveats. Inspect license, pinned upstream commit, storage of credentials, auth, update system, deployment and resource impact. No installation or schedule is enabled in this branch.
+3. **Example planned workflow** — every Friday 01:00 Europe/Lisbon (cron `0 1 * * 5`): fetch upstream main for an explicitly authorized LLAPI repo; create an isolated candidate worktree; merge upstream only into that candidate, stop on conflict; compile and run independent tests on authorized, idle workers; report commit SHAs, logs and results. Do not write to main, merge a PR, flash FPGA, remove files or deploy automatically. No overlapping runs; bounded execution; manual acceptance for promotion. This is an example, not a live schedule.
+4. **Creative Studio** — [SHIFT AI](https://shiftai.club/) offers media generation under one account; its terms describe third-party model processing. Public API not verified. Keep manual handoff and review only; compare existing image/video/audio tools. No subscriptions, uploads or media generation by this module.
+5. **MCP** — future narrowly scoped, read-only provider registry and reviewed job API; no general shell or implicit private-repo access. Separate credentials from application state.
+6. **Production gate** — validate each live API with synthetic text under an approved spending limit, then qualify under the GRID resource guard and review provider privacy; only then consider private integration or deployment.
+
+## Evidence
+
+14 offline regression tests passed on Linux-01 with synthetic response envelopes and strict ResourceWarning handling. No API credentials/configured model IDs were visible in that process environment. No live calls, real model responses, training, scheduler integration, or deployment were tested.
