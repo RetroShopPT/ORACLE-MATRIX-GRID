@@ -1,4 +1,4 @@
-# ORACLE Multi-AI 1.4 — alpha.3
+# ORACLE Multi-AI 1.4 — alpha.4 (experimental)
 
 Experimental opt-in text proposal broker, independent from the production GRID and Adaptive Engine 1.3. No new runtime dependencies; Python 3.10+.
 
@@ -93,3 +93,14 @@ For Open WebUI, an authorized administrator must add a separate OpenAI-compatibl
 OpenMausBot v0.1.227 was evaluated with the published upstream image pinned by digest in a disposable, isolated, network-disabled, read-only container, with resource limits and no credentials or host mounts. Health and upstream MCP tool listing responded; a read-only health tool call also succeeded. The internal bot sandbox reported user namespace refusal, so no bot was activated and the evaluation container was stopped. Oracle MCP and OpenMaus MCP were tested separately; cross-host linking remains unconfigured. SHIFT AI remains a manual reviewed creative-brief handoff only, with no external upload or API call.
 
 Validation: 46 offline regression tests passed on Windows; a real read-only Oracle MCP status job and a scheduled tick completed. The Windows evaluation scheduler runs every 30 minutes while its interactive user is logged in; WebUI gateway is a separate non-elevated interactive logon task. An authenticated local status-bot request completed in 164 ms in a single smoke test (not an LLM benchmark). Successful generative local inference remains unconfirmed. No cloud credentials activated, paid calls, production deployment, or changes to the NAS or learning database.
+
+
+## Alpha.4 Muse Glimmer 1.5 (local text-only)
+
+The opt-in adapter uses the official 30B INT4 Q4_K GGUF checkpoint from Meta (15,686,273,440 bytes, SHA-256 `ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91`, Hugging Face revision `916bf4e6737f6e99751310a7d4c569f21da516aa`). The independent Windows text-generation candidate uses upstream llama.cpp v1.3.0 / b13865, CUDA 12.4. Download the checkpoint and runtime from official repositories, verify hashes before use; model weights and third-party binaries are not included here.
+
+The first candidate is intentionally conservative: 22 GiB available system RAM, 5800 MiB free GPU memory, idle existing engines, existing GRID priority arbitration, 25 GiB free disk, one request, 2K context, four CPU threads, ten GPU-offloaded layers and low reasoning effort. These values are evaluation gates, not a proven optimal hardware configuration. It starts an authenticated loopback-only child for each request and stops only that child afterward. No tool invocation, cloud fallback, shell execution from model output, automated training or production queue dispatch. The existing cooperative priority gate and recovery marker remain authoritative; do not remove a marker automatically. If RAM or GPU admission fails, defer.
+
+The gateway lists `oracle-muse-glimmer-1.5` only after a real synthetic arithmetic smoke passes and the installed file signatures match. A failed/deferred inference is not a successful answer. Initial validation: 53 offline regression tests passed, including fail-closed routing; authenticated candidate HTTP listing and status plus unauthorized rejection passed; the existing evaluation gateway was upgraded with backup and verified to preserve its four previous model IDs. The model download was initiated but the real smoke and full Open WebUI administrative connection remain pending. A bounded local qualification watcher checks the verified download, runtime options, resources and, if admitted, the actual synthetic completion and authenticated gateway. No external inference calls.
+
+Muse Glimmer uses llama.cpp rather than ONNX Runtime for the first evaluation. Existing ONNX capability and learning checks remain independent and unchanged. Official model docs: https://dev.meta.ai/docs/muse-glimmer/deploy and https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-GGUF.
