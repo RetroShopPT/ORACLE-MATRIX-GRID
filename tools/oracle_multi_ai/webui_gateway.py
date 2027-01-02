@@ -13,6 +13,7 @@ import uuid
 import coordinator as coord
 import workflow_bridge as work
 import muse_glimmer as muse
+import onnx_semantic_router as onnx_route
 
 HOST="127.0.0.1"
 PORT=18768
@@ -36,7 +37,10 @@ def initialize_token():
     return p
 
 def available_models():
-    return tuple(MODEL_ROLES)+(muse.MODEL_ID,) if muse.qualified() else tuple(MODEL_ROLES)
+    models=tuple(MODEL_ROLES)+("oracle-auto",)
+    if muse.qualified(): models+=(muse.MODEL_ID,)
+    if onnx_route.search_qualified(): models+=(onnx_route.SEARCH_ID,)
+    return models
 
 def list_models():
     return {"object":"list","data":[{"id":n,"object":"model","created":0,"owned_by":"oracle-local"} for n in available_models()]}
@@ -48,6 +52,7 @@ def status_message(summary):
             f"Router local: {summary['local_status']}; modelos reconhecidos: {summary['local_model_count']}.\n"
             f"APIs externas configuradas: {cfg}; chamadas externas: 0.\n"
             f"Fila M2 (estados agregados): {json.dumps(summary['queue_counts'],ensure_ascii=False)}.\n"
+            f"ONNX pesquisa: {summary.get('onnx_search_qualified',False)}; ONNX intenção aprovada: {summary.get('onnx_intent_qualified',False)}; Glimmer aprovado: {summary.get('muse_qualified',False)}.\n"
             "As propostas de aprendizagem e alterações de produção continuam sujeitas a revisão.")
 
 def parse_request(body):
@@ -63,6 +68,11 @@ def parse_request(body):
         lines.append(msg["role"]+": "+msg["content"])
     prompt="\n".join(lines)
     if len(prompt.encode("utf-8"))>4096: raise ValueError("context_exceeds_4096_bytes")
+    if body["model"] in (onnx_route.SEARCH_ID,"oracle-auto"):
+        if msgs[-1]["role"]!="user":raise ValueError("last_message_must_be_user")
+        if body["model"]==onnx_route.SEARCH_ID:
+            prompt=msgs[-1]["content"]
+            if not prompt.strip() or len(prompt)>345:raise ValueError("search_query_bounds")
     cap=body.get("max_tokens") or body.get("max_completion_tokens") or 64
     if type(cap) is not int or cap<1: raise ValueError("invalid_token_cap")
     return body["model"],prompt,min(cap,128),body.get("stream") is True
@@ -72,8 +82,20 @@ def respond(model,prompt,cap, status=coord.status,local=coord.local_proposal):
         proposal=muse.propose(prompt,cap,allow_local=True)
         if proposal.get("status")!="proposal": raise RuntimeError("muse_deferred")
         return proposal["answer"]
-    if MODEL_ROLES[model] is None: return status_message(work.safe_summary(status()))
-    proposal=local(prompt,MODEL_ROLES[model],cap,allow_local=True)
+    if model==onnx_route.SEARCH_ID:
+        result=onnx_route.search(prompt)
+        return "[Oracle ONNX — pesquisa local de referências C++ (sem geração)]\n"+"\n".join(
+            "- "+h["name"]+" ["+h["reference_id"]+"]" for h in result["hits"])
+    if model=="oracle-auto":
+        # The unqualified classifier cannot dispatch even a local model. Exact
+        # status applies only to a single-turn request, otherwise use general.
+        query=prompt.removeprefix("user: ") if prompt.startswith("user: ") and "\n" not in prompt else ""
+        if query and onnx_route.exact_status(query):return status_message(work.safe_summary(status()))
+        role="general"
+    else:
+        role=MODEL_ROLES[model]
+        if role is None:return status_message(work.safe_summary(status()))
+    proposal=local(prompt,role,cap,allow_local=True)
     if proposal.get("status")!="proposal":
         return "[Oracle local] Resposta adiada pelo router ("+str(proposal.get("error","deferred"))+"). Nenhuma API externa foi chamada."
     return proposal["answer"]
