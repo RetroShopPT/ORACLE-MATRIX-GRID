@@ -12,6 +12,7 @@ import time
 import uuid
 import coordinator as coord
 import workflow_bridge as work
+import muse_glimmer as muse
 
 HOST="127.0.0.1"
 PORT=18768
@@ -34,8 +35,11 @@ def initialize_token():
     with os.fdopen(fd,"w",encoding="ascii") as f:f.write(secrets.token_urlsafe(32)+"\n")
     return p
 
+def available_models():
+    return tuple(MODEL_ROLES)+(muse.MODEL_ID,) if muse.qualified() else tuple(MODEL_ROLES)
+
 def list_models():
-    return {"object":"list","data":[{"id":n,"object":"model","created":0,"owned_by":"oracle-local"} for n in MODEL_ROLES]}
+    return {"object":"list","data":[{"id":n,"object":"model","created":0,"owned_by":"oracle-local"} for n in available_models()]}
 
 def status_message(summary):
     cfg=sum(summary["cloud_configured"].values())
@@ -47,7 +51,7 @@ def status_message(summary):
             "As propostas de aprendizagem e alterações de produção continuam sujeitas a revisão.")
 
 def parse_request(body):
-    if not isinstance(body,dict) or body.get("model") not in MODEL_ROLES: raise ValueError("unknown_model")
+    if not isinstance(body,dict) or body.get("model") not in available_models(): raise ValueError("unknown_model")
     if body.get("tools") or body.get("functions") or body.get("tool_choice") not in (None,"none"):
         raise ValueError("tools_not_supported")
     msgs=body.get("messages")
@@ -64,6 +68,10 @@ def parse_request(body):
     return body["model"],prompt,min(cap,128),body.get("stream") is True
 
 def respond(model,prompt,cap, status=coord.status,local=coord.local_proposal):
+    if model==muse.MODEL_ID:
+        proposal=muse.propose(prompt,cap,allow_local=True)
+        if proposal.get("status")!="proposal": raise RuntimeError("muse_deferred")
+        return proposal["answer"]
     if MODEL_ROLES[model] is None: return status_message(work.safe_summary(status()))
     proposal=local(prompt,MODEL_ROLES[model],cap,allow_local=True)
     if proposal.get("status")!="proposal":
