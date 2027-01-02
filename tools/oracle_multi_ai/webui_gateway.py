@@ -67,7 +67,13 @@ def parse_request(body):
             raise ValueError("text_only_messages")
         lines.append(msg["role"]+": "+msg["content"])
     prompt="\n".join(lines)
-    if len(prompt.encode("utf-8"))>4096: raise ValueError("context_exceeds_4096_bytes")
+    # Status is deterministic and ignores all message text. Chat clients may
+    # attach a long system prompt; accept only this fixed output within the
+    # existing HTTP body bound, never forward context to inference or a tool.
+    if body["model"]=="oracle-grid-status":
+        if len(prompt.encode("utf-8"))>MAX_BODY:raise ValueError("status_body_bounds")
+        prompt="status"
+    elif len(prompt.encode("utf-8"))>4096: raise ValueError("context_exceeds_4096_bytes")
     if body["model"] in (onnx_route.SEARCH_ID,"oracle-auto"):
         if msgs[-1]["role"]!="user":raise ValueError("last_message_must_be_user")
         if body["model"]==onnx_route.SEARCH_ID:
