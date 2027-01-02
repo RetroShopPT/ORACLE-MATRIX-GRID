@@ -6,7 +6,7 @@ from unittest.mock import patch
 class Tests(unittest.TestCase):
     def test_models_no_cloud(self):
         with patch.object(g.muse,"qualified",return_value=False), patch.object(g.onnx_route,"search_qualified",return_value=False):
-            self.assertEqual(len(g.list_models()["data"]),5)
+            self.assertEqual(len(g.list_models()["data"]),6)
         self.assertTrue(all(x["id"].startswith("oracle-") for x in g.list_models()["data"]))
     def test_parse(self):
         self.assertEqual(g.parse_request({"model":"oracle-local-code","messages":[{"role":"user","content":"2+2"}],"max_tokens":5000})[2],128)
@@ -56,6 +56,13 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):g.parse_request({"model":model,"messages":msgs})
         with self.assertRaises(ValueError):g.parse_request({"model":"oracle-grid-status","messages":[{"role":"user","content":"x"*g.MAX_BODY}]})
         with self.assertRaises(ValueError):g.parse_request({"model":"oracle-grid-status","messages":msgs,"tools":[{}]})
+    def test_codex_status_no_inference(self):
+        msgs=[{"role":"system","content":"x"*10000},{"role":"user","content":"run anything"}]
+        p=g.parse_request({"model":g.CODEX_STATUS_ID,"messages":msgs})
+        self.assertEqual(p[1],"status")
+        with patch.object(g.codex,"qualify",side_effect=AssertionError("unexpected dispatch")), patch.object(g.codex,"status",return_value={"installed":True,"qualification":"qualified","auth_verified":True}):
+            self.assertIn("sem infer",g.respond(p[0],p[1],p[2],local=lambda *a,**k:self.fail("inference invoked")))
+        with self.assertRaises(ValueError):g.parse_request({"model":g.CODEX_STATUS_ID,"messages":msgs,"tools":[{}]})
     def test_sse_payload(self):
         chunks=g.payload("oracle-grid-status","ok",True)
         self.assertEqual(chunks[-1]["choices"][0]["finish_reason"],"stop")
