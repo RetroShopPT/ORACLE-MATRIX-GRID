@@ -1,0 +1,13 @@
+# Model probe: preserve fixture identity over staging transport (23 Dec 2026)
+
+The previous diagnostic candidate was sound in the repository, but a text transfer to a Windows staging copy lost two non-ASCII characters. The source-byte SHA-256 and frozen-suite preflight identified the difference before model dispatch. The earlier 65 synthetic regression successes did not demonstrate preservation of the unchanged test suite. No incorrect holdout case was sent or scored.
+
+A new independent pin over an existing **public synthetic test fixture**, not the held-out evaluation seed, makes this failure reproducible. The corrupted local copy fails 0/1; a new staging copy reconstructed byte-for-byte from the reviewed GitHub blob passes 1/1. All 66 regressions pass on Windows. The corrected copy preserves the original frozen-suite fingerprint; the case generator itself was not changed in GitHub. Copy code as lossless bytes (for example, base64 transport), compare the exact source digest, and validate the approved frozen-suite fingerprint before any benchmark. Never update the approved fingerprint to legitimize a changed fixture.
+
+## One instrumented real qualification
+
+Under the existing shared locks, matching model identity, loopback route and protocol 4 with the original 24-case suite and 30 s HTTP timeout, Llama 3.1 8B Q4_K_M was attempted once. Cold gate: 6798 MiB free VRAM, 51.1 C, 2% utilization, 14583 MiB available RAM. Outcome: `TimeoutError` in `opening_response` at 30016 ms; no result admitted. Before this instrumentation the prior timeout was 30031 ms without a phase. This is diagnostic localization, **not** a latency improvement or comparative accuracy score. No subsequent model request was made; both endpoints subsequently reported no resident model.
+
+Fifteen read-only GPU samples during the probe showed free VRAM falling from 6798 MiB to 2305 MiB by 4.235 s, remaining around 2307 MiB until the final sample; sampled GPU utilization 0–4%, maximum temperature 52.3 C. A VRAM allocation is not proof of completed model loading, full GPU residency or backend progress; the client did not receive a response header within the deadline. The observed API boundary does not identify a server-side root cause, and does not justify a longer production timeout.
+
+The frozen Qwen baseline on the same route was 4/24 exact; the Llama failure cannot be scored as 0/24 or ranked against that baseline. Do not retry the same unaltered Llama experiment. Next eligible model-family comparison: DeepSeek-R1 8B, after independent manifest identity, resource/lease and frozen-suite checks; continue the Llama investigation only with independently justified new evidence. No gate, model, production routing, or active launcher changed.
