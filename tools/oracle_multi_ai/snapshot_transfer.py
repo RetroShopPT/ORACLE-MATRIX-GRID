@@ -9,13 +9,14 @@ STATES={"queued","running","completed","failed","deferred","verified","cancelled
 HEALTH={"operational","healthy","ready","degraded","unavailable","unknown","ok"}
 BOOL={"fresh","onnx_search_qualified","onnx_intent_qualified","muse_downloaded","muse_qualified","production_dispatch"}
 FIELDS=BOOL|{"schema","generated_at","grid_status","queue_counts","local_model_count","cloud_calls"}
+OPTIONAL_BOOL={"codex_qualified"}
 def check_ip(x):
     addr=ipaddress.ip_address(x)
     if addr not in TAILNET:raise ValueError("tailnet_ipv4_required")
     return str(addr)
 def validation(x,now=None):
-    if not isinstance(x,dict) or set(x)!=FIELDS or x["schema"]!="oracle-readonly-snapshot-v1" or x["grid_status"] not in HEALTH:raise ValueError("schema")
-    if any(type(x[k]) is not bool for k in BOOL) or x["production_dispatch"] or type(x["cloud_calls"]) is not int or x["cloud_calls"]!=0:raise ValueError("safety_fields")
+    if not isinstance(x,dict) or not FIELDS<=set(x)<=FIELDS|OPTIONAL_BOOL or x["schema"]!="oracle-readonly-snapshot-v1" or x["grid_status"] not in HEALTH:raise ValueError("schema")
+    if any(type(x[k]) is not bool for k in BOOL|(set(x)&OPTIONAL_BOOL)) or x["production_dispatch"] or type(x["cloud_calls"]) is not int or x["cloud_calls"]!=0:raise ValueError("safety_fields")
     if type(x["local_model_count"]) is not int or not 0<=x["local_model_count"]<=1000:raise ValueError("model_count")
     counts=x["queue_counts"]
     if not isinstance(counts,dict) or not set(counts)<=STATES or any(type(n) is not int or not 0<=n<=1000000000 for n in counts.values()):raise ValueError("counts")
