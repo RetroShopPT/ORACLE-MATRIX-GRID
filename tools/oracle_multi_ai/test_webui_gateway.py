@@ -48,6 +48,14 @@ class Tests(unittest.TestCase):
             self.assertEqual(p[1],"stack")
             with patch.object(g.onnx_route,"search",return_value={"hits":[{"name":"stack","reference_id":"1"}]}):
                 self.assertIn("sem geração",g.respond(p[0],p[1],p[2]))
+    def test_status_ignores_bounded_client_context(self):
+        msgs=[{"role":"system","content":"x"*10000},{"role":"user","content":"estado"}]
+        parsed=g.parse_request({"model":"oracle-grid-status","messages":msgs})
+        self.assertEqual(parsed[1],"status")
+        for model in ("oracle-auto","oracle-local-code"):
+            with self.assertRaises(ValueError):g.parse_request({"model":model,"messages":msgs})
+        with self.assertRaises(ValueError):g.parse_request({"model":"oracle-grid-status","messages":[{"role":"user","content":"x"*g.MAX_BODY}]})
+        with self.assertRaises(ValueError):g.parse_request({"model":"oracle-grid-status","messages":msgs,"tools":[{}]})
     def test_sse_payload(self):
         chunks=g.payload("oracle-grid-status","ok",True)
         self.assertEqual(chunks[-1]["choices"][0]["finish_reason"],"stop")
