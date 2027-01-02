@@ -218,3 +218,5 @@ CLI is the execution interface for separately approved public coding tasks.
 Zero metered API calls in the validation applies to the disabled API
 adapters and automatic status routes; one explicitly approved subscription
 CLI smoke was performed.
+
+Follow-up (same date): the Mac became reachable. Official native Claude Code version 2.1.358 (ARM64) was installed and the Mac's point-in-time read-only MCP snapshot adapter passed the updated Claude status test. This does not constitute a separate Claude login on the Mac. The main WebUI administration connection still requires independent confirmation.
