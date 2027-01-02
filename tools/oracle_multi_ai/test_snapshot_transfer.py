@@ -11,6 +11,9 @@ class TransferTest(unittest.TestCase):
             p=Path(d)/"oracle-snapshot.json"; x=fixture();accept_snapshot(p,x)
             self.assertEqual(json.loads(p.read_text()),x)
             with self.assertRaises(ValueError):accept_snapshot(p,x)
+    def test_optional_codex_aggregate(self):
+        validation(dict(fixture(),codex_qualified=True))
+        with self.assertRaises(ValueError):validation(dict(fixture(),codex_qualified="true"))
     def test_unknown_field(self):
         with self.assertRaises(ValueError):validation(dict(fixture(),prompt="no"))
     def test_no_cloud_or_dispatch(self):
