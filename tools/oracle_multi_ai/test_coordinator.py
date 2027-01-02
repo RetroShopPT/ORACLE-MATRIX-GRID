@@ -53,5 +53,16 @@ class Tests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             with patch.object(c.shutil,"disk_usage",return_value=type("D",(),{"free":0})()):
                 with self.assertRaises(RuntimeError): c.tick(Path(temp),Path(temp),send=self.forbidden)
+    def test_hybrid_gate_blocks_all(self):
+        with self.assertRaises(ValueError):
+            c.hybrid("2+2",["meta"],allow_local=True,local_send=self.forbidden,cloud_send=self.forbidden)
+    def test_hybrid_independent_proposals(self):
+        env={"MODEL_API_KEY":"fixture-key","ORACLE_META_MODEL":"fixture"}
+        def cloud(url,headers,body):
+            self.assertNotIn("fake",str(body))
+            return {"choices":[{"finish_reason":"stop","message":{"content":"4"}}]}
+        result=c.hybrid("2+2",["meta"],allow_local=True,allow_cloud=True,reviewed_public=True,
+                        env=env,local_send=fake,cloud_send=cloud)
+        self.assertEqual(len(result["proposals"]),2);self.assertFalse(result["verified"])
     def forbidden(self,*args): self.fail("unexpected call")
 if __name__=="__main__": unittest.main()
