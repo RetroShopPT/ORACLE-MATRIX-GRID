@@ -75,6 +75,7 @@ def safe_summary(report):
             "onnx_intent_qualified":report.get("onnx",{}).get("intent_qualified") is True,
             "muse_downloaded":report.get("muse_glimmer",{}).get("downloaded") is True,
             "muse_qualified":report.get("muse_glimmer",{}).get("qualified") is True,
+            "codex_qualified":report.get("codex",{}).get("qualification")=="qualified" and report.get("codex",{}).get("auth_verified") is True,
             "cloud_calls":False,"writes_to_existing_grid":False,"learning_promotion":False}
 
 def drain(report,path=QUEUE):
