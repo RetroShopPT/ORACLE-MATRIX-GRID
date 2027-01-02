@@ -30,7 +30,7 @@ function snapshot(){
    local_model_count:Number.isSafeInteger(data.local_model_count)?data.local_model_count:0,
    onnx_search_qualified:data.onnx_search_qualified===true,onnx_intent_qualified:data.onnx_intent_qualified===true,
    muse_downloaded:data.muse_downloaded===true,muse_qualified:data.muse_qualified===true,
-   codex_qualified:data.codex_qualified===true,external_calls:0,production_dispatch:false,transport:'static_readonly_snapshot'};
+   codex_qualified:data.codex_qualified===true,claude_installed:data.claude_installed===true,claude_plan_ready:data.claude_plan_ready===true,claude_smoke_passed:data.claude_smoke_passed===true,external_calls:0,production_dispatch:false,transport:'static_readonly_snapshot'};
 }
 function plan(kind){
  if(!KINDS.includes(kind))throw Error('unknown_kind');

@@ -18,6 +18,7 @@ import oracle_multi_ai as multi
 import muse_glimmer as muse
 import onnx_semantic_router as onnx_route
 import codex_bridge as codex
+import claude_bridge as claude
 
 VERSION = "1.4.0-alpha.5"
 HERE = Path(__file__).resolve().parent
@@ -79,6 +80,7 @@ def status(root=GRID,send=local_http):
             "muse_glimmer":muse.status(),
             "onnx":{"search_qualified":onnx_route.search_qualified(),"intent_qualified":onnx_route.qualified(),"provider":"CPUExecutionProvider"},
             "codex":codex.status(),
+            "claude_code":claude.status(),
             "openmaus":{"status":"evaluation_pending","automatic_install":False},
             "shift_ai":{"status":"manual_handoff","api_verified":False},
             "learning":"review_only","writes_to_grid":False}
@@ -134,6 +136,9 @@ def tick(root=GRID,report_dir=HERE,send=local_http):
     return result
 
 def main():
+    if len(sys.argv)>1 and sys.argv[1]=="claude":
+        sys.argv.pop(1)
+        return claude.main()
     if len(sys.argv)>1 and sys.argv[1]=="compare":
         return multi.main(sys.argv[1:])
     parser=argparse.ArgumentParser(description=__doc__, epilog="Use compare --help for the opt-in cloud broker.")

@@ -14,6 +14,10 @@ class TransferTest(unittest.TestCase):
     def test_optional_codex_aggregate(self):
         validation(dict(fixture(),codex_qualified=True))
         with self.assertRaises(ValueError):validation(dict(fixture(),codex_qualified="true"))
+    def test_optional_claude_aggregate(self):
+        validation(dict(fixture(),claude_installed=True,claude_plan_ready=True,claude_smoke_passed=True))
+        for k in ("claude_installed","claude_plan_ready","claude_smoke_passed"):
+            with self.assertRaises(ValueError):validation(dict(fixture(),**{k:"true"}))
     def test_unknown_field(self):
         with self.assertRaises(ValueError):validation(dict(fixture(),prompt="no"))
     def test_no_cloud_or_dispatch(self):

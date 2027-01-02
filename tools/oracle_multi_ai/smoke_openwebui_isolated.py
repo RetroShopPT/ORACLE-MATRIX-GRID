@@ -58,11 +58,11 @@ def main():
             stage="models"
             data=request(base,"/api/models",token=token,timeout=20)
             models={x.get("id") for x in data["data"]}
-            expected={"oracle-grid-status","oracle-auto","oracle-onnx-search","oracle-codex-task-status"}
+            expected={"oracle-grid-status","oracle-auto","oracle-onnx-search","oracle-codex-task-status","oracle-claude-task-status"}
             if not expected<=models:raise RuntimeError("model_listing_missing")
             print("OPEN_WEBUI_MODELS_PASS",flush=True)
             stage="status"
-            for model,query,marker in (("oracle-codex-task-status","estado do Codex","sem infer"),("oracle-grid-status","estado do GRID","sem infer"),("oracle-auto","estado do GRID","sem infer"),("oracle-onnx-search","stack and heap memory allocation","sem geração")):
+            for model,query,marker in (("oracle-claude-task-status","estado do Claude","sem infer"),("oracle-codex-task-status","estado do Codex","sem infer"),("oracle-grid-status","estado do GRID","sem infer"),("oracle-auto","estado do GRID","sem infer"),("oracle-onnx-search","stack and heap memory allocation","sem geração")):
                 stage=model;t=time.perf_counter()
                 obj=request(base,"/api/chat/completions",{"model":model,"messages":[{"role":"user","content":query}],"stream":False,"max_tokens":64},token=token,timeout=60)
                 assert marker in obj["choices"][0]["message"]["content"]

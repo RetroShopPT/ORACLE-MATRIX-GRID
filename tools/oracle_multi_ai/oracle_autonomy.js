@@ -26,7 +26,7 @@ function snapshot(){
  const health=['operational','healthy','ready','degraded','unavailable','unknown','ok'].includes(x.grid_status)?x.grid_status:'unknown';
  const counts={};for(const k of ['queued','running','done','completed','failed','expired','digest_verified','review_required'])if(Number.isSafeInteger(x.queue_counts?.[k])&&x.queue_counts[k]>=0)counts[k]=x.queue_counts[k];
  if(!fresh)return '[Oracle GRID — snapshot desatualizado] Atualização necessária; nenhuma tarefa é submetida. APIs externas: 0.';
- return '[Oracle GRID — consulta de estado, sem inferência] Estado: '+health+'; fila: '+JSON.stringify(counts)+'; ONNX pesquisa: '+(x.onnx_search_qualified===true)+'; Glimmer aprovado: '+(x.muse_qualified===true)+'; Codex ChatGPT validado: '+(x.codex_qualified===true)+'. Nenhuma tarefa de produção submetida; APIs externas: 0.';
+ return '[Oracle GRID — consulta de estado, sem inferência] Estado: '+health+'; fila: '+JSON.stringify(counts)+'; ONNX pesquisa: '+(x.onnx_search_qualified===true)+'; Glimmer aprovado: '+(x.muse_qualified===true)+'; Codex ChatGPT validado: '+(x.codex_qualified===true)+'; Claude Code teste aprovado: '+(x.claude_smoke_passed===true)+'. Nenhuma tarefa de produção submetida; APIs externas: 0.';
 }
 function main(){
  confinement();fs.mkdirSync(DATA,{recursive:true,mode:0o700});

@@ -17,6 +17,7 @@ def snapshot(report):
         "onnx_search_qualified":s["onnx_search_qualified"],"onnx_intent_qualified":s["onnx_intent_qualified"],
         "muse_downloaded":s["muse_downloaded"],"muse_qualified":s["muse_qualified"],
         "codex_qualified":s["codex_qualified"],
+        "claude_installed":s["claude_installed"],"claude_plan_ready":s["claude_plan_ready"],"claude_smoke_passed":s["claude_smoke_passed"],
         "cloud_calls":0,"production_dispatch":False}
 if __name__=="__main__":
     print(json.dumps(snapshot(coord.status()),ensure_ascii=True))

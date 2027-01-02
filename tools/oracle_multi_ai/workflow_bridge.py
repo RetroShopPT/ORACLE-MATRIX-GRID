@@ -76,6 +76,9 @@ def safe_summary(report):
             "muse_downloaded":report.get("muse_glimmer",{}).get("downloaded") is True,
             "muse_qualified":report.get("muse_glimmer",{}).get("qualified") is True,
             "codex_qualified":report.get("codex",{}).get("qualification")=="qualified" and report.get("codex",{}).get("auth_verified") is True,
+            "claude_installed":report.get("claude_code",{}).get("installed") is True,
+            "claude_plan_ready":report.get("claude_code",{}).get("plan_eligible") is True,
+            "claude_smoke_passed":report.get("claude_code",{}).get("smoke_passed") is True,
             "cloud_calls":False,"writes_to_existing_grid":False,"learning_promotion":False}
 
 def drain(report,path=QUEUE):

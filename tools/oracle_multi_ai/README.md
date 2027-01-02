@@ -158,3 +158,63 @@ This is a coding-agent client for explicitly authorized bounded tasks, not an Op
 - 76 Windows regression tests ran, 75 passed, 1 symlink creation test skipped due to platform permissions. Linux snapshot transfer tests 8/8 passed. Active loopback gateway listed seven models/status roles and the Codex status route passed. The installed Open WebUI backend, with its independent ephemeral user/database and local-only gateway, verified model discovery and all four actual chat routes (Codex status, GRID status, auto-status, ONNX search), observed timings 50, 130, 159 and 10331 ms respectively. The live WebUI administrative connection remains outstanding. Do not equate the status route with a Codex conversational agent or claim the existing live WebUI is connected.
 - The official pinned Claude Code 2.1.358 Windows package was installed separately, without running npm lifecycle scripts, and its native binary version and official `auth login --claudeai` support were verified. A dedicated protected configuration directory and subscription-only login launcher were prepared. At the final check the CLI still reported logged out; no plan entitlement or inference is asserted. Do not choose Console/API billing, purchase a subscription, enable excess usage, or submit prompts until account sign-in and eligible plan are independently confirmed. [Claude Code setup](https://code.claude.com/docs/en/setup) documents supported plans. Glimmer is downloaded but real generation still awaits the unchanged resource admission thresholds.
 - Keep the existing provider API adapters disabled and all locally generated credentials, snapshots, receipts and actual account information out of this PR. No additional API billing was initiated by these tests; the one subscription-backed Codex task uses the plan allowance.
+
+
+### Claude Code subscription bridge — validated 2027-01-02
+
+The coordinator supports the official native Claude Code client separately
+from the disabled metered API adapters. The local operator confirmed that
+included-plan usage is available and that paid usage credits are disabled.
+The CLI's reported subscription label is retained as reported; the bridge
+does not infer billing settings, quota, or plan upgrades from the label.
+No credentials, account identifiers, or prompt transcripts are distributed.
+
+- Windows coordinator: official client authenticated and one real fixed
+  synthetic request returned the exact expected marker using the included
+  subscription. No API key, fast mode, tools, MCP connectors, project data
+  or automatic dispatch. The result is a historical qualification receipt,
+  not a current quota or billing assertion.
+- Native official client version 2.1.358 verified on Linux-01, Linux-02 and
+  Raspberry Pi 4 (ARM64). No copied credentials or independent subscription
+  calls on those nodes. The MiSTer's ARM32 HPS is not a supported Claude
+  Code host; leave FPGA work on existing guarded GRID workers.
+- Active Windows regression: 87 tests run, 86 passed, one skipped due to
+  the platform symlink limitation. Authenticated gateway lists eight
+  profiles; Claude status request passes and unauthenticated access is
+  rejected. Open WebUI isolated backend verified all five targeted
+  routes. The main Open WebUI admin connection is **not independently
+  verified**. Do not copy tokens or modify the live database.
+- Private one-way mTLS snapshot accepts only aggregate booleans
+  `claude_installed`, `claude_plan_ready`, `claude_smoke_passed`.
+  Live transfer, replay rejection, schema rejection, and unauthenticated
+  rejection passed. Linux-01, Linux-02 and SERVER-AP01 portable read-only
+  MCP adapters verified with the updated aggregate. Raspberry Pi received
+  a point-in-time aggregate (no Node.js/MCP server installed there).
+  Mac was offline, distribution pending; static snapshots age out after
+  15 minutes. No hardware configuration or auto-dispatch changed.
+
+Operator-only commands (from the installed coordinator directory):
+
+```text
+python -B coordinator.py claude check
+python -B coordinator.py claude status
+python -B coordinator.py claude smoke --confirm-included-plan
+```
+
+The smoke is reserved once per dedicated client profile; a failed/aborted
+attempt is not retried automatically. Use `review --confirm-included-plan
+--reviewed-public` with a brief reviewed public coding question via stdin,
+only after verifying the signed-in account and that usage credits are
+disabled. Each invocation is manual and isolated, with a bounded input,
+exclusive lock, timeout, Haiku, no tools, no fast mode, no automatic
+fallback and a review-required result. It cannot certify account billing
+configuration programmatically. Never run scheduled, on incoming WebUI
+messages or with private/unreviewed material. Stop when entitled use is
+unavailable.
+
+WebUI `oracle-claude-task-status` is a deterministic state/readiness
+profile, **not an inference endpoint or an OAuth-to-API proxy**. The official
+CLI is the execution interface for separately approved public coding tasks.
+Zero metered API calls in the validation applies to the disabled API
+adapters and automatic status routes; one explicitly approved subscription
+CLI smoke was performed.

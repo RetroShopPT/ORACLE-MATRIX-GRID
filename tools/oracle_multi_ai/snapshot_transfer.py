@@ -9,7 +9,7 @@ STATES={"queued","running","completed","failed","deferred","verified","cancelled
 HEALTH={"operational","healthy","ready","degraded","unavailable","unknown","ok"}
 BOOL={"fresh","onnx_search_qualified","onnx_intent_qualified","muse_downloaded","muse_qualified","production_dispatch"}
 FIELDS=BOOL|{"schema","generated_at","grid_status","queue_counts","local_model_count","cloud_calls"}
-OPTIONAL_BOOL={"codex_qualified"}
+OPTIONAL_BOOL={"codex_qualified","claude_installed","claude_plan_ready","claude_smoke_passed"}
 def check_ip(x):
     addr=ipaddress.ip_address(x)
     if addr not in TAILNET:raise ValueError("tailnet_ipv4_required")

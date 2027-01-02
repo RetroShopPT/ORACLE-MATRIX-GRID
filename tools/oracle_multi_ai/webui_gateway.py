@@ -15,12 +15,14 @@ import workflow_bridge as work
 import muse_glimmer as muse
 import onnx_semantic_router as onnx_route
 import codex_bridge as codex
+import claude_bridge as claude
 
 HOST="127.0.0.1"
 PORT=18768
 MAX_BODY=32768
 CODEX_STATUS_ID="oracle-codex-task-status"
-MODEL_ROLES={"oracle-grid-status":None,CODEX_STATUS_ID:None,"oracle-local-general":"general",
+CLAUDE_STATUS_ID="oracle-claude-task-status"
+MODEL_ROLES={"oracle-grid-status":None,CODEX_STATUS_ID:None,CLAUDE_STATUS_ID:None,"oracle-local-general":"general",
              "oracle-local-code":"coding","oracle-local-knowledge":"knowledge"}
 RUN_LOCK=threading.BoundedSemaphore(1)
 
@@ -56,6 +58,7 @@ def status_message(summary):
             f"Fila M2 (estados agregados): {json.dumps(summary['queue_counts'],ensure_ascii=False)}.\n"
             f"ONNX pesquisa: {summary.get('onnx_search_qualified',False)}; ONNX intenção aprovada: {summary.get('onnx_intent_qualified',False)}; Glimmer aprovado: {summary.get('muse_qualified',False)}.\n"
             f"Codex ChatGPT — teste aprovado: {summary.get('codex_qualified',False)}.\n"
+            f"Claude Code — autenticação confirmada: {summary.get('claude_plan_ready',False)}; teste de comunicação aprovado: {summary.get('claude_smoke_passed',False)}.\n"
             "As propostas de aprendizagem e alterações de produção continuam sujeitas a revisão.")
 
 def parse_request(body):
@@ -73,7 +76,7 @@ def parse_request(body):
     # Status is deterministic and ignores all message text. Chat clients may
     # attach a long system prompt; accept only this fixed output within the
     # existing HTTP body bound, never forward context to inference or a tool.
-    if body["model"] in ("oracle-grid-status",CODEX_STATUS_ID):
+    if body["model"] in ("oracle-grid-status",CODEX_STATUS_ID,CLAUDE_STATUS_ID):
         if len(prompt.encode("utf-8"))>MAX_BODY:raise ValueError("status_body_bounds")
         prompt="status"
     elif len(prompt.encode("utf-8"))>4096: raise ValueError("context_exceeds_4096_bytes")
@@ -88,6 +91,7 @@ def parse_request(body):
 
 def respond(model,prompt,cap, status=coord.status,local=coord.local_proposal):
     if model==CODEX_STATUS_ID:return codex.message(codex.status())
+    if model==CLAUDE_STATUS_ID:return claude.message(claude.status())
     if model==muse.MODEL_ID:
         proposal=muse.propose(prompt,cap,allow_local=True)
         if proposal.get("status")!="proposal": raise RuntimeError("muse_deferred")
