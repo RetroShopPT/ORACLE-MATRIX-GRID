@@ -220,3 +220,5 @@ adapters and automatic status routes; one explicitly approved subscription
 CLI smoke was performed.
 
 Follow-up (same date): the Mac became reachable. Official native Claude Code version 2.1.358 (ARM64) was installed and the Mac's point-in-time read-only MCP snapshot adapter passed the updated Claude status test. This does not constitute a separate Claude login on the Mac. The main WebUI administration connection still requires independent confirmation.
+
+Next validation: all four native remote client nodes (Linux-01, Linux-02, Raspberry Pi ARM64 and Mac ARM64) received dedicated user-level Claude Code profiles, login/status launchers and the tested operator-only bridge. Each passed all nine offline bridge tests. The profiles are not authenticated until their owner authorizes the official login individually; no credential transfer, paid API, extra credits or unattended inference was used. The coordinator's authenticated eight-profile gateway and main WebUI health were rechecked; the latter's authenticated model list still requires an administrator session.
