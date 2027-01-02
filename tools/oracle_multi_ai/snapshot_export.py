@@ -16,6 +16,7 @@ def snapshot(report):
         "local_model_count":max(0,s["local_model_count"]) if type(s["local_model_count"]) is int else 0,
         "onnx_search_qualified":s["onnx_search_qualified"],"onnx_intent_qualified":s["onnx_intent_qualified"],
         "muse_downloaded":s["muse_downloaded"],"muse_qualified":s["muse_qualified"],
+        "codex_qualified":s["codex_qualified"],
         "cloud_calls":0,"production_dispatch":False}
 if __name__=="__main__":
     print(json.dumps(snapshot(coord.status()),ensure_ascii=True))
