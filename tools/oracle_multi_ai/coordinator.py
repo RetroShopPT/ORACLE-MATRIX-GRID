@@ -99,6 +99,20 @@ def local_proposal(prompt,role="coding",max_tokens=64,*,allow_local=False,send=l
     result["elapsed_ms"]=round((dt.datetime.now(dt.timezone.utc)-start).total_seconds()*1000)
     return result
 
+def hybrid(prompt,names,*,max_tokens=128,max_calls=2,allow_local=False,allow_cloud=False,
+           reviewed_public=False,env=None,local_send=local_http,cloud_send=multi.transport):
+    # Reject the complete plan before contacting any backend.
+    if not allow_local: raise ValueError("explicit_local_consent_required")
+    if max_tokens>128: raise ValueError("hybrid_token_bounds")
+    multi.validate(prompt,names,max_tokens,allow_cloud,reviewed_public,max_calls)
+    multi.configuration(names,os.environ if env is None else env)
+    local=local_proposal(prompt,max_tokens=max_tokens,allow_local=True,send=local_send)
+    other=multi.compare(prompt,names,max_tokens=max_tokens,max_calls=max_calls,allow_cloud=allow_cloud,
+                        reviewed_public=reviewed_public,env=env,send=cloud_send)
+    return {"version":VERSION,"task_sha256":multi.digest(prompt),
+            "proposals":[local]+other["proposals"],"review_status":"pending",
+            "verified":False,"learning_promotion":False}
+
 def tick(root=GRID,report_dir=HERE,send=local_http):
     # No cloud, no inferencing, no mutation of the existing GRID or memory store.
     if shutil.disk_usage(report_dir).free < FLOOR: raise RuntimeError("disk_floor")
@@ -117,10 +131,14 @@ def main():
     if len(sys.argv)>1 and sys.argv[1]=="compare":
         return multi.main(sys.argv[1:])
     parser=argparse.ArgumentParser(description=__doc__, epilog="Use compare --help for the opt-in cloud broker.")
-    parser.add_argument("action",choices=("status","tick","local"))
+    parser.add_argument("action",choices=("status","tick","local","hybrid"))
     parser.add_argument("--allow-local",action="store_true")
     parser.add_argument("--role",default="coding")
     parser.add_argument("--max-tokens",type=int,default=64)
+    parser.add_argument("--providers",nargs="+",choices=multi.PROVIDERS)
+    parser.add_argument("--max-calls",type=int,default=2)
+    parser.add_argument("--allow-cloud",action="store_true")
+    parser.add_argument("--reviewed-public",action="store_true")
     args=parser.parse_args()
     try:
         if args.action=="status": output=status()
@@ -128,9 +146,12 @@ def main():
         else:
             if not args.allow_local: raise ValueError("explicit_local_consent_required")
             prompt=sys.stdin.buffer.read(4097).decode("utf-8")
-            output=local_proposal(prompt,args.role,args.max_tokens,allow_local=True)
+            if args.action=="hybrid":
+                output=hybrid(prompt,args.providers or [],max_tokens=args.max_tokens,max_calls=args.max_calls,
+                              allow_local=True,allow_cloud=args.allow_cloud,reviewed_public=args.reviewed_public)
+            else: output=local_proposal(prompt,args.role,args.max_tokens,allow_local=True)
         print(json.dumps(output,ensure_ascii=True,indent=2))
-        return 2 if args.action=="local" and output["status"]!="proposal" else 0
+        return 2 if (args.action=="local" and output["status"]!="proposal") or (args.action=="hybrid" and any(p["status"]!="proposal" for p in output["proposals"])) else 0
     except (ValueError,RuntimeError,UnicodeError) as exc:
         print("Rejected: "+type(exc).__name__,file=sys.stderr);return 2
 
