@@ -15,6 +15,7 @@ import tempfile
 import urllib.request
 import urllib.error
 import oracle_multi_ai as multi
+import muse_glimmer as muse
 
 VERSION = "1.4.0-alpha.2"
 HERE = Path(__file__).resolve().parent
@@ -73,6 +74,7 @@ def status(root=GRID,send=local_http):
     return {"version":VERSION,"coordinator":socket.gethostname(),"utc":dt.datetime.now(dt.timezone.utc).isoformat(),
             "grid":grid_health(root),"queue":queue_summary(root),"local_router":router_health(send),
             "cloud":multi.readiness()["provider_configuration"],"cloud_calls":"disabled_in_tick",
+            "muse_glimmer":muse.status(),
             "openmaus":{"status":"evaluation_pending","automatic_install":False},
             "shift_ai":{"status":"manual_handoff","api_verified":False},
             "learning":"review_only","writes_to_grid":False}
