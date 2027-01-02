@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "oracle-snapshot": {
+      "command": "node",
+      "args": [
+        "/oracle-readonly/openmaus_snapshot_mcp.js"
+      ]
+    }
+  },
+  "features": {
+    "claudeUserMcp": false
+  }
+}
