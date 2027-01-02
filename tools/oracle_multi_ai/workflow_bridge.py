@@ -12,7 +12,7 @@ import sys
 import coordinator as coord
 import oracle_multi_ai as multi
 
-VERSION="1.4.0-alpha.3"
+VERSION="1.4.0-alpha.5"
 HERE=Path(__file__).resolve().parent
 QUEUE=HERE/"workflow-queue.sqlite3"
 SAFE_KINDS=("grid_status","provider_readiness")
@@ -71,6 +71,10 @@ def safe_summary(report):
             "local_status":report.get("local_router",{}).get("status","unknown"),
             "local_model_count":report.get("local_router",{}).get("installed_models",0),
             "cloud_configured":{n:bool(p.get("key_present") and p.get("model_configured")) for n,p in report.get("cloud",{}).items()},
+            "onnx_search_qualified":report.get("onnx",{}).get("search_qualified") is True,
+            "onnx_intent_qualified":report.get("onnx",{}).get("intent_qualified") is True,
+            "muse_downloaded":report.get("muse_glimmer",{}).get("downloaded") is True,
+            "muse_qualified":report.get("muse_glimmer",{}).get("qualified") is True,
             "cloud_calls":False,"writes_to_existing_grid":False,"learning_promotion":False}
 
 def drain(report,path=QUEUE):
