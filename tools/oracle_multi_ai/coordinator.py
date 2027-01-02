@@ -16,8 +16,9 @@ import urllib.request
 import urllib.error
 import oracle_multi_ai as multi
 import muse_glimmer as muse
+import onnx_semantic_router as onnx_route
 
-VERSION = "1.4.0-alpha.2"
+VERSION = "1.4.0-alpha.5"
 HERE = Path(__file__).resolve().parent
 GRID = HERE.parent / "deploy" / "matrix-grid-m2"
 LOCAL_ENDPOINT = "http://127.0.0.1:8766"
@@ -75,6 +76,7 @@ def status(root=GRID,send=local_http):
             "grid":grid_health(root),"queue":queue_summary(root),"local_router":router_health(send),
             "cloud":multi.readiness()["provider_configuration"],"cloud_calls":"disabled_in_tick",
             "muse_glimmer":muse.status(),
+            "onnx":{"search_qualified":onnx_route.search_qualified(),"intent_qualified":onnx_route.qualified(),"provider":"CPUExecutionProvider"},
             "openmaus":{"status":"evaluation_pending","automatic_install":False},
             "shift_ai":{"status":"manual_handoff","api_verified":False},
             "learning":"review_only","writes_to_grid":False}
