@@ -1,4 +1,4 @@
-# ORACLE Multi-AI 1.4 — alpha.1
+# ORACLE Multi-AI 1.4 — alpha.3
 
 Experimental opt-in text proposal broker, independent from the production GRID and Adaptive Engine 1.3. No new runtime dependencies; Python 3.10+.
 
@@ -38,7 +38,7 @@ No default model, account, network call, or spend. The two consent flags are nec
 
 The program prints proposals separately with provider/model, elapsed time, SHA-256, reported usage where available, and failure category. Identical responses are not proof of truth. No provider receives another provider's reply; no model gets tools or shell access. No external response is executed or promoted to learning memory. No automatic logging of prompts or answers; console output includes answers and should be handled as review material. The secret-pattern check is only a heuristic; private source, user data, credentials, invoices and proprietary assets must remain local.
 
-## Integration roadmap
+## Original alpha.1 integration roadmap (historical)
 
 1. **OLIE and GRID** — a local-only provider interface behind the existing model admission/resource guard; ONNX/MLX/Ollama are runtime options, not interchangeable models. Add independent deterministic verifier and signed review receipts. Only existing approved/shareable 1.3 lessons may synchronize; never merge provider output directly into memory.
 2. **Task orchestration** — evaluate [OpenMausBot](https://github.com/milind-soni/OpenMausBot) in a disposable sandbox before considering any integration. Its published README describes recurring schedules, webhooks, run history, provider selection, and concrete plaintext configuration caveats. Inspect license, pinned upstream commit, storage of credentials, auth, update system, deployment and resource impact. No installation or schedule is enabled in this branch.
@@ -79,3 +79,17 @@ printf '%s' 'Synthetic test: 2+2?' | python -B coordinator.py hybrid --allow-loc
 Never send private task contents to a cloud provider. No automatic task promotion, shell execution, Git write or external inference is enabled. OpenMausBot and SHIFT AI remain evaluation/manual handoff only. The existing M2 service continues to allow only its reviewed synthetic probes.
 
 Validation: 23 offline regression tests passed on Windows using the existing Python runtime; real local router readiness and read-only queue aggregation were observed. One bounded real local generation timed out at the client (45 s), so successful inference is not yet demonstrated. A scheduled read-only monitor completed successfully. No live cloud requests or third-party installations were performed.
+
+
+## Alpha.3 workflow and WebUI preview
+
+- `workflow_bridge.py` provides a separate bounded SQLite evaluation queue. Only status/readiness jobs are automatically executed by the scheduled tick; build plans and synthetic probe plans remain review-only. No production queue writes or shell execution.
+- `mcp_server.py` exposes a restricted stdio MCP interface (status, queue, result, reviewed task planning, manual creative brief and routing plan). It is not a network listener or a remote administration interface.
+- `route_policy.py` plans local-first routing and future rotation among explicitly approved providers based on remaining quota and usage. Default cloud quotas are zero. Planning does not perform API calls, enforce a monetary cap, or send messages to providers.
+- `webui_gateway.py` offers a bearer-authenticated, loopback-only OpenAI-compatible preview on port 18768, with a deterministic GRID status bot and three local router roles. It never falls back to cloud. Local chat is text-only, single-concurrency, bounded to 128 output tokens and 4096 UTF-8 bytes; busy or timed-out requests must not be interpreted as successful inference. This gateway is not a direct interface to external providers.
+
+For Open WebUI, an authorized administrator must add a separate OpenAI-compatible connection using `http://127.0.0.1:18768/v1` on the same host and enter the locally provisioned gateway token directly into the administration interface. Do not copy the token into chat, Git, screenshots, logs or shared storage. Keep the existing connections. Do not expose the gateway to the network. The status bot returns bounded local status information, not LLM-generated text. Model listing and authenticated status completion were verified; requests without a token received HTTP 401. The WebUI admin connection itself is pending.
+
+OpenMausBot v0.1.227 was evaluated with the published upstream image pinned by digest in a disposable, isolated, network-disabled, read-only container, with resource limits and no credentials or host mounts. Health and upstream MCP tool listing responded; a read-only health tool call also succeeded. The internal bot sandbox reported user namespace refusal, so no bot was activated and the evaluation container was stopped. Oracle MCP and OpenMaus MCP were tested separately; cross-host linking remains unconfigured. SHIFT AI remains a manual reviewed creative-brief handoff only, with no external upload or API call.
+
+Validation: 46 offline regression tests passed on Windows; a real read-only Oracle MCP status job and a scheduled tick completed. The Windows evaluation scheduler runs every 30 minutes while its interactive user is logged in; WebUI gateway is a separate non-elevated interactive logon task. An authenticated local status-bot request completed in 164 ms in a single smoke test (not an LLM benchmark). Successful generative local inference remains unconfirmed. No cloud credentials activated, paid calls, production deployment, or changes to the NAS or learning database.
