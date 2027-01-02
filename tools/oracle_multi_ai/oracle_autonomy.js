@@ -30,7 +30,8 @@ function snapshot(){
 }
 function main(){
  confinement();fs.mkdirSync(DATA,{recursive:true,mode:0o700});
- const configPath=path.join(DATA,'config.json');
+ const configPath=path.join(DATA,'config.json'),receipt=path.join(DATA,'oracle-ready.json');
+ fs.writeFileSync(receipt,JSON.stringify({status:'starting',scope:'read-only status snapshot',external_calls:0,production_dispatch:false,verified_at:new Date().toISOString()}),{mode:0o600});
  let token;
  if(fs.existsSync(configPath)){
    const cfg=JSON.parse(fs.readFileSync(configPath,'utf8'));
@@ -82,7 +83,14 @@ function main(){
      let ready=false;
      for(let i=0;i<45;i++){try{const r=await fetch(BASE+'/api/health',{signal:AbortSignal.timeout(1000)});if(r.ok){ready=true;break}}catch{}await new Promise(r=>setTimeout(r,1000))}
      insist(ready,'app_health');console.log('OPENMAUS_CONTAINER_HEALTH_PASS');
-     const doctor=await cli(['doctor']);insist(doctor.status===0,'doctor_failed');
+     let doctorReady=false;
+     for(let attempt=1;attempt<=6;attempt++){
+       const doctor=await cli(['doctor'],10000);
+       if(doctor.status===0){doctorReady=true;break}
+       console.log('OPENMAUS_DOCTOR_RETRY',attempt);
+       await new Promise(r=>setTimeout(r,3000));
+     }
+     insist(doctorReady,'doctor_failed');
      const models=await cli(['models',INSTANCE]);insist(models.status===0&&models.stdout.includes(MODEL),'model_missing');
      const spec={version:1,teams:[{name:'Oracle GRID Read Only',prune:false}],bots:[{name:'Oracle Monitor',team:'Oracle GRID Read Only',model:INSTANCE+'/'+MODEL,approval:'ask',computer:'off',browser:false}],routines:[{name:'Monitor GRID status',bot:'Oracle Monitor',schedule:{type:'cron',expression:'*/15 * * * *',timeZone:'Europe/Lisbon'},prompt:'estado do GRID',enabled:true,overlap:'skip',sameConversation:false,runOn:'maus',timeoutMinutes:5}]};
      const file=path.join(DATA,'oracle-team.json');fs.writeFileSync(file,JSON.stringify(spec,null,2),{mode:0o600});
@@ -93,8 +101,8 @@ function main(){
      insist(run.status===0&&run.stdout.includes('Oracle GRID'),'manual_turn_failed');
      const hist=await cli(['threads','list','Oracle Monitor']);insist(hist.status===0,'history_failed');
      console.log('OPENMAUS_READONLY_MANUAL_TURN_AND_HISTORY_PASS; routine every 15m; no tools; no host writes; external_calls=0');
-     fs.writeFileSync(path.join(DATA,'oracle-ready.json'),JSON.stringify({status:'passed',routine:'*/15 * * * *',scope:'read-only status snapshot',external_calls:0,production_dispatch:false,verified_at:new Date().toISOString()}),{mode:0o600});
-   }catch(e){console.error('OPENMAUS_READONLY_DEFERRED',String(e.message).slice(0,100));stop(1)}
+     fs.writeFileSync(receipt,JSON.stringify({status:'passed',routine:'*/15 * * * *',scope:'read-only status snapshot',external_calls:0,production_dispatch:false,verified_at:new Date().toISOString()}),{mode:0o600});
+   }catch(e){fs.writeFileSync(receipt,JSON.stringify({status:'deferred',scope:'read-only status snapshot',external_calls:0,production_dispatch:false,verified_at:new Date().toISOString()}),{mode:0o600});console.error('OPENMAUS_READONLY_DEFERRED',String(e.message).slice(0,100));stop(1)}
  });
 }
 try{main()}catch(e){console.error('CONFINEMENT_DEFERRED',String(e.message).slice(0,100));process.exit(1)}
