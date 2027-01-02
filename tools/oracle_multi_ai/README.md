@@ -50,3 +50,32 @@ The program prints proposals separately with provider/model, elapsed time, SHA-2
 ## Evidence
 
 14 offline regression tests passed on Linux-01 with synthetic response envelopes and strict ResourceWarning handling. No API credentials/configured model IDs were visible in that process environment. No live calls, real model responses, training, scheduler integration, or deployment were tested.
+
+
+## Alpha.2 coordinator bridge
+
+When staged beside an existing MATRIX GRID deployment (with its existing guarded local-router service on loopback), run:
+
+```sh
+python -B -m unittest -v
+python -B coordinator.py status
+python -B coordinator.py tick
+```
+
+The status bridge reads the existing M2 health file and aggregate queue counts through SQLite read-only mode. It asks only the existing loopback router's health endpoint, checks credential presence (never values), and emits a bounded, replace-in-place local status receipt. Tick honors the existing 25 GiB free-space floor; it never modifies the GRID queue, starts inference, calls an external provider, or changes the learning database. An operator can schedule this bounded tick using an existing task scheduler (non-overlapping, limited runtime, no elevated privileges). An interactive Windows scheduled task requires the user session to remain logged in.
+
+Explicit local test (existing router handles its admission and resource gates):
+
+```sh
+printf '%s' 'Synthetic test: 2+2?' | python -B coordinator.py local --allow-local --max-tokens 32
+```
+
+The unified hybrid command independently asks the local model and explicitly selected external providers; it preflights all consent, classifications and credentials before contacting any backend. Output is always pending review.
+
+```sh
+printf '%s' 'Synthetic test: 2+2?' | python -B coordinator.py hybrid --allow-local --allow-cloud --reviewed-public --providers meta grok --max-calls 2 --max-tokens 64
+```
+
+Never send private task contents to a cloud provider. No automatic task promotion, shell execution, Git write or external inference is enabled. OpenMausBot and SHIFT AI remain evaluation/manual handoff only. The existing M2 service continues to allow only its reviewed synthetic probes.
+
+Validation: 23 offline regression tests passed on Windows using the existing Python runtime; real local router readiness and read-only queue aggregation were observed. One bounded real local generation timed out at the client (45 s), so successful inference is not yet demonstrated. A scheduled read-only monitor completed successfully. No live cloud requests or third-party installations were performed.
