@@ -1,0 +1,16 @@
+{
+  "scope": "synthetic_windows_resource_visibility",
+  "python": "3.12.16",
+  "machine": "AMD64",
+  "rounds_per_arm": 1,
+  "reference": {"closed": {"reported_users": 0, "ms": 29.1284}, "open": {"reported_users": 1, "known_child": false, "ms": 140.5839}, "locked": {"reported_users": 1, "known_child": false, "ms": 122.3851}},
+  "candidate": {"closed": {"reported_users": 0, "ms": 21.3126}, "open": {"reported_users": 1, "known_child": true, "launcher_pid_differs": true, "ms": 116.0432}, "locked": {"reported_users": 1, "known_child": true, "launcher_pid_differs": true, "ms": 110.2438}},
+  "known_child_matches": {"reference": 0, "candidate": 2, "total": 2},
+  "fixture_unchanged": true,
+  "ownership_proven": false,
+  "lease_available": null,
+  "production_changed": false,
+  "weights_improved": false,
+  "latency_improvement_demonstrated": false,
+  "regression": {"linux_new_passed": 12, "linux_existing_passed": 8, "windows_passed": 11, "windows_skipped": 1}
+}
